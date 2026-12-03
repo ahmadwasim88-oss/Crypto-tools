@@ -4489,14 +4489,15 @@ const stale = ids.filter(id => {
     
     // Every liquidity input comes from Binance: today's 24h volume, the coin's own 30-day median volume, the book spread and depth.
     const effRateNow = (getFxCache().liveRate || 0) * getFxMultiplier();
-    const volMedInr = (ta?.volMedUsd > 0 && effRateNow > 0) ? ta.volMedUsd * effRateNow : null;
+    const vf = volumeRiskFlags(volume, ta?.volMedUsd, effRateNow);
     const noTradingData = (volume == null);
-    const volRel = (!noTradingData && volMedInr > 0) ? volume / volMedInr : null;
-    const thinVolume = !noTradingData && effRateNow > 0 && volume < THIN_VOLUME_USDT * effRateNow;
+    const volMedInr = vf.volMedInr;
+    const volRel = vf.volRel;
+    const thinVolume = vf.thin;
     const negligibleVolume = !noTradingData && volume < ABSOLUTE_DEAD_VOLUME;
-    const volBelowCeil = !noTradingData && (!(effRateNow > 0) || volume < VOLUME_CEIL_USDT * effRateNow);
+    const volBelowCeil = vf.belowCeil;
     const baseDeadLiquidity = noTradingData || volume === 0 || negligibleVolume || (volRel != null && volRel < VOLUME_COLLAPSE_RATIO && volBelowCeil);
-    const baseAtRisk = !baseDeadLiquidity && (thinVolume || (volRel != null && volRel < VOLUME_FADING_RATIO && volBelowCeil));
+    const baseAtRisk = !baseDeadLiquidity && vf.risk && (md.lowVolStreak || 0) >= SPREAD_FLICKER_STREAK;
     const spreadPct = md.spreadPct ?? null;
     const spreadTicks = md.spreadTicks ?? null;
     const spreadTickOk = (spreadTicks == null || spreadTicks > SPREAD_MIN_TICKS);
@@ -4750,7 +4751,7 @@ const stale = ids.filter(id => {
     const swingWindow = gateHighWindow;
     const emaStretchPct = (liveEmaLong != null && liveEmaLong > 0 && cur != null) ? (cur - liveEmaLong) / liveEmaLong * 100 : null;
     const surge30dPct = calcReturnPct(liveCloses, 30);
-    if (swingHigh != null && cur != null && signal !== 'EXIT' && signal !== 'AT RISK' && signal !== 'ACCUMULATE' && signal !== 'TRIM') {
+    if (swingHigh != null && cur != null && signal !== 'EXIT' && signal !== 'ACCUMULATE' && signal !== 'TRIM') {
      const belowHighPct = (swingHigh - cur) / swingHigh * 100;
      const nearHighThresholdPct = ta?.nearLowThresholdPct ?? DCA_DIP_NEAR_PCT;
      nearHigh = belowHighPct <= nearHighThresholdPct;
@@ -4787,7 +4788,7 @@ const stale = ids.filter(id => {
     }
     
     const nearTarget = item.target && cur != null ? (cur >= item.target * (1 - TARGET_PROXIMITY_PCT / 100)) : false;
-    if (nearTarget && signal !== 'EXIT' && signal !== 'AT RISK') {
+    if (nearTarget && signal !== 'EXIT') {
      signal = 'TRIM';
      colorKey = 'trim';
      strength = cur >= item.target ? 80 : 70;
@@ -4936,6 +4937,15 @@ const stale = ids.filter(id => {
     return (c && c.tickSize > 0) ? c.tickSize : null;
    }
    
+   function volumeRiskFlags(volumeInr, volMedUsd, effRate) {
+    const volMedInr = (volMedUsd > 0 && effRate > 0) ? volMedUsd * effRate : null;
+    const volRel = (volumeInr != null && volMedInr > 0) ? volumeInr / volMedInr : null;
+    const thin = volumeInr != null && effRate > 0 && volumeInr < THIN_VOLUME_USDT * effRate;
+    const belowCeil = volumeInr != null && (!(effRate > 0) || volumeInr < VOLUME_CEIL_USDT * effRate);
+    const fading = volRel != null && volRel < VOLUME_FADING_RATIO && belowCeil;
+    return { volMedInr, volRel, thin, belowCeil, risk: thin || fading };
+   }
+   
    function normalizeBinanceTicker(t, usdInr, prevMd, fromWs = false) {
     const binUsdt = t.lastPrice != null ? Number(t.lastPrice) : null;
     const effRate = usdInr * getFxMultiplier();
@@ -4959,6 +4969,7 @@ const stale = ids.filter(id => {
     let deadBook = base.deadBook ?? false;
     let wideSpreadStreak = base.wideSpreadStreak ?? 0;
     let exitSpreadStreak = base.exitSpreadStreak ?? 0;
+    let lowVolStreak = base.lowVolStreak ?? 0;
     if (t.bidPrice != null && t.askPrice != null) {
      const bid = Number(t.bidPrice), ask = Number(t.askPrice);
      if (!(bid > 0) || !(ask > 0) || ask < bid) {
@@ -4979,6 +4990,9 @@ const stale = ids.filter(id => {
      wideSpreadStreak = wideNow ? (wideSpreadStreak + step) : 0;
      exitSpreadStreak = exitNow ? (exitSpreadStreak + step) : 0;
     }
+    const volNowInr = isFinite(quoteVol) ? quoteVol : (base.total_volume ?? null);
+    const volRiskNow = volumeRiskFlags(volNowInr, taCache[t.symbol]?.volMedUsd, effRate).risk;
+    lowVolStreak = volRiskNow ? (lowVolStreak + (fromWs ? 1 : SPREAD_FLICKER_STREAK)) : 0;
     let bidDepthInr = base.bidDepthInr ?? null;
     let askDepthInr = base.askDepthInr ?? null;
     if (t.bidPrice != null && t.bidQty != null) {
@@ -4996,6 +5010,7 @@ const stale = ids.filter(id => {
      deadBook,
      wideSpreadStreak,
      exitSpreadStreak,
+     lowVolStreak,
      bidDepthInr,
      askDepthInr,
      total_volume: isFinite(quoteVol) ? quoteVol : (base.total_volume ?? null),
@@ -7349,7 +7364,7 @@ else if (expandedRowId) {
      }
      counts[key] = (counts[key] || 0) + 1;
     }
-    const order = ['EXIT', 'AT RISK', 'TRIM', 'SWING TRIM', 'ACCUMULATE', 'WAIT', 'HOLD', 'PENDING', 'STALE', 'NO_DATA', 'LOADING'];
+    const order = ['EXIT', 'TRIM', 'SWING TRIM', 'AT RISK', 'ACCUMULATE', 'WAIT', 'HOLD', 'PENDING', 'STALE', 'NO_DATA', 'LOADING'];
     const present = order.filter(k => counts[k] > 0);
     sigInfoHead.textContent = present.length ? `What your signals say (${present.length})` : 'What your signals say';
     sigInfoBody.innerHTML = present.length ?
