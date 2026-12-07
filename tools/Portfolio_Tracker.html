@@ -3576,6 +3576,74 @@
    };
    const DISCOVER_MAX_TA_FETCHES = 100;
    
+   // Market-cap rank (CoinGecko top DISCOVER_TOP_N by mcap, stablecoins removed). One loader serves both the
+   // Discover universe and the expanded-row rank. Cached 6h; rank is the true CoinGecko rank, so removing a
+   // stablecoin leaves a gap instead of shifting the other ranks.
+   const MCAP_CACHE_KEY = 'mcap_rank_cache_v2';
+   const MCAP_TTL_MS = 6 * 3600000;
+   const MCAP_FETCH_N = 250; // one CoinGecko call returns up to 250, so ranks beyond the Discover top 100 cost nothing extra
+   let mcapRankMap = null; // Map<BASE, rank>; null = not loaded (fetch failed and no cache)
+   let mcapLoadInFlight = null;
+   const mcapRankOf = base => mcapRankMap ? (mcapRankMap.get(String(base || '').toUpperCase()) ?? null) : null;
+   function loadMcapRanks() {
+    if (mcapLoadInFlight) return mcapLoadInFlight;
+    mcapLoadInFlight = (async () => {
+     const cached = loadJSON(MCAP_CACHE_KEY, { at: 0, ranks: [], tried: [] });
+     const fresh = cached.ranks.length && (Date.now() - (cached.at || 0)) < MCAP_TTL_MS;
+     let ranks = fresh ? cached.ranks : null;
+     let at = cached.at || 0;
+     // Holdings that were looked up individually and had no CoinGecko rank: not retried until the cache expires.
+     const tried = new Set(fresh ? (cached.tried || []) : []);
+     if (!ranks) {
+      try {
+       const ctl = new AbortController();
+       const tid = setTimeout(() => ctl.abort(), 10000);
+       try {
+        const res = await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=${MCAP_FETCH_N}&page=1&sparkline=false`, { signal: ctl.signal });
+        if (!res.ok) throw new Error(`HTTP_ERROR:${res.status}`);
+        const rows = await res.json();
+        if (!Array.isArray(rows)) throw new Error('MCAP_INVALID');
+        ranks = [];
+        const seen = new Set();
+        for (const r of rows) {
+         const base = String(r?.symbol || '').toUpperCase();
+         const rank = Number(r?.market_cap_rank);
+         if (!base || !(rank > 0) || rank > MCAP_FETCH_N || seen.has(base) || STABLECOIN_BASES.has(base) || base === 'USDT') continue;
+         seen.add(base); // sorted by mcap, so the first entry per symbol is the largest
+         ranks.push([base, rank]);
+        }
+        at = Date.now();
+       } finally { clearTimeout(tid); }
+      } catch (e) {
+       ranks = cached.ranks.length ? cached.ranks : null; // stale cache beats nothing
+      }
+     }
+     if (ranks && ranks.length) mcapRankMap = new Map(ranks);
+     if (mcapRankMap) {
+      // Holdings outside the top MCAP_FETCH_N: one extra call (CoinGecko's `symbols` filter, 50 per call) for just those.
+      const missing = [...new Set(saved.map(s => String(s.symbol || '').toUpperCase()).filter(b => b && !mcapRankMap.has(b) && !tried.has(b)))];
+      for (let i = 0; i < missing.length; i += 50) {
+       const chunk = missing.slice(i, i + 50);
+       try {
+        const res = await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&symbols=${chunk.map(b => encodeURIComponent(b.toLowerCase())).join(',')}&per_page=250&page=1&sparkline=false`);
+        if (!res.ok) throw new Error(`HTTP_ERROR:${res.status}`);
+        const rows = await res.json();
+        if (!Array.isArray(rows)) throw new Error('MCAP_INVALID');
+        const best = {};
+        for (const r of rows) { // a symbol can belong to several coins: keep the one with the largest mcap (lowest rank)
+         const b = String(r?.symbol || '').toUpperCase(), rk = Number(r?.market_cap_rank);
+         if (b && rk > 0 && !(best[b] <= rk)) best[b] = rk;
+        }
+        for (const b of chunk) { if (best[b]) mcapRankMap.set(b, best[b]); else tried.add(b); }
+       } catch (e) { break; }
+      }
+      lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRankMap], tried: [...tried] }));
+     }
+     return mcapRankMap;
+    })().finally(() => { mcapLoadInFlight = null; });
+    return mcapLoadInFlight;
+   }
+   
    const EMA_TREND_LONG = 200;
    
    const TA_LOGIC_VERSION = 27; // 27: one 90d volatility window for tiers/near-band/DCA gap;  24: stricter last-DCA gap gate (10–20%, scaled at 4× average daily move) shared by holdings signals and diagnostics; 23: holdings gate + Discover share pickRefWindow (qualified window, else closest-to-oversold); 22: add/swing gates use an RSI-qualified low/high (90→180→365d); earlier: ACCUMULATE RSI tightened (10th pct, ceiling 35) + last closed-day RSI must be oversold; overbought band 80-92 (97th pct)
@@ -3594,7 +3662,7 @@
    // are re-fetched automatically (prices, TA, market data...), retry once, and otherwise tell the user.
    const lsSetCritical = (key, val) => {
     try { localStorage.setItem(key, val); return true; } catch (e) {}
-    for (const k of ['binance_day_candle', 'binance_market_data', 'binance_prices', 'binance_holding_signals', 'binance_ta_data', 'binance_coin_list']) {
+    for (const k of ['binance_day_candle', 'binance_market_data', 'binance_prices', 'binance_holding_signals', 'binance_ta_data', 'binance_coin_list', 'mcap_rank_cache_v2']) {
      try { localStorage.removeItem(k); } catch (e) {}
     }
     try { localStorage.setItem(key, val); return true; } catch (e) {}
@@ -6661,7 +6729,9 @@ else if (expandedRowId) {
     const bookThin = (ta.bidDepthInr != null && ta.bidDepthInr < BOOK_THIN_INR) || (ta.askDepthInr != null && ta.askDepthInr < BOOK_THIN_INR);
     const fmtBook = (v) => v == null ? '—' : formatINR(v, 0, true);
     const bookDisp = (ta.bidDepthInr == null && ta.askDepthInr == null) ? '—' : `${fmtBook(ta.bidDepthInr)} / ${fmtBook(ta.askDepthInr)}`;
-    const liquidity = `<div class="dx-liq"><span>24h vol <b>${val(ta.volume, v => formatINR(v, 2, true))}</b></span><span>vs 30d median <b>${val(ta.volRel, v => (v * 100).toFixed(2) + '%')}</b></span><span>Spread <b class="${spreadColorCls}">${spreadDisp}</b></span><span>Top book <b class="${bookThin ? 'trim' : ''}">${bookDisp}</b></span></div>`;
+    const mcapRk = mcapRankOf(item.symbol);
+    const mcapDisp = mcapRankMap ? (mcapRk != null ? `#${mcapRk}` : '—') : '—';
+    const liquidity = `<div class="dx-liq"><span>Mcap rank <b>${mcapDisp}</b></span><span>24h vol <b>${val(ta.volume, v => formatINR(v, 2, true))}</b></span><span>vs 30d median <b>${val(ta.volRel, v => (v * 100).toFixed(2) + '%')}</b></span><span>Spread <b class="${spreadColorCls}">${spreadDisp}</b></span><span>Top book <b class="${bookThin ? 'trim' : ''}">${bookDisp}</b></span></div>`;
     
     // Logging is always available for every signal so a missed or back-dated DCA can be recorded;
     // the newest-dated entry anchors the next-add gap check.
@@ -6871,7 +6941,7 @@ else if (expandedRowId) {
           <span><span class="dc-symbol">${escHtml(c.symbol)}</span><span class="dc-name">${escHtml(c.name)}</span></span>
           <button class="dc-add">+ Add</button>
         </div>
-        <div class="dc-reason"><strong>ADD ${c.sig.strength}%</strong>${c.rank ? ` · vol #${c.rank}` : ''} — ${escHtml(c.sig.reason)}</div>
+        <div class="dc-reason"><strong>ADD ${c.sig.strength}%</strong>${c.mcapRank ? ` · mcap #${c.mcapRank}` : c.rank ? ` · vol #${c.rank}` : ''} — ${escHtml(c.sig.reason)}</div>
       </div>
     `).join('') + (discoverFailedCount ? `<div class="discover-empty">${discoverFailedCount} coin(s) skipped due to ${escHtml(discoverLastErr || 'fetch error')}.</div>` : '') :
      `<div class="discover-empty">Checked ${discoverCheckedCount} candidate(s) — none triggered ACCUMULATE yet${failNote}.</div>`;
@@ -6962,6 +7032,7 @@ else if (expandedRowId) {
           symbol: item.symbol,
           name: coin.name,
           rank: coin.rank,
+          mcapRank: coin.mcapRank,
           sig,
           ta
          });
@@ -6998,6 +7069,8 @@ else if (expandedRowId) {
      if (!(usdInr > 0)) throw new Error('FX_UNAVAILABLE');
      const tickers = await tickRes.res.json();
      if (!Array.isArray(tickers)) throw new Error('TICKERS_INVALID');
+     await loadMcapRanks(); // mcapRankMap stays null when CoinGecko is unreachable -> volume order below
+     const byMcap = !!mcapRankMap;
      
      const activeSet = new Set(coinList.map(c => c.id));
      const matched = [];
@@ -7008,11 +7081,13 @@ else if (expandedRowId) {
       if (!(binUsdt > 0)) continue;
       const base = t.symbol.replace(/USDT$/, '');
       if (isStablecoinPair(base, t)) continue;
+      const mcapRank = mcapRankOf(base);
+      if (byMcap && (mcapRank == null || mcapRank > DISCOVER_TOP_N)) continue; // outside the mcap top 100 (or a stablecoin)
       const md = normalizeBinanceTicker(t, usdInr, null);
       if (!(md.total_volume > 0)) continue;
-      matched.push({ id: t.symbol, symbol: base, name: base, binUsdt, md });
+      matched.push({ id: t.symbol, symbol: base, name: base, binUsdt, md, mcapRank });
      }
-     matched.sort((a, b) => b.md.total_volume - a.md.total_volume);
+     matched.sort(byMcap ? (a, b) => a.mcapRank - b.mcapRank : (a, b) => b.md.total_volume - a.md.total_volume);
      matched.forEach((c, i) => { c.rank = i + 1; });
      const top100 = matched.slice(0, DISCOVER_TOP_N);
      const effRateD = usdInr * getFxMultiplier();
@@ -7240,6 +7315,7 @@ else if (expandedRowId) {
       'binance_ta_data',
       'binance_day_candle',
       'binance_coin_list',
+      'mcap_rank_cache_v2',
       'binance_prices_time',
       'binance_ta_time',
       'binance_ath_cache',
@@ -7506,6 +7582,7 @@ else if (expandedRowId) {
    }
    
    loadCoinList(isApiReachable);
+   loadMcapRanks().then(() => { if (expandedRowId && coinPopupOpen) updatePricesInTable(); }).catch(() => {});
    
   })();
  </script>
