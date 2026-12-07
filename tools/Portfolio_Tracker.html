@@ -1592,6 +1592,14 @@
    min-width: 0
   }
   
+  .cp-rank {
+   font-size: 10px;
+   color: var(--muted);
+   opacity: .75;
+   flex: none;
+   white-space: nowrap
+  }
+  
   .cp-navs {
    display: flex;
    align-items: center;
@@ -2661,6 +2669,7 @@
     <div class="cp-titles">
      <div class="cp-sym" id="cpSym"></div>
      <div class="cp-name" id="cpName"></div>
+     <div class="cp-rank" id="cpRank" title="Market-cap rank"></div>
     </div>
     <div class="cp-navs">
      <button type="button" class="cp-icon" id="cpPrev" aria-label="Previous coin"><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -2727,6 +2736,7 @@
    const popupBody = document.getElementById('coinPopupBody');
    const cpSym = document.getElementById('cpSym');
    const cpName = document.getElementById('cpName');
+   const cpRank = document.getElementById('cpRank');
    const cpCount = document.getElementById('cpCount');
    const cpPx = document.getElementById('cpPx');
    const cpTarget = document.getElementById('cpTarget');
@@ -5956,6 +5966,8 @@ const stale = ids.filter(id => {
     const idx = rows.findIndex(r => r.dataset.id === item.id);
     cpSym.textContent = item.symbol || item.id;
     cpName.textContent = (item.name && item.name !== item.symbol) ? item.name : '';
+    const mcapRk = mcapRankOf(item.symbol);
+    cpRank.textContent = mcapRk != null ? `#${mcapRk}` : ''; // hidden when unranked or not loaded
     cpCount.textContent = (rows.length > 1 && idx >= 0) ? `${idx + 1}/${rows.length}` : '';
     cpPrev.disabled = cpNext.disabled = rows.length < 2;
     cpPx.innerHTML = priceCellHTML(item.id, pricesCache[item.id] ?? null, { compact: false });
@@ -6729,9 +6741,7 @@ else if (expandedRowId) {
     const bookThin = (ta.bidDepthInr != null && ta.bidDepthInr < BOOK_THIN_INR) || (ta.askDepthInr != null && ta.askDepthInr < BOOK_THIN_INR);
     const fmtBook = (v) => v == null ? '—' : formatINR(v, 0, true);
     const bookDisp = (ta.bidDepthInr == null && ta.askDepthInr == null) ? '—' : `${fmtBook(ta.bidDepthInr)} / ${fmtBook(ta.askDepthInr)}`;
-    const mcapRk = mcapRankOf(item.symbol);
-    const mcapDisp = mcapRankMap ? (mcapRk != null ? `#${mcapRk}` : '—') : '—';
-    const liquidity = `<div class="dx-liq"><span>Mcap rank <b>${mcapDisp}</b></span><span>24h vol <b>${val(ta.volume, v => formatINR(v, 2, true))}</b></span><span>vs 30d median <b>${val(ta.volRel, v => (v * 100).toFixed(2) + '%')}</b></span><span>Spread <b class="${spreadColorCls}">${spreadDisp}</b></span><span>Top book <b class="${bookThin ? 'trim' : ''}">${bookDisp}</b></span></div>`;
+    const liquidity = `<div class="dx-liq"><span>24h vol <b>${val(ta.volume, v => formatINR(v, 2, true))}</b></span><span>vs 30d median <b>${val(ta.volRel, v => (v * 100).toFixed(2) + '%')}</b></span><span>Spread <b class="${spreadColorCls}">${spreadDisp}</b></span><span>Top book <b class="${bookThin ? 'trim' : ''}">${bookDisp}</b></span></div>`;
     
     // Logging is always available for every signal so a missed or back-dated DCA can be recorded;
     // the newest-dated entry anchors the next-add gap check.
