@@ -334,6 +334,134 @@
     .btn-copy-holdings:active {
       opacity: 0.7;
     }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex: 0 0 auto;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .switch .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 22px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .switch .slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+    }
+    .switch input:checked + .slider {
+      background: var(--accent);
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+    .app-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .app-dialog {
+      background: var(--expanded-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 340px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    .app-dialog h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .app-dialog .app-dialog-body {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .app-dialog .app-dialog-body strong {
+      color: var(--text);
+    }
+    .app-dialog .app-dialog-body ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+    .app-dialog-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+    .app-dialog-actions button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--accent);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .app-dialog-actions button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .app-dialog-actions button.danger {
+      background: var(--highlight-red);
+      border-color: var(--highlight-red);
+      color: #fff;
+    }
+    .app-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 10px;
+      z-index: 1100;
+      max-width: 90%;
+      text-align: center;
+    }
+    .adj-note {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.25;
+    }
   </style>
 </head>
 <body>
@@ -343,9 +471,15 @@
     </div>
     <div class="card global-settings" id="globalSettings">
       <div id="globalContent">
+        <div class="section-tag">Portfolio</div>
+        <div class="row">
+          <div class="col field"><label>Original Investment ₹</label><input type="number" id="globalOrigInvest" step="any"></div>
+          <div class="col field"><label>Current Value ₹</label><input type="number" id="globalPortValue" step="any"></div>
+        </div>
+        <div class="avg-display" id="portfolioPnL">PnL: ₹0.00</div>
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <div class="section-tag">Current Holdings</div>
-          <button class="refresh-btn" onclick="resetAll()" title="Erase all data & reset">↻</button>
+          <button class="refresh-btn" onclick="resetAll()" title="Reset current holdings & calculators">↻</button>
         </div>
         <div class="row">
           <div class="col field"><label>Invested Amount ₹</label><input type="number" id="globalInvested"></div>
@@ -353,7 +487,7 @@
         </div>
         <div class="avg-display" id="currentAvg">Current Average: ₹0.00</div>
         <div class="row">
-          <div class="col field"><label>Previous Loss ₹</label><input type="number" id="globalPrevLoss"></div>
+          <div class="col field"><label>PnL Adjustment</label><div class="toggle-row"><label class="switch"><input type="checkbox" id="globalAdjToggle"><span class="slider"></span></label><span class="adj-note" id="globalAdjNote" title="Adds your holdings' share of portfolio loss to the recovery target, or deducts the gain">Off</span></div></div>
           <div class="col field"><label>Fee % (Buy & Sell)</label><input type="number" id="globalFee" value="0.4" step="0.01"></div>
         </div>
       </div>
@@ -628,7 +762,10 @@
       invested: 0,
       coins: 0,
       fee: 0.4,
-      prevLoss: 0
+      prevLoss: 0,
+      origInvest: 0,
+      portValue: 0,
+      adjOn: false
     };
     let activeToolId = null;
     let REMAINING_DATA = { inv: 0, coins: 0, loss: 0 };
@@ -757,11 +894,53 @@
     }
     // ──────────────────────────────────────────────────────────────────────────────────
 
+    // ───────────────────────── In-app dialogs (replace alert/confirm) ─────────────────────────
+    // One function serves every dialog: returns a Promise that resolves with the clicked button's value.
+    function appDialog({ title, body, buttons }) {
+      return new Promise(resolve => {
+        const overlay = document.createElement('div');
+        overlay.className = 'app-overlay';
+        overlay.innerHTML = `<div class="app-dialog" role="dialog" aria-modal="true"><h4></h4><div class="app-dialog-body"></div><div class="app-dialog-actions"></div></div>`;
+        overlay.querySelector('h4').textContent = title;
+        overlay.querySelector('.app-dialog-body').innerHTML = body;
+        const close = value => { document.removeEventListener('keydown', onKey); overlay.remove(); resolve(value); };
+        const onKey = e => { if (e.key === 'Escape') close(buttons[0].value); };
+        buttons.forEach((b, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = b.label;
+          if (b.style) btn.className = b.style;
+          btn.addEventListener('click', () => close(b.value));
+          overlay.querySelector('.app-dialog-actions').appendChild(btn);
+          if (i === buttons.length - 1) setTimeout(() => btn.focus(), 0);
+        });
+        overlay.addEventListener('click', e => { if (e.target === overlay) close(buttons[0].value); });
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(overlay);
+      });
+    }
+    const appNotice = (title, body) => appDialog({ title, body, buttons: [{ label: 'OK', value: true, style: 'primary' }] });
+    function appToast(message) {
+      const t = document.createElement('div');
+      t.className = 'app-toast';
+      t.textContent = message;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 2200);
+    }
+    const missingList = items => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+
     const formatINR = (num) => {
       if (num === null || num === undefined || isNaN(num)) return '₹0.00';
       const absNum = Math.abs(num);
       const sign = num < 0 ? '-' : '';
       return `${sign}₹${absNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    };
+    // One label builder for every calculator: loss -> "Loss recovery", gain -> "Gain deducted", none -> neutral.
+    const adjText = (L, available = null) => {
+      if (L < 0) return `Gain deducted: <strong>${formatINR(-L)}</strong>`;
+      const label = L === 0 ? 'PnL adjustment' : (available === null ? 'Loss recovery' : 'Loss recovered');
+      const val = available === null ? L : Math.min(L, Math.max(0, available));
+      return `${label}: <strong>${formatINR(val)}</strong>`;
     };
     const formatINRClass = (num) => {
       const abs = Math.abs(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -929,7 +1108,7 @@
       <span>
         <strong>Net Amount Desired</strong>
         <div style="font-size:11.5px; color:var(--muted); line-height:1.35;">
-          Inv: <strong>${formatINR(totalInvFinal)}</strong><br>Profit (${desiredPct}%): <strong>${formatINR(totalInvFinal * (desiredPct / 100))}</strong><br>Loss recovery: <strong>${formatINR(GLOBAL.prevLoss || 0)}</strong>
+          Inv: <strong>${formatINR(totalInvFinal)}</strong><br>Profit (${desiredPct}%): <strong>${formatINR(totalInvFinal * (desiredPct / 100))}</strong><br>${adjText(GLOBAL.prevLoss || 0)}
         </div>
       </span>
       <span class="res-val">${formatINR(desiredAmount)}</span>
@@ -943,8 +1122,8 @@
     <div class="res-row" style="margin-top:10px;">
       <span><strong>PnL at Target Selling Price</strong> <div style="font-size:11.5px; color:var(--muted); line-height:1.35;">
    ${
-   GLOBAL.prevLoss > 0 || netRecvMain > totalInvFinal
-   ? `Loss Recovery: <strong>${formatINR(Math.min(GLOBAL.prevLoss || 0, Math.max(0, netRecvMain - totalInvFinal)))}</strong><br>Profit (${desiredPct}%): <strong>${formatINR(totalInvFinal * (desiredPct / 100))}</strong>`
+   GLOBAL.prevLoss !== 0 || netRecvMain > totalInvFinal
+   ? `${adjText(GLOBAL.prevLoss || 0, netRecvMain - totalInvFinal)}<br>Profit (${desiredPct}%): <strong>${formatINR(totalInvFinal * (desiredPct / 100))}</strong>`
    : 'No recovery or profit yet'
    }
  </div></span>
@@ -1100,7 +1279,7 @@ if (!lowCostValid) {
     <div style="font-size:11.5px; color:var(--muted); line-height:1.35;">
       Inv: <strong>${formatINR(C)}</strong><br>
       Profit (${desiredPct}%): <strong>${formatINR(C * (desiredPct / 100))}</strong><br>
-      Loss recovery: <strong>${formatINR(L || 0)}</strong>
+      ${adjText(L || 0)}
     </div>
   </span>
   <span class="res-val">${formatINR(targetNet)}</span>
@@ -1114,9 +1293,9 @@ if (!lowCostValid) {
     <strong>PnL after Sell</strong>
     <div style="font-size:11.5px; color:var(--muted); line-height:1.35;">
       ${
-      (L > 0 || netReceived > C)
+      (L !== 0 || netReceived > C)
       ? `
-      Loss recovered: <strong>${formatINR(Math.min(L || 0, Math.max(0, netReceived - C)))}</strong><br>
+      ${adjText(L || 0, netReceived - C)}<br>
       Profit (${desiredPct}%): <strong>${formatINR(Math.max(0, netReceived - C - (L || 0)))}</strong>
       `
       : 'No recovery or profit yet'
@@ -1328,7 +1507,7 @@ if (!lowCostValid) {
     <div style="font-size:11.5px; color:var(--muted); line-height:1.35;">
       Inv: <strong>${formatINR(totalInv)}</strong><br>
       Profit (${desiredPct}%): <strong>${formatINR(totalInv * (desiredPct / 100))}</strong><br>
-      Loss recovery: <strong>${formatINR(L || 0)}</strong>
+      ${adjText(L || 0)}
     </div>
   </span>
   <span class="res-val">${formatINR(desiredTotal)}</span>
@@ -1339,9 +1518,9 @@ if (!lowCostValid) {
     <strong>PnL at Target Selling Price</strong>
     <div style="font-size:11.5px; color:var(--muted); line-height:1.35;">
       ${
-      GLOBAL.prevLoss > 0 || netReceived > totalInv
+      GLOBAL.prevLoss !== 0 || netReceived > totalInv
       ? `
-      Loss recovered: <strong>${formatINR(Math.min(L || 0, Math.max(0, netReceived - totalInv)))}</strong><br>
+      ${adjText(L || 0, netReceived - totalInv)}<br>
       Profit (${desiredPct}%): <strong>${formatINR(Math.max(0, netReceived - totalInv - (L || 0)))}</strong>
       `
       : 'No recovery or profit yet'
@@ -1576,7 +1755,7 @@ resultDiv.innerHTML = `
   </div>
 
   <div class="res-row">
-    <span><strong>Total P&L (incl. prev loss)</strong></span>
+    <span><strong>Total P&L (incl. PnL adjustment)</strong></span>
     <span class="res-val ${totalPnL >= 0 ? 'positive' : 'negative'}">
       ${formatINRClass(totalPnL)}
     </span>
@@ -1604,7 +1783,7 @@ resultDiv.innerHTML = `
   </div>
 
   <div class="res-row">
-    <span>Total P&L (incl. prev loss)</span>
+    <span>Total P&L (incl. PnL adjustment)</span>
     <span class="res-val ${totalPnL >= 0 ? 'positive' : 'negative'}">
       ${formatINRClass(totalPnL)}
     </span>
@@ -1741,7 +1920,7 @@ resultDiv.innerHTML = `
     <div style="font-size:11.5px; color:var(--muted); line-height:1.35;">
       Inv: <strong>${formatINR(C)}</strong><br>
       Profit (${desiredPct}%): <strong>${formatINR(C * (desiredPct / 100))}</strong><br>
-      Loss recovery: <strong>${formatINR(L || 0)}</strong>
+      ${adjText(L || 0)}
     </div>
   </span>
   <span class="res-val">${formatINR(res.netDesired)}</span>
@@ -1755,9 +1934,9 @@ resultDiv.innerHTML = `
     <strong>PnL after Sell</strong>
     <div style="font-size:11.5px; color:var(--muted); line-height:1.35;">
       ${
-      (L > 0 || res.netReceived > C)
+      (L !== 0 || res.netReceived > C)
       ? `
-      Loss recovered: <strong>${formatINR(Math.min(L || 0, Math.max(0, res.netReceived - C)))}</strong><br>
+      ${adjText(L || 0, res.netReceived - C)}<br>
       Profit (${desiredPct}%): <strong>${formatINR(Math.max(0, res.netReceived - C - (L || 0)))}</strong>
       `
       : 'No recovery or profit yet'
@@ -1772,21 +1951,31 @@ resultDiv.innerHTML = `
   }
 }
 
-    function resetAll() {
-      if (!confirm('Erase all data and reset the app to fresh state?')) return;
+    async function resetAll() {
+      const inv = formatINR(GLOBAL.invested);
+      const coinsTxt = formatCoins(GLOBAL.coins);
+      const ok = await appDialog({
+        title: 'Reset Current Holdings?',
+        body: `<strong>Will be cleared:</strong>${missingList([
+          `Current Holdings (${inv}, ${coinsTxt} coins), fee and adjustment toggle`,
+          'All calculator inputs and results'
+        ])}<div style="margin-top:8px"><strong>Kept:</strong> Portfolio (Original Investment &amp; Current Value).</div>`,
+        buttons: [{ label: 'Cancel', value: false }, { label: 'Reset', value: true, style: 'danger' }]
+      });
+      if (!ok) return;
 
       GLOBAL.invested = 0;
       GLOBAL.coins = 0;
       GLOBAL.fee = 0.4;
-      GLOBAL.prevLoss = 0;
+      GLOBAL.adjOn = false;
+      syncPrevLoss();
 
       document.getElementById('globalInvested').value = '';
       document.getElementById('globalCoins').value = '';
-      document.getElementById('globalPrevLoss').value = '';
+      document.getElementById('globalAdjToggle').checked = false;
       document.getElementById('globalFee').value = '0.4';
 
-      updateAvgDisplay();
-      localStorage.removeItem('cryptocal_global');
+      updateGlobalFromDashboard(); // refreshes displays and saves; portfolio values stay as entered
 
       document.querySelectorAll('input[type="number"], input.multi-entry, select').forEach(input => {
         if (!input.id.includes('global') && !input.id.includes('DesiredProfit') && input.id !== 'dcaMode') {
@@ -1815,7 +2004,7 @@ resultDiv.innerHTML = `
       updatePlanned();
       updateWithdraw();
 
-      alert('Everything has been erased and reset!');
+      appToast('Current Holdings and calculators reset. Portfolio kept.');
     }
 
     function toggleDetails(id) {
@@ -1847,9 +2036,34 @@ resultDiv.innerHTML = `
       if (id === 'withdraw') updateWithdraw();
     }
 
+    function getPortfolioPnL() {
+      return (GLOBAL.origInvest > 0 || GLOBAL.portValue > 0) ? GLOBAL.portValue - GLOBAL.origInvest : 0;
+    }
+    // Share of the portfolio PnL that belongs to current holdings: PnL as a % of the portfolio's current value,
+    // applied to the holdings' current invested amount (both are present-day figures).
+    function getPnLPercent() {
+      return GLOBAL.portValue > 0 ? getPortfolioPnL() / GLOBAL.portValue * 100 : 0;
+    }
+    function getHoldingsPnL() {
+      return getPnLPercent() / 100 * GLOBAL.invested;
+    }
+    // Single source of truth: toggle ON -> holdings' loss is added (a gain is deducted); OFF -> no adjustment.
+    function syncPrevLoss() {
+      GLOBAL.prevLoss = GLOBAL.adjOn ? -getHoldingsPnL() : 0;
+    }
     function updateAvgDisplay() {
       const avg = GLOBAL.coins > 0 ? GLOBAL.invested / GLOBAL.coins : 0;
       document.getElementById('currentAvg').innerHTML = `Current Average: <span style="color:var(--highlight-red);font-weight:bold">${formatINR(avg)}</span>`;
+      const note = document.getElementById('globalAdjNote');
+      if (note) {
+        const red = v => `<strong style="color:var(--highlight-red)">${v}</strong>`;
+        if (!GLOBAL.adjOn) note.textContent = 'Off';
+        else if (GLOBAL.portValue <= 0) note.textContent = 'Enter Current Value';
+        else if (GLOBAL.prevLoss > 0) note.innerHTML = `Loss ${red('+' + formatINR(GLOBAL.prevLoss))}`;
+        else if (GLOBAL.prevLoss < 0) note.innerHTML = `Gain ${red('−' + formatINR(-GLOBAL.prevLoss))}`;
+        else note.textContent = 'None';
+      }
+      document.getElementById('portfolioPnL').innerHTML = `PnL: <span style="color:var(--highlight-red);font-weight:bold">${formatINR(getPortfolioPnL())}</span> &nbsp;|&nbsp; <span style="color:var(--highlight-red);font-weight:bold">${getPnLPercent().toFixed(2)}%</span>`;
     }
 
     function copyCurrentHoldingsToLowCost(amountId, coinsId) {
@@ -1878,15 +2092,22 @@ resultDiv.innerHTML = `
       const sellPrice = parseFloat(document.getElementById('withdrawPrice')?.value) || 0;
       const fifoInvestment = getMultiValue('withdrawInvested');
 
-      if (currentInvestment <= 0 || currentCoins <= 0 || netGoal <= 0 || sellPrice <= 0 || fifoInvestment <= 0) {
-        alert('Complete Current Holdings, Net Withdrawal Amount, Withdrawal Sell Price, and FIFO Invested Amount first.');
+      const missing = [];
+      if (currentInvestment <= 0) missing.push('Invested Amount (Current Holdings)');
+      if (currentCoins <= 0) missing.push('Total Coins (Current Holdings)');
+      if (netGoal <= 0) missing.push('Net Withdrawal Amount');
+      if (sellPrice <= 0) missing.push('Withdrawal Sell Price');
+      if (fifoInvestment <= 0) missing.push('FIFO Invested Amount');
+      if (missing.length) {
+        appNotice('Missing inputs', `Fill these in before copying:${missingList(missing)}`);
         return;
       }
 
       const grossNeeded = netGoal / ((1 - fee / 100) * (1 - TDS_RATE));
       const withdrawalCoins = grossNeeded / sellPrice;
       if (!Number.isFinite(withdrawalCoins) || withdrawalCoins <= 0 || withdrawalCoins > currentCoins) {
-        alert('The withdrawal inputs do not produce a valid withdrawal quantity within your current holdings.');
+        const needTxt = Number.isFinite(withdrawalCoins) ? `${formatCoins(withdrawalCoins)} coins` : 'an invalid quantity';
+        appNotice('Withdrawal exceeds holdings', `Net ${formatINR(netGoal)} at ${formatINR(sellPrice)} needs about <strong>${needTxt}</strong> (after fee and TDS), but you hold <strong>${formatCoins(currentCoins)} coins</strong>.<br><br>Lower the Net Withdrawal Amount or raise the Sell Price.`);
         return;
       }
 
@@ -1899,7 +2120,7 @@ resultDiv.innerHTML = `
         const effectivePrice = sellPrice * (1 - fee / 100);
         const averageCost = fifoInvestment / withdrawalCoins;
         if (averageCost >= effectivePrice) {
-          alert('The FIFO average cost is not below the effective withdrawal selling price. These withdrawal holdings do not qualify as low-cost holdings.');
+          appNotice('Not low-cost holdings', `FIFO average cost is <strong>${formatINR(averageCost)}</strong>, which is not below the selling price after fee, <strong>${formatINR(effectivePrice)}</strong>.<br><br>For these to count as low-cost, FIFO Invested Amount must be under <strong>${formatINR(effectivePrice * withdrawalCoins)}</strong> for ${formatCoins(withdrawalCoins)} coins.`);
           return;
         }
         amountId = 'withdrawProfitInvested';
@@ -1912,7 +2133,7 @@ resultDiv.innerHTML = `
         amount = Math.max(0, currentInvestment - fifoInvestment);
         coins = Math.max(0, currentCoins - withdrawalCoins);
         if (amount <= 0 || coins <= 0) {
-          alert('There are no remaining holdings to copy.');
+          appNotice('Nothing remaining', `This withdrawal uses up all your holdings (${formatINR(fifoInvestment)} of ${formatINR(currentInvestment)} invested, ${formatCoins(withdrawalCoins)} of ${formatCoins(currentCoins)} coins), so there is nothing left to copy.`);
           return;
         }
       }
@@ -1941,7 +2162,10 @@ resultDiv.innerHTML = `
       const feeRaw = document.getElementById('globalFee').value;
       const feeParsed = parseFloat(feeRaw);
       GLOBAL.fee = (feeRaw === '' || !Number.isFinite(feeParsed) || feeParsed < 0 || feeParsed >= 100) ? 0.4 : feeParsed;
-      GLOBAL.prevLoss = parseFloat(document.getElementById('globalPrevLoss').value) || 0;
+      GLOBAL.origInvest = parseFloat(document.getElementById('globalOrigInvest').value) || 0;
+      GLOBAL.portValue = parseFloat(document.getElementById('globalPortValue').value) || 0;
+      GLOBAL.adjOn = document.getElementById('globalAdjToggle').checked;
+      syncPrevLoss();
       updateAvgDisplay();
       try { localStorage.setItem('cryptocal_global', JSON.stringify(GLOBAL)); } catch (err) { console.warn('Could not save values:', err); }
     }
@@ -1959,12 +2183,17 @@ resultDiv.innerHTML = `
         GLOBAL.coins = parsed.coins || 0;
         const savedFee = Number(parsed.fee);
         GLOBAL.fee = (parsed.fee !== undefined && parsed.fee !== null && Number.isFinite(savedFee) && savedFee >= 0 && savedFee < 100) ? savedFee : 0.4;
-        GLOBAL.prevLoss = parsed.prevLoss || 0;
+        GLOBAL.origInvest = parsed.origInvest || 0;
+        GLOBAL.portValue = parsed.portValue || 0;
+        GLOBAL.adjOn = !!parsed.adjOn;
       }
+      syncPrevLoss();
 
       document.getElementById('globalInvested').value = GLOBAL.invested || '';
       document.getElementById('globalCoins').value = GLOBAL.coins || '';
-      document.getElementById('globalPrevLoss').value = GLOBAL.prevLoss || '';
+      document.getElementById('globalOrigInvest').value = GLOBAL.origInvest || '';
+      document.getElementById('globalPortValue').value = GLOBAL.portValue || '';
+      document.getElementById('globalAdjToggle').checked = GLOBAL.adjOn;
       document.getElementById('globalFee').value = GLOBAL.fee;
 
       updateAvgDisplay();
@@ -2039,7 +2268,7 @@ resultDiv.innerHTML = `
       });
 
       document.querySelectorAll('#globalContent input').forEach(input => {
-        input.addEventListener('input', () => {
+        input.addEventListener(input.type === 'checkbox' ? 'change' : 'input', () => {
           updateGlobalFromDashboard();
           updateDCA();
           updateSell();
