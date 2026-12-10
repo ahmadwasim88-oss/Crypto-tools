@@ -1351,6 +1351,10 @@
       sync();
     }
 
+    // Single rule for coin names: UPPERCASE letters/digits, max 5 characters
+    const COIN_NAME_MAX = 5;
+    const normalizeCoinName = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, COIN_NAME_MAX);
+
     function appPrompt(title, message, defaultValue = '', options = {}) {
       return new Promise(resolve => {
         const overlay = document.createElement('div');
@@ -1363,13 +1367,19 @@
         if (options.placeholder) inp.placeholder = options.placeholder;
         if (options.maxLength) inp.maxLength = options.maxLength;
         if (options.short) inp.classList.add('short-input');
+        if (options.coin) {
+          inp.value = normalizeCoinName(defaultValue);
+          inp.maxLength = COIN_NAME_MAX;
+          inp.autocapitalize = 'characters';
+          inp.addEventListener('input', () => { inp.value = normalizeCoinName(inp.value); });
+        }
         const close = val => { document.removeEventListener('keydown', onKey); overlay.remove(); resolve(val); };
         const onKey = e => {
           if (e.key === 'Escape') close(null);
-          if (e.key === 'Enter') close(inp.value.trim());
+          if (e.key === 'Enter') close(options.coin ? normalizeCoinName(inp.value) : inp.value.trim());
         };
         overlay.querySelector('[data-act="cancel"]').addEventListener('click', () => close(null));
-        overlay.querySelector('[data-act="ok"]').addEventListener('click', () => close(inp.value.trim()));
+        overlay.querySelector('[data-act="ok"]').addEventListener('click', () => close(options.coin ? normalizeCoinName(inp.value) : inp.value.trim()));
         overlay.addEventListener('click', e => { if (e.target === overlay) close(null); });
         document.addEventListener('keydown', onKey);
         document.body.appendChild(overlay);
@@ -3568,7 +3578,7 @@
       const id = PROFILES.activeId || 'default';
       const cur = PROFILES.list[id] || { name: 'COIN', lots: [] };
       PROFILES.list[id] = {
-        name: cur.name || 'COIN',
+        name: normalizeCoinName(cur.name) || 'COIN',
         invested: GLOBAL.invested || 0,
         coins: GLOBAL.coins || 0,
         fee: GLOBAL.fee,
@@ -3590,7 +3600,7 @@
     function renderProfileSelect() {
       const labelEl = document.getElementById('coinDropdownLabel');
       const menuEl = document.getElementById('coinDropdownMenu');
-      const curName = PROFILES.list[PROFILES.activeId]?.name || 'COIN';
+      const curName = normalizeCoinName(PROFILES.list[PROFILES.activeId]?.name) || 'COIN';
       if (labelEl) labelEl.textContent = curName;
       if (!menuEl) return;
 
@@ -3601,7 +3611,7 @@
         item.className = 'coin-dd-item' + (id === PROFILES.activeId ? ' active' : '');
         item.setAttribute('role', 'option');
         item.setAttribute('aria-selected', id === PROFILES.activeId ? 'true' : 'false');
-        item.textContent = p.name;
+        item.textContent = normalizeCoinName(p.name) || 'COIN';
         item.addEventListener('click', async () => {
           closeCoinDropdown();
           if (id === PROFILES.activeId) return;
@@ -3631,7 +3641,7 @@
       IS_LOADING_PROFILE = true;
       try {
         PROFILES.activeId = id;
-        if (p.name === 'Default Coin') p.name = 'COIN';
+        p.name = normalizeCoinName(p.name) || 'COIN';
         p.lots = migrateProfileLots(p);
         GLOBAL.invested = p.invested || 0;
         GLOBAL.coins = p.coins || 0;
@@ -3667,6 +3677,7 @@
       } catch (e) {}
       if (loaded && loaded.list && Object.keys(loaded.list).length > 0) {
         PROFILES = loaded;
+        Object.values(PROFILES.list).forEach(pr => { pr.name = normalizeCoinName(pr.name) || 'COIN'; });
         if (!PROFILES.list[PROFILES.activeId]) PROFILES.activeId = Object.keys(PROFILES.list)[0];
         ACTIVE_PROFILE_HAD_TOOLS = !!PROFILES.list[PROFILES.activeId].tools;
         applyProfileToUI(PROFILES.activeId);
@@ -4106,7 +4117,7 @@
       document.getElementById('newProfileBtn')?.addEventListener('click', async () => {
         closeCoinDropdown();
         if (!(await resolvePendingApply())) return;
-        const name = await appPrompt('New Coin', '3–4 character name (e.g. XRP):', '', { maxLength: 4, short: true, placeholder: 'COIN' });
+        const name = await appPrompt('New Coin', 'Coin symbol, up to 5 characters (e.g. XRP):', '', { coin: true, short: true, placeholder: 'COIN' });
         if (!name) return;
         saveActiveProfileState();
         const id = 'coin_' + Date.now();
@@ -4118,7 +4129,7 @@
         closeCoinDropdown();
         const cur = PROFILES.list[PROFILES.activeId];
         if (!cur) return;
-        const name = await appPrompt('Rename Coin', '3–4 character name:', cur.name.slice(0, 4), { maxLength: 4, short: true, placeholder: 'COIN' });
+        const name = await appPrompt('Rename Coin', 'Coin symbol, up to 5 characters:', cur.name, { coin: true, short: true, placeholder: 'COIN' });
         if (!name) return;
         cur.name = name;
         saveProfilesToStorage();
