@@ -1,0 +1,4269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CryptoCal 2025</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1f1f1f;
+      --accent: #1a73e8;
+      --btn-bg: #1a73e8;
+      --btn-text: #ffffff;
+      --muted: #5f6368;
+      --surface: #f1f3f4;
+      --border: #dadce0;
+      --positive: #188038;
+      --negative: #d93025;
+      --expanded-bg: #ffffff;
+      --highlight-red: #d93025;
+      --info-bg: rgba(26, 115, 232, 0.06);
+      --res-bg: rgba(26, 115, 232, 0.04);
+      --switch-knob: #ffffff;
+      --warn-bg: rgba(249, 171, 0, 0.12);
+      --warn-border: rgba(249, 171, 0, 0.45);
+      --warn-text: #b06000;
+      --space-1: 4px;
+      --space-2: 6px;
+      --space-3: 8px;
+      --space-4: 10px;
+      --space-5: 12px;
+      --radius: 10px;
+      --radius-sm: 7px;
+    }
+    [data-theme="dark"] {
+      --bg: #121212;
+      --text: #e3e3e3;
+      --accent: #8ab4f8;
+      --btn-bg: #8ab4f8;
+      --btn-text: #062e6f;
+      --muted: #9aa0a6;
+      --surface: #1e1f20;
+      --border: #3c4043;
+      --positive: #81c995;
+      --negative: #f28b82;
+      --expanded-bg: #282a2c;
+      --highlight-red: #f28b82;
+      --info-bg: rgba(138, 180, 248, 0.10);
+      --res-bg: rgba(138, 180, 248, 0.06);
+      --switch-knob: #062e6f;
+      --warn-bg: rgba(253, 214, 99, 0.12);
+      --warn-border: rgba(253, 214, 99, 0.35);
+      --warn-text: #fdd663;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.25s, color 0.25s;
+      overflow-x: hidden;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .dashboard { padding: 12px 12px 28px; min-height: 100vh; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 22px; font-weight: 800; margin: 0; letter-spacing: -0.3px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 9px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .icon-btn:active { opacity: 0.75; }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .section-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin: 8px 0 4px;
+      letter-spacing: 0.6px;
+    }
+    .holdings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 8px 0 6px;
+      flex-wrap: nowrap;
+    }
+    .holdings-header .section-tag {
+      margin: 0;
+      white-space: nowrap;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      flex: 0 0 auto;
+    }
+    .holdings-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      flex-wrap: nowrap;
+    }
+    .coin-dd {
+      position: relative;
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+    .coin-dd-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      height: 26px;
+      min-width: 50px;
+      max-width: 68px;
+      padding: 0 7px;
+      border: 1px solid var(--border);
+      background: var(--expanded-bg);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .coin-dd-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .coin-dd-caret { font-size: 10px; color: var(--muted); flex: 0 0 auto; }
+    .coin-dd-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      min-width: 110px;
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--expanded-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      z-index: 900;
+    }
+    .coin-dd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+    }
+    .coin-dd-item:hover,
+    .coin-dd-item:active { background: var(--info-bg); }
+    .coin-dd-item.active { background: var(--info-bg); color: var(--accent); }
+    .icon-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      flex: 0 0 26px;
+      border: 1px solid var(--border);
+      background: var(--expanded-bg);
+      color: var(--accent);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .icon-pill.danger { color: var(--highlight-red); }
+    .icon-pill:active, .coin-dd-btn:active { opacity: 0.7; }
+    .icon-pill svg {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    @media (max-width: 350px) {
+      .holdings-header .section-tag { font-size: 10px; letter-spacing: 0.4px; }
+      .icon-pill { width: 24px; height: 24px; flex: 0 0 24px; }
+      .coin-dd-btn { height: 24px; min-width: 44px; padding: 0 5px; font-size: 11px; }
+    }
+    .row { display: flex; gap: 10px; margin-bottom: 6px; }
+    .col { flex: 1; min-width: 0; }
+    .row.global-meta-row { gap: 10px; align-items: flex-end; }
+    .row.global-meta-row .col { flex: 1; }
+    .row.global-meta-row .toggle-row { min-height: 25px; gap: 6px; }
+    .row.inline-dest-row { align-items: center; margin-top: 8px; }
+    .row.inline-dest-row > label.col { margin: 0; }
+    .row.inline-dest-row .app-select-btn { font-size: 13.5px; }
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      display: block;
+      margin: 4px 0 1px;
+      letter-spacing: 0.1px;
+    }
+    .field input,
+    .field select {
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px solid var(--border);
+      font-size: 15px;
+      padding: 3px 0;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+      transition: border-bottom-color 0.2s ease;
+    }
+    .field select option { background: var(--expanded-bg); color: var(--text); }
+    .field select.app-select-native { display: none; }
+    .app-select-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border: none;
+      border-bottom: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      text-align: left;
+      padding: 3px 0;
+      cursor: pointer;
+      transition: border-bottom-color 0.2s ease;
+    }
+    .app-select-btn:focus-visible, .app-select-btn.open { outline: none; border-bottom-color: var(--accent); }
+    .app-select-btn .app-select-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .app-select-btn .app-select-caret { font-size: 10px; color: var(--muted); flex: 0 0 auto; }
+    .app-option-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+    .app-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .app-option:active { opacity: 0.7; }
+    .app-option.active { background: var(--info-bg); border-color: var(--accent); color: var(--accent); }
+    .app-option .app-option-check { font-weight: 800; }
+    .field input:focus,
+    .field select:focus { border-bottom-color: var(--accent); }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--expanded-bg);
+      color: var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 5px 9px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn.primary { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-text); }
+    .pill-btn.danger { color: var(--highlight-red); }
+    .pill-btn:active { opacity: 0.75; }
+    .lots-panel {
+      margin-top: 10px;
+      background: var(--info-bg);
+      border-radius: var(--radius-sm);
+      padding: 8px 9px;
+    }
+    .lots-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .lots-title { font-size: 12px; font-weight: 700; color: var(--text); letter-spacing: -0.1px; }
+    .lots-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .lots-body { margin-top: 6px; }
+    .lots-add-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      margin-bottom: 6px;
+    }
+    .lots-add-row .field { flex: 1; min-width: 0; }
+    .lots-add-row .field input { font-size: 14px; }
+    .lots-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .lots-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .lot-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--expanded-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .lot-chip.excluded { opacity: 0.45; text-decoration: line-through; }
+    .lot-chip .lot-avg { color: var(--accent); font-weight: 700; }
+    .lot-chip button {
+      border: none;
+      background: transparent;
+      color: var(--highlight-red);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+    }
+    .avg-display {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 2px 0 6px;
+    }
+    .info-row {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: left;
+      margin: 6px 0 4px;
+      padding: 6px 9px;
+      background: var(--info-bg);
+      border-radius: var(--radius-sm);
+      line-height: 1.35;
+    }
+    .warn-banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: var(--radius-sm);
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      margin: 6px 0;
+      line-height: 1.3;
+    }
+    .tools-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-top: 2px;
+    }
+    .tool-wrapper { width: 100%; }
+    .tool-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .tool-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tool-info h3 {
+      font-size: 15px;
+      margin: 0;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+    .tool-info span {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      display: block;
+      margin-top: 1px;
+    }
+    .expand-icon {
+      font-weight: 700;
+      transition: transform 0.2s;
+      font-size: 12px;
+      color: var(--muted);
+      flex: 0 0 auto;
+      margin-left: 8px;
+    }
+    .tool-details { display: none; padding: 8px 10px 6px; }
+    .tool-details.active { display: block; }
+    .tool-wrapper.active-tool {
+      background: var(--expanded-bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 10px;
+      margin: 4px 0 12px;
+      order: -1;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .tool-wrapper.active-tool .tool-row {
+      padding: 0 0 8px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .tool-wrapper.active-tool .tool-details { padding: 0; }
+    .tool-wrapper.active-tool .tool-info span { display: none; }
+    .tool-wrapper.active-tool .tool-info h3 { font-size: 15px; }
+    .summary-box {
+      margin: 10px 0 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .summary-box span { font-size: 13px; font-weight: 700; color: var(--text); }
+    .summary-box h2 { font-size: 17px; font-weight: 700; color: var(--accent); margin: 0; }
+    .btn-main {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: none;
+      padding: 9px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 700;
+      width: 100%;
+      cursor: pointer;
+      margin-top: 8px;
+      font-family: inherit;
+    }
+    .btn-main:active { opacity: 0.8; }
+    .res-group {
+      background: var(--res-bg);
+      border-radius: var(--radius-sm);
+      padding: 9px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    .res-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .res-val { font-weight: 700; }
+    .summary-card { padding: 8px 10px 4px; margin-top: 12px; }
+    .summary-card .section-tag { margin: 0 0 4px; }
+    .sum-line { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--border); }
+    .sum-content { flex: 1; min-width: 0; display: flex; flex-wrap: nowrap; align-items: baseline; gap: 5px; font-size: 10.5px; cursor: pointer; white-space: nowrap; overflow: hidden; }
+    .sum-title { font-weight: 800; color: var(--text); flex: 0 0 auto; font-size: 11px; }
+    .sum-pair { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .sum-sep { color: var(--border); font-weight: 700; flex: 0 0 auto; }
+    .sum-l { color: var(--muted); font-weight: 600; }
+    .sum-v { color: var(--accent); font-weight: 700; }
+    .sum-main { margin-left: auto; flex: 0 0 auto; }
+    .sum-main .sum-v { font-size: 11.5px; font-weight: 800; }
+    .sum-empty { color: var(--muted); font-weight: 600; font-style: italic; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .pill-btn:disabled { opacity: 0.5; cursor: default; }
+    .apply-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 2px; }
+    .apply-row .pill-btn { padding: 4px 9px; max-width: 100%; text-align: left; }
+    .apply-row .pill-btn.primary:disabled { opacity: 0.7; }
+    .apply-spacer { flex: 1; }
+    .apply-note { width: 100%; font-size: 11px; font-weight: 600; color: var(--warn-text); }
+    .floating-apply-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 950;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--expanded-bg);
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .floating-apply-info { min-width: 0; flex: 1; }
+    .floating-apply-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .floating-apply-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--warn-text);
+    }
+    .floating-apply-actions {
+      display: flex;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+    .floating-apply-actions .pill-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    body.has-pending-apply .dashboard { padding-bottom: 84px; }
+    body.has-pending-apply .app-toast { bottom: 78px; }
+    .positive { color: var(--positive); }
+    .negative { color: var(--negative); }
+    .warning { color: var(--negative); text-align: center; margin: 12px 0; font-weight: 600; font-size: 13px; }
+    .placeholder {
+      text-align: center;
+      color: var(--muted);
+      margin: 14px 0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .group-heading {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin: 14px 0 6px;
+      letter-spacing: 0.6px;
+    }
+    .toggle-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+    .switch { position: relative; display: inline-block; width: 38px; height: 20px; flex: 0 0 auto; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .switch .slider::before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+      background: var(--switch-knob);
+    }
+    .ladder-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    .ladder-table th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 3px 5px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ladder-table th:not(:first-child),
+    .ladder-table td:not(:first-child) { text-align: right; }
+    .ladder-table td {
+      padding: 5px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .ladder-table tr:last-child td { border-bottom: none; }
+    .ladder-table tbody tr { cursor: pointer; }
+    .ladder-table tbody tr:active { opacity: 0.7; }
+    .ladder-table tr.ladder-active {
+      background: var(--info-bg);
+      color: var(--accent);
+      font-weight: 800;
+    }
+    .app-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .app-dialog {
+      background: var(--expanded-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 340px;
+      padding: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+    .app-dialog h4 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+    .app-dialog .app-dialog-body { font-size: 13px; line-height: 1.4; color: var(--muted); }
+    .app-dialog .app-dialog-body strong { color: var(--text); }
+    .app-dialog .app-dialog-body ul { margin: 6px 0 0; padding-left: 18px; }
+    .app-dialog input.dialog-input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .app-dialog input.dialog-input.short-input {
+      width: 96px;
+      text-align: center;
+      letter-spacing: 0.6px;
+      font-weight: 700;
+    }
+    .app-dialog-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+    .app-dialog-actions button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .app-dialog-actions button.primary { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-text); }
+    .app-dialog-actions button.danger { background: var(--highlight-red); border-color: var(--highlight-red); color: var(--bg); }
+    .app-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: var(--expanded-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: var(--radius);
+      z-index: 1100;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    .adj-note { font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1.25; }
+    .info-row-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .info-lot-text { flex: 1 1 170px; min-width: 0; }
+    .info-lot-actions { display: inline-flex; gap: 5px; flex: 0 0 auto; }
+    .lot-chip { cursor: pointer; }
+    .lot-chip.muted-lot { opacity: 0.45; border-style: dashed; }
+    .lot-chip button.lot-edit-btn {
+      color: var(--accent);
+      font-size: 12px;
+      padding: 0 3px;
+    }
+    .lot-modal-preview {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--info-bg);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .lot-manage-list {
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lot-manage-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+    .lot-manage-item.is-muted { opacity: 0.5; }
+    .app-toast { display: inline-flex; align-items: center; gap: 10px; }
+    .app-toast button {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: none;
+      border-radius: 5px;
+      padding: 3px 9px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* typog-patch-v3 */
+    .section-tag,
+    .group-heading {
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+    .holdings-header .section-tag {
+      font-size: 13px;
+      letter-spacing: 0.4px;
+    }
+    @media (max-width: 360px) {
+      .holdings-header .section-tag {
+        font-size: 11.5px;
+        letter-spacing: 0.3px;
+      }
+    }
+    .field label {
+      font-size: 10.5px;
+      margin: 4px 0 1px;
+    }
+    .lots-title { font-size: 13.5px; }
+    .lots-sub,
+    .avg-display { font-size: 11px; }
+    .adj-note { font-size: 10.5px; }
+    .info-row { font-size: 11.5px; }
+    .pill-btn { font-size: 11.5px; }
+    .tool-info h3,
+    .tool-wrapper.active-tool .tool-info h3 { font-size: 16px; }
+    .tool-info span { font-size: 11px; }
+    .summary-box span { font-size: 14px; }
+    .summary-box h2 { font-size: 18.5px; }
+    .res-row { font-size: 13px; }
+  
+    /* lc-header-patch-v1 */
+    .lots-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+    }
+    .lots-title {
+      font-size: clamp(11.5px, 3.4vw, 13.5px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lots-header-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .lots-header-sub .lots-sub {
+      margin-top: 0;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .lots-header-btns {
+      display: flex;
+      gap: 5px;
+      flex: 0 0 auto;
+    }
+      /* color-patch-v1 */
+  
+    /* vivid-colors-v1 */
+    :root {
+      --positive: #00a844;
+      --negative: #e51c23;
+      --highlight-red: #e51c23;
+    }
+    [data-theme="dark"] {
+      --positive: #00e676;
+      --negative: #ff5252;
+      --highlight-red: #ff5252;
+    }
+      .lots-chips:empty { display: none; }
+      /* simple-chip-list-v1 */
+      /* summary-values-v1 */
+      /* no-mute-trim-v1 */
+    .lot-chip { cursor: default; }
+  
+    /* simple-list-nobox-v1 */
+    #dcaChips, #sellChips, #plannedChips, #wFifoChips {
+      gap: 2px;
+      margin-top: 5px;
+    }
+    .lot-line {
+      display: block;
+      flex: 0 0 100%;
+      width: 100%;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.4;
+      padding: 1px 0;
+    }
+    .lot-line.excluded {
+      opacity: 0.48;
+      text-decoration: line-through;
+    }
+  
+    /* manage-ui-uniform-v1 */
+    .lot-manage-sub {
+      margin: 8px 0 0;
+      font-size: 12px;
+    }
+    .lot-manage-list {
+      background: var(--res-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px 9px;
+      margin-top: 8px;
+      max-height: 230px;
+      overflow-y: auto;
+      display: block;
+    }
+    .lot-manage-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .lot-manage-item:last-child { border-bottom: none; }
+    .lot-manage-info { min-width: 0; line-height: 1.35; }
+    .lot-manage-avg { font-size: 11px; margin-top: 1px; }
+    .lot-manage-btns { display: flex; gap: 5px; flex: 0 0 auto; }
+    .lot-manage-actions {
+      display: flex;
+      gap: 6px;
+      margin: 10px 0 0;
+    }
+    .lot-manage-actions .pill-btn {
+      flex: 1;
+      text-align: center;
+      padding: 6px 8px;
+    }
+  
+    /* tool-list-indent-v1 */
+    #dcaChips, #sellChips, #plannedChips {
+      padding: 0 9px 4px;
+    }
+  
+    /* tool-lots-box-v1 */
+    .tool-lots-panel {
+      margin: 6px 0 4px;
+      padding: 8px 9px;
+    }
+    .tool-lots-panel .info-row {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border-radius: 0;
+    }
+    .tool-lots-panel #dcaChips,
+    .tool-lots-panel #sellChips,
+    .tool-lots-panel #plannedChips,
+    .tool-lots-panel #wFifoChips {
+      padding: 0;
+      margin-top: 6px;
+    }
+  
+    /* tool-lots-layout-v1 */
+    .tool-lots-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .tool-lots-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .tool-lots-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+  
+    /* subtle-note-remove-main-lots-v1 */
+    .tool-lots-note {
+      font-weight: 400;
+      font-size: 11px;
+      color: var(--muted);
+    }
+  
+    /* tool-btns-bottom-right-v1 */
+    .tool-lots-btns {
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+      /* per-coin-tools-v1 */
+      /* preserve-fees-v1 */
+  
+    /* tool-headers-color-v1 */
+    .tool-info h3,
+    .tool-wrapper.active-tool .tool-info h3 {
+      color: var(--accent);
+    }
+    .tool-info span {
+      color: var(--accent);
+      opacity: 0.82;
+    }
+    .expand-icon {
+      color: var(--accent);
+    }
+      /* dca-roundup-v1 */
+      /* dca-jump-hint-v1 */
+      /* lot-workflow-v1 */
+  
+    /* lot-workflow-v3 */
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <div class="header">
+      <h1>CryptoCal</h1>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="Toggle Dark Mode">🌙</button>
+      </div>
+    </div>
+    <div class="card global-settings" id="globalSettings">
+      <div id="globalContent">
+        <div class="section-tag">Portfolio</div>
+        <div class="row">
+          <div class="col field"><label title="Actual net money paid into your portfolio">Net Capital Paid ₹</label><input type="number" id="globalOrigInvest" step="any"></div>
+          <div class="col field"><label title="Current portfolio value after realized profits or losses">Realized Portfolio ₹</label><input type="number" id="globalPortValue" step="any"></div>
+        </div>
+        <div class="avg-display" id="portfolioPnL">PnL: ₹0.00</div>
+        <div class="holdings-header">
+          <div class="section-tag">Current Holdings</div>
+          <div class="holdings-controls">
+            <div class="coin-dd" id="coinDropdown">
+              <button type="button" class="coin-dd-btn" id="coinDropdownBtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="coin-dd-label" id="coinDropdownLabel">COIN</span>
+                <span class="coin-dd-caret">▾</span>
+              </button>
+              <div class="coin-dd-menu" id="coinDropdownMenu" role="listbox" style="display:none;"></div>
+            </div>
+            <button type="button" class="icon-pill" id="newProfileBtn" title="New Coin">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button type="button" class="icon-pill" id="renameProfileBtn" title="Rename Coin">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+            <button type="button" class="icon-pill danger" id="deleteProfileBtn" title="Delete Coin">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+            </button>
+            <button type="button" class="icon-pill" id="resetAllBtn" onclick="resetAll()" title="Reset current holdings &amp; calculators">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col field"><label>Invested Amount ₹</label><input type="number" id="globalInvested" step="any"></div>
+          <div class="col field"><label>Total Coins</label><input type="number" id="globalCoins" step="any"></div>
+        </div>
+        <div class="avg-display" id="currentAvg">Current Average: ₹0.00</div>
+        <div class="row global-meta-row">
+          <div class="col col-pnl field"><label>PnL Adjustment</label><div class="toggle-row"><label class="switch"><input type="checkbox" id="globalAdjToggle" checked><span class="slider"></span></label><span class="adj-note" id="globalAdjNote" title="Adds your holdings' share of portfolio loss to the recovery target, or deducts the gain">Off</span></div></div>
+          <div class="col col-fee field"><label>Fee % (Buy/Sell)</label><input type="number" id="globalFee" value="0.4" step="0.01"></div>
+          <div class="col col-round field"><label>Round Coins to</label>
+            <select id="globalRoundCoins">
+              <option value="auto">Auto (2/4/6)</option>
+              <option value="exact">Off (Exact)</option>
+              <option value="2">2 dec</option>
+              <option value="3">3 dec</option>
+              <option value="4">4 dec</option>
+              <option value="5">5 dec</option>
+              <option value="6">6 dec</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tools-container" id="toolsContainer"></div>
+    <div class="card summary-card" id="summaryCard"></div>
+    <div id="floatingApplyBar" class="floating-apply-bar" style="display:none;"></div>
+  </div>
+
+  <template id="dcaTemplate">
+    <div class="tool-row" data-id="dca">
+      <div class="tool-info">
+        <div>
+          <h3>DCA Calculation</h3>
+          <span>How much DCA to reach target selling price</span>
+        </div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="tool-details">
+      <div class="row">
+        <div class="col field"><label>DCA Buy Rate ₹</label><input type="number" id="dcaRate" min="0.01" step="any"></div>
+        <div class="col field"><label>Desired Profit %</label><input type="number" id="dcaDesiredProfit" value="10" min="0"></div>
+      </div>
+      <div class="avg-display" id="dcaJumpHint" style="display:none;color:var(--muted);"></div>
+      <div class="row">
+        <div class="col field"><label>Target</label><input type="number" id="dcaIncrease" min="0.01" step="any"></div>
+        <div class="col field"><label>Mode (Jump% or Price ₹)</label>
+          <select id="dcaMode">
+            <option value="percent">Jump%</option>
+            <option value="absolute">Price ₹</option>
+          </select>
+        </div>
+      </div>
+      <div class="avg-display" id="dcaTargetDisplay">Target Selling Price: ₹0.00</div>
+      <div class="lots-panel tool-lots-panel">
+        <div class="info-row" id="dcaInfoRow"></div>
+        <div class="lots-chips" id="dcaChips"></div>
+      </div>
+      <div class="apply-row" data-apply-tool="dca"></div>
+      <div id="dcaPlaceholder" class="placeholder">
+        Please fill all required fields to see results
+      </div>
+      <div id="dcaResultsContainer" style="display:none;">
+        <div class="summary-box">
+          <span>Amount Needed to DCA</span>
+          <h2 id="dcaMain">₹0</h2>
+        </div>
+        <div class="summary-box" style="margin: 0 0 0;">
+          <span>Coins You'll Add</span>
+          <span id="dcaCoinsAdd">0.00</span>
+        </div>
+        <div id="dcaResult"></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="sellTemplate">
+    <div class="tool-row" data-id="sell">
+      <div class="tool-info">
+        <div>
+          <h3>Withdrawal Calculation</h3>
+          <span>Net selling price for desired profit</span>
+        </div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="tool-details">
+      <div class="row">
+        <div class="col field"><label>Desired Profit %</label><input type="number" id="sellDesiredProfit" value="10" min="0"></div>
+      </div>
+      <div class="avg-display" id="sellTargetDisplay">Net Selling Price: <span style="color:var(--accent);font-weight:bold">₹0.00</span></div>
+      <div class="lots-panel tool-lots-panel">
+        <div class="info-row" id="sellInfoRow"></div>
+        <div class="lots-chips" id="sellChips"></div>
+      </div>
+      <div id="sellPlaceholder" class="placeholder">
+        Please enter your Current Holdings and Desired Profit % to see the required selling price
+      </div>
+      <div id="sellResultsContainer" style="display:none;">
+        <div class="summary-box">
+          <span>Net Selling Price</span>
+          <h2 id="sellMain">₹0</h2>
+        </div>
+        <div id="sellResult"></div>
+        <div id="sellLadder"></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="plannedTemplate">
+    <div class="tool-row" data-id="planned">
+      <div class="tool-info">
+        <div>
+          <h3>Planned DCA Calculation</h3>
+          <span>Required price after fixed investment</span>
+        </div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="tool-details">
+      <div class="row">
+        <div class="col field"><label>Planned DCA Amount ₹</label><input type="number" id="plannedDCA" min="0"></div>
+        <div class="col field"><label>DCA Buy Price ₹</label><input type="number" id="plannedRate" min="0.01" step="any"></div>
+      </div>
+      <div class="row">
+        <div class="col field"><label>Desired Profit %</label><input type="number" id="plannedDesiredProfit" value="10" min="0"></div>
+      </div>
+      <div class="avg-display" id="plannedTargetDisplay">Target Selling Price: <span style="color:var(--accent);font-weight:bold">₹0.00</span></div>
+      <div class="lots-panel tool-lots-panel">
+        <div class="info-row" id="plannedInfoRow"></div>
+        <div class="lots-chips" id="plannedChips"></div>
+      </div>
+      <div class="apply-row" data-apply-tool="planned"></div>
+      <div id="plannedPlaceholder" class="placeholder">
+        Enter Current Holdings, Planned DCA Amount, and Buy Price to see results.
+      </div>
+      <div id="plannedResultsContainer" style="display:none;">
+        <div class="summary-box">
+          <span>Target Selling Price</span>
+          <h2 id="plannedMain">₹0</h2>
+        </div>
+        <div class="summary-box" id="plannedAdjBox" style="margin: 0 0 4px; display: none;">
+          <span>Adjusted DCA Amount</span>
+          <span id="plannedAdjAmt">₹0</span>
+        </div>
+        <div class="summary-box" style="margin: 0 0 0;">
+          <span>Coins You'll Add</span>
+          <span id="plannedCoinsAdd">0.00</span>
+        </div>
+        <div id="plannedResult"></div>
+        <div id="plannedLadder"></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="withdrawTemplate">
+    <div class="tool-row" data-id="withdraw">
+      <div class="tool-info">
+        <div>
+          <h3>Planned Withdrawal Calculation</h3>
+          <span>Partial withdrawal + post-withdrawal target selling price</span>
+        </div>
+      </div>
+      <span class="expand-icon">▼</span>
+    </div>
+    <div class="tool-details">
+      <div class="group-heading">Withdrawal</div>
+      <div class="row">
+        <div class="col field">
+          <label>Net Withdrawal Amount ₹</label>
+          <input type="number" id="withdrawNet" min="0" step="any">
+        </div>
+        <div class="col field">
+          <label>Withdrawal Sell Price ₹</label>
+          <input type="number" id="withdrawPrice" min="0.01" step="any">
+        </div>
+      </div>
+      <div class="avg-display">
+        Withdrawal Coins: <strong><span id="withdrawCoinsToSell" style="color:var(--accent);font-weight:bold">0</span></strong>
+      </div>
+      <div class="row field inline-dest-row">
+        <label class="col">Proceeds Destination</label>
+        <div class="col">
+          <select id="withdrawDestMode">
+            <option value="bank">Bank (Cash Out)</option>
+            <option value="wallet">INR Wallet (Keep In)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="lots-panel tool-lots-panel" id="wFifoPanel">
+        <div class="info-row" id="wFifoInfoRow"></div>
+        <div class="lots-chips" id="wFifoChips"></div>
+        <div class="tool-lots-btns">
+          <button type="button" class="pill-btn primary" id="wAddFifoModalBtn">+ Add</button>
+          <button type="button" class="pill-btn" id="wPickFifoBtn">From Orders</button>
+          <button type="button" class="pill-btn" id="wManageFifoBtn">Manage</button>
+        </div>
+      </div>
+
+      <div id="withdrawPlaceholder" class="placeholder" style="display:block; margin-top:8px;">
+        Fill required fields to see withdrawal results automatically
+      </div>
+      <div class="apply-row" data-apply-tool="withdraw"></div>
+      <div id="withdrawResult" style="display:none;"></div>
+      <div id="remainingHoldings" style="display:none;"></div>
+    </div>
+  </template>
+
+
+<script>
+    const TAX_RATE = 0.312;
+    const TDS_RATE = 0.01;
+    const GLOBAL = {
+      invested: 0,
+      coins: 0,
+      fee: 0.4,
+      roundCoins: 'auto',
+      prevLoss: 0,
+      origInvest: 0,
+      portValue: 0,
+      adjOn: true
+    };
+    let activeToolId = null;
+    let UNDO_SNAPSHOT = null;
+    let LAST_DCA = null;
+    let LAST_PLANNED = null;
+    let LAST_WITHDRAW = null;
+    let LAST_SELL = null;
+    let PROFILES = { activeId: 'default', list: {} };
+
+    let W_FIFO_LOTS = [];
+
+    const round2 = (n) => Math.round((n || 0) * 100) / 100;
+    const round8 = (n) => Math.round((n || 0) * 100000000) / 100000000;
+    const roundCoins = (n, dp = 2) => {
+      const f = Math.pow(10, dp);
+      return Math.round((n || 0) * f) / f;
+    };
+    const ceilCoins = (n, dp = 2) => {
+      if (!n || n <= 0) return 0;
+      const f = Math.pow(10, dp);
+      return Math.ceil(n * f - 1e-9) / f;
+    };
+    function isCoinRoundingOff() {
+      return GLOBAL.roundCoins === 'exact';
+    }
+    function getCoinPrecision(buyPrice = 0) {
+      const mode = GLOBAL.roundCoins;
+      if (mode === 'exact') return 8;
+      if (mode !== undefined && mode !== null && mode !== 'auto') {
+        const n = parseInt(mode, 10);
+        if (Number.isInteger(n) && n >= 2 && n <= 6) return n;
+      }
+      const p = buyPrice > 0 ? buyPrice : (GLOBAL.coins > 0 && GLOBAL.invested > 0 ? GLOBAL.invested / GLOBAL.coins : 0);
+      if (p >= 100000) return 6;
+      if (p >= 1000) return 4;
+      return 2;
+    }
+
+    // Dialogs & Toasts
+    function appDialog({ title, body, buttons }) {
+      return new Promise(resolve => {
+        const overlay = document.createElement('div');
+        overlay.className = 'app-overlay';
+        overlay.innerHTML = `<div class="app-dialog" role="dialog" aria-modal="true"><h4></h4><div class="app-dialog-body"></div><div class="app-dialog-actions"></div></div>`;
+        overlay.querySelector('h4').textContent = title;
+        overlay.querySelector('.app-dialog-body').innerHTML = body;
+        const close = value => { document.removeEventListener('keydown', onKey); overlay.remove(); resolve(value); };
+        const onKey = e => { if (e.key === 'Escape') close(buttons[0].value); };
+        buttons.forEach((b, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = b.label;
+          if (b.style) btn.className = b.style;
+          btn.addEventListener('click', () => close(b.value));
+          overlay.querySelector('.app-dialog-actions').appendChild(btn);
+          if (i === buttons.length - 1) setTimeout(() => btn.focus(), 0);
+        });
+        overlay.addEventListener('click', e => { if (e.target === overlay) close(buttons[0].value); });
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(overlay);
+      });
+    }
+
+    // App-designed option picker (replaces the system dropdown/picker)
+    function appSelect({ title, options, value }) {
+      return new Promise(resolve => {
+        const overlay = document.createElement('div');
+        overlay.className = 'app-overlay';
+        overlay.innerHTML = '<div class="app-dialog" role="dialog" aria-modal="true"><h4></h4><div class="app-option-list"></div></div>';
+        overlay.querySelector('h4').textContent = title;
+        const list = overlay.querySelector('.app-option-list');
+        const close = v => { document.removeEventListener('keydown', onKey); overlay.remove(); resolve(v); };
+        const onKey = e => { if (e.key === 'Escape') close(null); };
+        options.forEach(o => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'app-option' + (o.value === value ? ' active' : '');
+          const lbl = document.createElement('span');
+          lbl.textContent = o.label;
+          btn.appendChild(lbl);
+          if (o.value === value) {
+            const ck = document.createElement('span');
+            ck.className = 'app-option-check';
+            ck.textContent = '✓';
+            btn.appendChild(ck);
+          }
+          btn.addEventListener('click', () => close(o.value));
+          list.appendChild(btn);
+        });
+        overlay.addEventListener('click', e => { if (e.target === overlay) close(null); });
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(overlay);
+      });
+    }
+
+    // Hides the native <select> (kept in the DOM so all existing code keeps working) and shows an app-styled trigger
+    function enhanceSelect(sel) {
+      if (!sel || sel.dataset.enhanced) return;
+      sel.dataset.enhanced = '1';
+      const title = (sel.closest('.field')?.querySelector('label')?.textContent || 'Select').trim();
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'app-select-btn';
+      btn.innerHTML = '<span class="app-select-label"></span><span class="app-select-caret">▼</span>';
+      const sync = () => { btn.querySelector('.app-select-label').textContent = sel.options[sel.selectedIndex]?.text || ''; };
+      // programmatic sel.value = x (profile load, reset, saved prefs) keeps the trigger in sync
+      const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+      Object.defineProperty(sel, 'value', {
+        configurable: true,
+        get() { return desc.get.call(this); },
+        set(v) { desc.set.call(this, v); sync(); }
+      });
+      btn.addEventListener('click', async () => {
+        btn.classList.add('open');
+        const picked = await appSelect({
+          title,
+          options: [...sel.options].map(o => ({ value: o.value, label: o.text })),
+          value: sel.value
+        });
+        btn.classList.remove('open');
+        if (picked === null || picked === sel.value) return;
+        sel.value = picked;
+        sel.dispatchEvent(new Event('input', { bubbles: true }));
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      sel.classList.add('app-select-native');
+      sel.insertAdjacentElement('afterend', btn);
+      sync();
+    }
+
+    // Single rule for coin names: UPPERCASE letters/digits, max 5 characters
+    const COIN_NAME_MAX = 5;
+    const normalizeCoinName = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, COIN_NAME_MAX);
+
+    function appPrompt(title, message, defaultValue = '', options = {}) {
+      return new Promise(resolve => {
+        const overlay = document.createElement('div');
+        overlay.className = 'app-overlay';
+        overlay.innerHTML = `<div class="app-dialog" role="dialog" aria-modal="true"><h4></h4><div class="app-dialog-body"></div><input type="text" class="dialog-input"><div class="app-dialog-actions"><button type="button" data-act="cancel">Cancel</button><button type="button" class="primary" data-act="ok">Save</button></div></div>`;
+        overlay.querySelector('h4').textContent = title;
+        overlay.querySelector('.app-dialog-body').textContent = message;
+        const inp = overlay.querySelector('.dialog-input');
+        inp.value = defaultValue;
+        if (options.placeholder) inp.placeholder = options.placeholder;
+        if (options.maxLength) inp.maxLength = options.maxLength;
+        if (options.short) inp.classList.add('short-input');
+        if (options.coin) {
+          inp.value = normalizeCoinName(defaultValue);
+          inp.maxLength = COIN_NAME_MAX;
+          inp.autocapitalize = 'characters';
+          inp.addEventListener('input', () => { inp.value = normalizeCoinName(inp.value); });
+        }
+        const close = val => { document.removeEventListener('keydown', onKey); overlay.remove(); resolve(val); };
+        const onKey = e => {
+          if (e.key === 'Escape') close(null);
+          if (e.key === 'Enter') close(options.coin ? normalizeCoinName(inp.value) : inp.value.trim());
+        };
+        overlay.querySelector('[data-act="cancel"]').addEventListener('click', () => close(null));
+        overlay.querySelector('[data-act="ok"]').addEventListener('click', () => close(options.coin ? normalizeCoinName(inp.value) : inp.value.trim()));
+        overlay.addEventListener('click', e => { if (e.target === overlay) close(null); });
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(overlay);
+        setTimeout(() => { inp.focus(); inp.select(); }, 0);
+      });
+    }
+
+    const appNotice = (title, body) => appDialog({ title, body, buttons: [{ label: 'OK', value: true, style: 'primary' }] });
+
+    function appToast(message, action = null) {
+      const t = document.createElement('div');
+      t.className = 'app-toast';
+      const span = document.createElement('span');
+      span.textContent = message;
+      t.appendChild(span);
+      if (action && action.label && typeof action.onClick === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = action.label;
+        btn.addEventListener('click', () => {
+          action.onClick();
+          t.remove();
+        });
+        t.appendChild(btn);
+      }
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), action ? 4200 : 2300);
+    }
+
+    const missingList = items => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
+
+    const formatINR = (num) => {
+      if (num === null || num === undefined || isNaN(num)) return '₹0.00';
+      const absNum = Math.abs(num);
+      const sign = num < 0 ? '-' : '';
+      return `${sign}₹${absNum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    };
+    const formatINR0 = (num) => {
+      if (num === null || num === undefined || isNaN(num)) return '₹0';
+      const rounded = Math.round(num);
+      const absNum = Math.abs(rounded);
+      const sign = rounded < 0 ? '-' : '';
+      return `${sign}₹${absNum.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+    };
+    const formatCoinsDec = (num, dp = 2) => (num || 0).toLocaleString('en-IN', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+    const formatCoins = (num) => (num || 0).toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 8 });
+
+    const adjText = (L, available = null) => {
+      if (L < 0) return `Gain deducted: <strong>${formatINR(-L)}</strong>`;
+      const label = L === 0 ? 'PnL adjustment' : (available === null ? 'Loss recovery' : 'Loss recovered');
+      const val = available === null ? L : Math.min(L, Math.max(0, available));
+      return `${label}: <strong>${formatINR(val)}</strong>`;
+    };
+    const formatINRClass = (num) => {
+      const abs = Math.abs(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const sign = num >= 0 ? '+₹' : '-₹';
+      return `<span class="${num >= 0 ? 'positive' : 'negative'}">${sign}${abs}</span>`;
+    };
+
+    function getProjectedPrevLoss(deltaInv = 0, deltaPortVal = deltaInv, deltaPnL = 0) {
+      if (!GLOBAL.adjOn || GLOBAL.portValue <= 0) return 0;
+      const futurePortVal = GLOBAL.portValue + deltaPortVal;
+      const futureInv = Math.max(0, GLOBAL.invested + deltaInv);
+      if (futurePortVal <= 0 || futureInv <= 0) return 0;
+      const futurePortfolioPnL = getPortfolioPnL() + deltaPnL;
+      return -(futurePortfolioPnL / futurePortVal) * futureInv;
+    }
+
+    function clampGainAdjustment(rawL, inv, desiredPct) {
+      const maxDeduct = Math.max(0, (inv || 0) * (1 + (desiredPct || 0) / 100));
+      return rawL < -maxDeduct ? -maxDeduct : rawL;
+    }
+
+    function getDcaProjectedLoss(deltaInv, totalInv, desiredPct) {
+      return clampGainAdjustment(getProjectedPrevLoss(deltaInv), totalInv, desiredPct);
+    }
+
+    // Shared Low-Cost Lots helpers
+    function getActiveLots() {
+      const p = PROFILES.list[PROFILES.activeId];
+      return (p && Array.isArray(p.lots)) ? p.lots : [];
+    }
+
+    function setActiveLots(newLots) {
+      const p = PROFILES.list[PROFILES.activeId];
+      if (!p) return;
+      p.lots = newLots;
+      saveProfilesToStorage();
+    }
+
+    function getLotsTotals(lots) {
+      let inv = 0, coins = 0;
+      for (const l of lots) {
+        inv += Number(l.amount) || 0;
+        coins += Number(l.coins) || 0;
+      }
+      return { inv, coins };
+    }
+
+    function lotsExceedHoldings(lots = getActiveLots()) {
+      const t = getLotsTotals(lots);
+      return t.coins > GLOBAL.coins + 1e-9 || t.inv > GLOBAL.invested + 1e-6;
+    }
+
+    // ---- One fit-check, one preview and one commit path for every low-cost entry point ----
+    function getWithdrawCoinsToSell() {
+      const fee = Number.isFinite(GLOBAL.fee) ? GLOBAL.fee : 0.4;
+      const netGoal = parseFloat(document.getElementById('withdrawNet')?.value) || 0;
+      const price = parseFloat(document.getElementById('withdrawPrice')?.value) || 0;
+      if (netGoal <= 0 || price <= 0) return 0;
+      const raw = (netGoal / ((1 - fee / 100) * (1 - TDS_RATE))) / price;
+      return isCoinRoundingOff() ? raw : roundCoins(raw, getCoinPrecision(price));
+    }
+
+    const LOT_SCOPES = {
+      shared: { name: 'Current Holdings', need: 'Enter Current Holdings first.',
+        cap: () => ({ coins: GLOBAL.coins || 0, inv: GLOBAL.invested || 0 }) }
+    };
+
+    // '' when the candidate list fits its scope, else a user-facing message.
+    // base (optional): the list before the change; a change that does not make an already-over list worse is allowed.
+    function lotScopeError(scope, lots, base = null) {
+      const sc = LOT_SCOPES[scope];
+      const cap = sc.cap();
+      if (!(cap.coins > 0) || !(cap.inv > 0)) return sc.need;
+      const t = getLotsTotals(lots);
+      const over = [];
+      if (t.coins > cap.coins + 1e-9) over.push(formatCoins(t.coins - cap.coins) + ' coins');
+      if (t.inv > cap.inv + 1e-6) over.push(formatINR(t.inv - cap.inv));
+      if (!over.length) return '';
+      if (base) {
+        const b = getLotsTotals(base);
+        if (t.coins <= b.coins + 1e-9 && t.inv <= b.inv + 1e-6) return '';
+      }
+      return 'Exceeds ' + sc.name + ' by ' + over.join(' & ') + '.';
+    }
+
+    function lotPreviewHtml(a, c, candidate, thresh, base = null) {
+      const avg = a / c;
+      const status = thresh > 0
+        ? (avg < thresh - 1e-6
+          ? '<span class="positive">Qualifies (&lt; ' + formatINR(thresh) + ')</span>'
+          : '<span class="negative">Above threshold (&ge; ' + formatINR(thresh) + ')</span>')
+        : '';
+      const err = lotScopeError('shared', candidate, base);
+      return 'Order Avg: <span style="color:var(--accent);font-weight:bold">' + formatINR(avg) + '</span>' +
+        (status ? ' · ' + status : '') +
+        (err ? '<div class="negative" style="margin-top:3px;">' + err + '</div>' : '');
+    }
+
+    function commitLots(next) {
+      setActiveLots(next);
+      recalcAllTools();
+      document.dispatchEvent(new Event('lots-changed'));
+    }
+
+    // Per-toast snapshot: undo only applies if nothing changed since, so it can never wipe newer edits
+    function lotsUndoToast(msg, prev, doneMsg) {
+      const after = JSON.stringify(getActiveLots());
+      appToast(msg, {
+        label: 'Undo',
+        onClick: () => {
+          if (JSON.stringify(getActiveLots()) !== after) { appToast('Orders changed since. Undo skipped.'); return; }
+          commitLots(prev);
+          if (doneMsg) appToast(doneMsg);
+        }
+      });
+    }
+
+    function computeAutoTaxAtNetPrice(netPerCoin, C, N, lots, addedInv = 0, addedCoins = 0) {
+      const active = lots.filter(l => l.coins > 0 && (l.amount / l.coins) < netPerCoin - 1e-6);
+      const lt = getLotsTotals(active);
+      const normalCoins = Math.max(0, N - lt.coins);
+      const normalInv = Math.max(0, C - lt.inv);
+      let profit = 0;
+      for (const l of active) {
+        profit += Math.max(0, l.coins * netPerCoin - l.amount);
+      }
+      if (normalCoins > 0) profit += Math.max(0, normalCoins * netPerCoin - normalInv);
+      if (addedCoins > 0) profit += Math.max(0, addedCoins * netPerCoin - addedInv);
+      return profit * TAX_RATE;
+    }
+
+    function renderSharedLotChip(l, idx, thresholdNet = 0, numbered = false) {
+      const avg = l.coins > 0 ? l.amount / l.coins : 0;
+      const isExcl = thresholdNet > 0 && avg >= thresholdNet - 1e-6;
+      const cls = isExcl ? 'lot-line excluded' : 'lot-line';
+      const val = s => '<span style="color:var(--accent);font-weight:bold">' + s + '</span>';
+      const prefix = numbered ? '#' + (idx + 1) + ': ' : '';
+      return '<div class="' + cls + '">' +
+        prefix + val(formatINR(l.amount)) + ' | ' + val(formatCoins(l.coins)) + ' coins (Avg ' + val(formatINR(avg)) + ')' +
+        '</div>';
+    }
+
+    function renderToolLotsInfo(infoId, chipsId, thresholdNet, lots) {
+      const infoEl = document.getElementById(infoId);
+      const chipsEl = document.getElementById(chipsId);
+      if (!infoEl) return;
+
+      const qual = lots.filter(l => l.coins > 0 && (l.amount / l.coins) < thresholdNet - 1e-6);
+      const qt = getLotsTotals(qual);
+      const excludedCount = lots.length - qual.length;
+      const val = s => '<span style="color:var(--accent);font-weight:bold">' + s + '</span>';
+
+      const titleHtml = '<div class="tool-lots-title">Low-Cost Orders (Avg &lt; ' + val(formatINR(thresholdNet)) + '<span class="tool-lots-note">, Target Selling Price after fees deducted</span>)</div>';
+
+      let summaryHtml = '';
+      if (lots.length === 0) {
+        summaryHtml = 'None added (using Current Holdings avg)';
+      } else {
+        const exTxt = excludedCount > 0
+          ? ' · <span style="color:var(--negative);font-weight:bold">' + excludedCount + '</span> <span style="color:var(--negative)">above threshold</span>'
+          : '';
+        summaryHtml = val(qual.length + '/' + lots.length) + ' · ' + val(formatINR(qt.inv)) + ' | ' + val(formatCoins(qt.coins)) + ' coins' + exTxt;
+      }
+
+      infoEl.innerHTML = titleHtml + '<div class="tool-lots-sub">' + summaryHtml + '</div>';
+
+      if (chipsEl) {
+        chipsEl.innerHTML = lots.map((l, idx) => renderSharedLotChip(l, idx, thresholdNet, true)).join('');
+      }
+
+      const panelEl = infoEl.closest('.tool-lots-panel');
+      if (panelEl) {
+        let btnsEl = panelEl.querySelector('.tool-lots-btns');
+        if (!btnsEl) {
+          btnsEl = document.createElement('div');
+          btnsEl.className = 'tool-lots-btns';
+          panelEl.appendChild(btnsEl);
+        }
+        btnsEl.innerHTML =
+          '<button type="button" class="pill-btn primary" data-lot-add-modal="1" data-threshold="' + (thresholdNet || 0) + '">+ Add</button>' +
+          '<button type="button" class="pill-btn" data-lot-manage-modal="1" data-threshold="' + (thresholdNet || 0) + '">Manage</button>';
+      }
+    }
+
+    function deleteSharedLotWithUndo(idx) {
+      const lots = getActiveLots();
+      if (idx < 0 || idx >= lots.length) return;
+      const prev = lots.map(l => ({ amount: l.amount, coins: l.coins }));
+      commitLots(lots.filter((_, i) => i !== idx));
+      lotsUndoToast('Removed order.', prev, 'Restored order.');
+    }
+
+    function getCurrentToolThreshold() {
+      const fee = Number.isFinite(GLOBAL.fee) ? GLOBAL.fee : 0.4;
+      if (activeToolId === "dca" && LAST_DCA && LAST_DCA.target > 0) {
+        return LAST_DCA.target * (1 - fee / 100);
+      }
+      if (activeToolId === "planned" && LAST_PLANNED && LAST_PLANNED.target > 0) {
+        return LAST_PLANNED.target * (1 - fee / 100);
+      }
+      if (activeToolId === "sell" && GLOBAL.invested > 0 && GLOBAL.coins > 0) {
+        const dcaProfitVal = document.getElementById("sellDesiredProfit")?.value;
+        const desiredPct = (dcaProfitVal === "" || dcaProfitVal === undefined) ? 10 : parseFloat(dcaProfitVal);
+        const effL = clampGainAdjustment(GLOBAL.prevLoss || 0, GLOBAL.invested, desiredPct);
+        const res = solveSellWithLots(GLOBAL.invested, GLOBAL.coins, effL, desiredPct, fee, getActiveLots());
+        return res.targetPrice * (1 - fee / 100);
+      }
+      return 0;
+    }
+
+    // One source of truth: live threshold wins, passed value is only a fallback
+    function resolveLotThreshold(passed = 0) {
+      const cur = getCurrentToolThreshold();
+      return cur > 0 ? cur : (passed > 0 ? passed : 0);
+    }
+
+    function openAddLotModal(thresholdNet = 0) {
+      let frozenThresh = resolveLotThreshold(thresholdNet);
+      let ordersAddedInSession = 0;
+      const overlay = document.createElement("div");
+      overlay.className = "app-overlay";
+
+      const makeBannerText = (thresh) => {
+        return thresh > 0
+          ? "Qualifies below <span style=\"color:var(--accent);font-weight:bold\">" + formatINR(thresh) + "</span> (after fees)."
+          : "Shared across DCA, Withdrawal, and Planned DCA.";
+      };
+
+      overlay.innerHTML = "<div class=\"app-dialog\" role=\"dialog\" aria-modal=\"true\">" +
+        "<h4>Add Low-Cost Order</h4>" +
+        "<div class=\"info-row lot-manage-sub\">" + makeBannerText(frozenThresh) + "</div>" +
+        "<div class=\"row\" style=\"margin-top:8px;\">" +
+          "<div class=\"col field\"><label>Amount ₹</label><input type=\"number\" id=\"mLotAmt\" step=\"any\" placeholder=\"0\" enterkeyhint=\"next\"></div>" +
+          "<div class=\"col field\"><label>Coins</label><input type=\"number\" id=\"mLotCoins\" step=\"any\" placeholder=\"0\" enterkeyhint=\"go\"></div>" +
+        "</div>" +
+        "<div class=\"lot-modal-preview\" id=\"mLotPreview\">Enter Amount ₹ and Coins to preview average price.</div>" +
+        "<div class=\"app-dialog-actions\">" +
+          "<button type=\"button\" data-act=\"cancel\">Close</button>" +
+          "<button type=\"button\" data-act=\"more\">+ Add Another</button>" +
+          "<button type=\"button\" class=\"primary\" data-act=\"save\">Save</button>" +
+        "</div>" +
+      "</div>";
+
+      const amtEl = overlay.querySelector("#mLotAmt");
+      const coinsEl = overlay.querySelector("#mLotCoins");
+      const prevEl = overlay.querySelector("#mLotPreview");
+      const bannerEl = overlay.querySelector(".lot-manage-sub");
+
+      const updatePreview = () => {
+        const a = parseFloat(amtEl.value) || 0;
+        const c = parseFloat(coinsEl.value) || 0;
+        if (a <= 0 || c <= 0) {
+          prevEl.innerHTML = "Enter Amount ₹ and Coins to preview average price.";
+          return;
+        }
+        prevEl.innerHTML = lotPreviewHtml(a, c, [...getActiveLots(), { amount: a, coins: c }], frozenThresh);
+      };
+
+      const addSingleOrder = () => {
+        const a = parseFloat(amtEl.value) || 0;
+        const c = parseFloat(coinsEl.value) || 0;
+        if (a <= 0 || c <= 0) { appToast("Enter both Amount ₹ and Coins (> 0)."); return false; }
+        const next = [...getActiveLots(), { amount: a, coins: c }];
+        const err = lotScopeError('shared', next);
+        if (err) { appToast(err); return false; }
+        commitLots(next);
+        ordersAddedInSession++;
+        amtEl.value = "";
+        coinsEl.value = "";
+        updatePreview();
+        amtEl.focus();
+        appToast("Order #" + next.length + " added.");
+        return true;
+      };
+
+      // One exit path: Save commits any typed entry first; Close never adds anything
+      // (orders already added via "+ Add Another" stay saved).
+      const hasPendingInput = () => amtEl.value.trim() !== "" || coinsEl.value.trim() !== "";
+      let exiting = false;
+      const requestExit = async (commitPending) => {
+        if (exiting) return;
+        exiting = true;
+        try {
+          if (commitPending) {
+            if (hasPendingInput()) {
+              if (!addSingleOrder()) return;
+            } else if (ordersAddedInSession === 0) {
+              appToast("Nothing to save. Enter Amount ₹ and Coins.");
+              return;
+            }
+          } else if (hasPendingInput()) {
+            const discard = await appDialog({
+              title: "Discard this entry?",
+              body: "The Amount ₹ / Coins you typed have not been saved.",
+              buttons: [
+                { label: "Keep Editing", value: false },
+                { label: "Discard", value: true, style: "danger" }
+              ]
+            });
+            if (!discard) return;
+          }
+          await finishExit();
+        } finally {
+          exiting = false;
+        }
+      };
+
+      const finishExit = async () => {
+        const newThresh = getCurrentToolThreshold();
+        if (frozenThresh > 0 && newThresh > 0 && ordersAddedInSession > 0 && Math.abs(newThresh - frozenThresh) > 0.009) {
+          let bodyMsg = "";
+          if (newThresh > frozenThresh) {
+            bodyMsg = "Adding low-cost orders increased your target selling price (to cover VDA tax on gains). Threshold moved UP from <strong>" + formatINR(frozenThresh) + "</strong> → <strong>" + formatINR(newThresh) + "</strong>.<div style=\"margin-top:6px;color:var(--positive);font-weight:600;\">✓ All your qualifying orders remain valid under the higher threshold.</div>";
+          } else {
+            const lots = getActiveLots();
+            const aboveCount = lots.filter(l => l.coins > 0 && (l.amount / l.coins) >= newThresh - 1e-6).length;
+            const extra = aboveCount > 0
+              ? "<div style=\"margin-top:6px;color:var(--negative);font-weight:600;\">⚠️ " + aboveCount + " order(s) are now above this lower threshold.</div>"
+              : "";
+            bodyMsg = "Threshold shifted from <strong>" + formatINR(frozenThresh) + "</strong> → <strong>" + formatINR(newThresh) + "</strong>." + extra;
+          }
+          const ok = await appDialog({
+            title: "Threshold Updated",
+            body: bodyMsg,
+            buttons: [
+              { label: "Review Orders", value: false },
+              { label: "Acknowledge & Close", value: true, style: "primary" }
+            ]
+          });
+          if (!ok) {
+            frozenThresh = newThresh;
+            ordersAddedInSession = 0;
+            if (bannerEl) bannerEl.innerHTML = makeBannerText(frozenThresh);
+            updatePreview();
+            amtEl.focus();
+            return;
+          }
+        }
+        document.removeEventListener("keydown", onKey);
+        overlay.remove();
+      };
+
+      const onKey = (e) => {
+        if (e.key === "Escape") requestExit(false);
+      };
+
+      amtEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          coinsEl.focus();
+          coinsEl.select();
+        }
+      });
+
+      coinsEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          addSingleOrder();
+        }
+      });
+
+      amtEl.addEventListener("input", updatePreview);
+      coinsEl.addEventListener("input", updatePreview);
+      amtEl.addEventListener("focus", () => amtEl.select());
+      coinsEl.addEventListener("focus", () => coinsEl.select());
+
+      overlay.querySelector('[data-act="cancel"]').addEventListener("click", () => requestExit(false));
+      overlay.querySelector('[data-act="save"]').addEventListener("click", () => requestExit(true));
+      overlay.querySelector('[data-act="more"]').addEventListener("click", () => {
+        addSingleOrder();
+      });
+
+      overlay.addEventListener("click", (e) => { if (e.target === overlay) requestExit(false); });
+      document.addEventListener("keydown", onKey);
+      document.body.appendChild(overlay);
+      setTimeout(() => amtEl.focus(), 0);
+    }
+
+    function openEditLotModal(idx) {
+      const lots = getActiveLots();
+      const lot = lots[idx];
+      if (!lot) return;
+      const overlay = document.createElement("div");
+      overlay.className = "app-overlay";
+      overlay.innerHTML = "<div class=\"app-dialog\" role=\"dialog\" aria-modal=\"true\">" +
+        "<h4>Edit Order #" + (idx + 1) + "</h4>" +
+        "<div class=\"app-dialog-body\">Update Amount ₹ &amp; Coins for this order.</div>" +
+        "<div class=\"row\" style=\"margin-top:8px;\">" +
+          "<div class=\"col field\"><label>Amount ₹</label><input type=\"number\" id=\"eLotAmt\" step=\"any\" enterkeyhint=\"next\"></div>" +
+          "<div class=\"col field\"><label>Coins</label><input type=\"number\" id=\"eLotCoins\" step=\"any\" enterkeyhint=\"done\"></div>" +
+        "</div>" +
+        "<div class=\"lot-modal-preview\" id=\"eLotPreview\"></div>" +
+        "<div class=\"app-dialog-actions\">" +
+          "<button type=\"button\" class=\"danger\" data-act=\"delete\">Delete</button>" +
+          "<button type=\"button\" data-act=\"cancel\">Cancel</button>" +
+          "<button type=\"button\" class=\"primary\" data-act=\"save\">Save</button>" +
+        "</div>" +
+      "</div>";
+      const amtEl = overlay.querySelector("#eLotAmt");
+      const coinsEl = overlay.querySelector("#eLotCoins");
+      const prevEl = overlay.querySelector("#eLotPreview");
+      amtEl.value = lot.amount;
+      coinsEl.value = lot.coins;
+      const updatePrev = () => {
+        const a = parseFloat(amtEl.value) || 0;
+        const c = parseFloat(coinsEl.value) || 0;
+        prevEl.innerHTML = (a > 0 && c > 0)
+          ? lotPreviewHtml(a, c, lots.map((l, i) => i === idx ? { amount: a, coins: c } : l), resolveLotThreshold(0), lots)
+          : "<span class=\"negative\">Enter positive values</span>";
+      };
+      updatePrev();
+      const close = () => { document.removeEventListener("keydown", onKey); overlay.remove(); };
+      const onKey = (e) => { if (e.key === "Escape") close(); };
+      const saveEdit = () => {
+        const a = parseFloat(amtEl.value) || 0;
+        const c = parseFloat(coinsEl.value) || 0;
+        if (a <= 0 || c <= 0) { appToast("Enter valid Amount ₹ and Coins."); return; }
+        const next = lots.map((l, i) => i === idx ? { amount: a, coins: c } : l);
+        const err = lotScopeError('shared', next, lots);
+        if (err) { appToast(err); return; }
+        commitLots(next);
+        close();
+      };
+      amtEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          coinsEl.focus();
+          coinsEl.select();
+        }
+      });
+      coinsEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          saveEdit();
+        }
+      });
+      amtEl.addEventListener("input", updatePrev);
+      coinsEl.addEventListener("input", updatePrev);
+      amtEl.addEventListener("focus", () => amtEl.select());
+      coinsEl.addEventListener("focus", () => coinsEl.select());
+      overlay.querySelector('[data-act="cancel"]').addEventListener("click", close);
+      overlay.querySelector('[data-act="delete"]').addEventListener("click", () => {
+        close();
+        deleteSharedLotWithUndo(idx);
+      });
+      overlay.querySelector('[data-act="save"]').addEventListener("click", saveEdit);
+      overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+      document.addEventListener("keydown", onKey);
+      document.body.appendChild(overlay);
+    }
+
+    function openManageLotsModal(thresholdNet = 0) {
+      const overlay = document.createElement('div');
+      overlay.className = 'app-overlay';
+      overlay.innerHTML = '<div class="app-dialog" role="dialog" aria-modal="true">' +
+        '<h4>Manage Low-Cost Orders</h4>' +
+        '<div class="info-row lot-manage-sub" id="mManageSub"></div>' +
+        '<div class="lot-manage-list" id="mManageList"></div>' +
+        '<div class="lot-manage-actions">' +
+          '<button type="button" class="pill-btn" data-act="add">+ Add</button>' +
+          '<button type="button" class="pill-btn" data-act="all">All Holdings</button>' +
+          '<button type="button" class="pill-btn danger" data-act="clear">Clear All</button>' +
+        '</div>' +
+        '<div class="app-dialog-actions">' +
+          '<button type="button" class="primary" data-act="close">Done</button>' +
+        '</div>' +
+      '</div>';
+
+      const editSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+      const delSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+
+      const renderList = () => {
+        thresholdNet = resolveLotThreshold(thresholdNet);
+        const lots = getActiveLots();
+        const t = getLotsTotals(lots);
+        const subEl = overlay.querySelector('#mManageSub');
+        const listEl = overlay.querySelector('#mManageList');
+        const val = s => '<span style="color:var(--accent);font-weight:bold">' + s + '</span>';
+
+        if (thresholdNet > 0) {
+          const qual = lots.filter(l => l.coins > 0 && (l.amount / l.coins) < thresholdNet - 1e-6);
+          subEl.innerHTML = 'Qualifying (&lt; ' + val(formatINR(thresholdNet)) + '): ' + val(qual.length + '/' + lots.length) + ' · ' + val(formatINR(t.inv)) + ' | ' + val(formatCoins(t.coins)) + ' coins';
+        } else if (lots.length > 0) {
+          const avgAll = t.coins > 0 ? formatINR(t.inv / t.coins) : '₹0.00';
+          subEl.innerHTML = val(lots.length) + (lots.length === 1 ? ' order' : ' orders') + ' · ' + val(formatINR(t.inv)) + ' | ' + val(formatCoins(t.coins)) + ' coins (Avg ' + val(avgAll) + ')';
+        } else {
+          subEl.textContent = 'No shared low-cost orders added yet.';
+        }
+
+        if (lots.length === 0) {
+          listEl.innerHTML = '<div class="placeholder" style="margin:12px 0;">Tap + Add or All Holdings below</div>';
+          return;
+        }
+        listEl.innerHTML = lots.map((l, idx) => {
+          const avg = l.coins > 0 ? l.amount / l.coins : 0;
+          const above = thresholdNet > 0 && avg >= thresholdNet - 1e-6;
+          return '<div class="lot-manage-item">' +
+            '<div class="lot-manage-info">' +
+              '<div>#' + (idx + 1) + ': ' + val(formatINR(l.amount)) + ' | ' + val(formatCoins(l.coins)) + ' coins</div>' +
+              '<div class="lot-manage-avg">Avg <span style="color:' + (above ? 'var(--negative)' : 'var(--accent)') + ';font-weight:bold">' + formatINR(avg) + '</span>' + (above ? ' <span class="negative">(above threshold)</span>' : '') + '</div>' +
+            '</div>' +
+            '<div class="lot-manage-btns">' +
+              '<button type="button" class="icon-pill" data-m-edit="' + idx + '" title="Edit Order">' + editSvg + '</button>' +
+              '<button type="button" class="icon-pill danger" data-m-del="' + idx + '" title="Delete Order">' + delSvg + '</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      };
+
+      const onLots = () => renderList();
+      const close = () => { document.removeEventListener('keydown', onKey); document.removeEventListener('lots-changed', onLots); overlay.remove(); };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) { close(); return; }
+        const ed = e.target.closest('[data-m-edit]');
+        if (ed) {
+          close();
+          openEditLotModal(parseInt(ed.dataset.mEdit, 10));
+          return;
+        }
+        const del = e.target.closest('[data-m-del]');
+        if (del) {
+          deleteSharedLotWithUndo(parseInt(del.dataset.mDel, 10));
+        }
+      });
+
+      overlay.querySelector('[data-act="close"]').addEventListener('click', close);
+      overlay.querySelector('[data-act="add"]').addEventListener('click', () => { close(); openAddLotModal(thresholdNet); });
+      overlay.querySelector('[data-act="all"]').addEventListener('click', () => {
+        if (GLOBAL.invested <= 0 || GLOBAL.coins <= 0) { appToast('Enter Current Holdings first.'); return; }
+        const prev = getActiveLots().map(l => ({ amount: l.amount, coins: l.coins }));
+        commitLots([{ amount: GLOBAL.invested, coins: GLOBAL.coins }]);
+        if (prev.length) lotsUndoToast('Replaced orders with all holdings.', prev);
+      });
+      overlay.querySelector('[data-act="clear"]').addEventListener('click', () => {
+        const prev = getActiveLots().map(l => ({ amount: l.amount, coins: l.coins }));
+        if (!prev.length) return;
+        commitLots([]);
+        lotsUndoToast('Cleared orders.', prev);
+      });
+
+      document.addEventListener('keydown', onKey);
+      document.addEventListener('lots-changed', onLots);
+      document.body.appendChild(overlay);
+      renderList();
+    }
+
+
+
+    function renderProfitLadder(containerId, activePct, solveForPct) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const targetInputId = containerId === 'sellLadder' ? 'sellDesiredProfit' : 'plannedDesiredProfit';
+      const pcts = [5, 10, 15, 25, 50];
+      if (Number.isFinite(activePct) && activePct >= 0 && !pcts.some(p => Math.abs(p - activePct) < 1e-6)) {
+        pcts.push(activePct);
+        pcts.sort((a, b) => a - b);
+      }
+      const rows = pcts.map(pct => {
+        const res = solveForPct(pct);
+        const isAct = Number.isFinite(activePct) && Math.abs(pct - activePct) < 1e-6;
+        const pctLbl = Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(2).replace(/\.?0+$/, '')}%`;
+        return `<tr class="${isAct ? 'ladder-active' : ''}" data-ladder-pct="${pct}" data-target-input="${targetInputId}" title="Tap to set ${pct}% profit"><td>${pctLbl}</td><td>${formatINR(res.price)}</td><td>${formatINR(res.net)}</td></tr>`;
+      }).join('');
+      el.innerHTML = `<div class="res-group"><div style="font-size:13px;font-weight:bold;margin-bottom:4px;">Profit Target Ladder <span style="font-size:11px;font-weight:600;color:var(--muted);">(tap row to select)</span></div><table class="ladder-table"><thead><tr><th>Profit %</th><th>Selling Price</th><th>Net Received</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+
+    function updateDCA() {
+      const fee = Number.isFinite(GLOBAL.fee) ? GLOBAL.fee : 0.4;
+      const rateEl = document.getElementById('dcaRate');
+      const increaseEl = document.getElementById('dcaIncrease');
+      const modeEl = document.getElementById('dcaMode');
+      const targetDisplay = document.getElementById('dcaTargetDisplay');
+      const placeholder = document.getElementById('dcaPlaceholder');
+      const container = document.getElementById('dcaResultsContainer');
+      const mainAmount = document.getElementById('dcaMain');
+      const coinsAddDisplay = document.getElementById('dcaCoinsAdd');
+      const resultDiv = document.getElementById('dcaResult');
+
+      if (!rateEl || !increaseEl || !modeEl || !targetDisplay) return;
+
+      const rate = parseFloat(rateEl.value) || 0;
+      const incValue = parseFloat(increaseEl.value) || 0;
+      const mode = modeEl.value || 'percent';
+
+      let previewTargetPrice = 0;
+      if (rate > 0) previewTargetPrice = mode === 'percent' ? rate * (1 + incValue / 100) : incValue;
+      const previewNetAfterFee = previewTargetPrice * (1 - fee / 100);
+
+      targetDisplay.innerHTML = `Target Selling Price: <span style="color:var(--accent);font-weight:bold">${formatINR(previewTargetPrice)}</span>`;
+
+      const lots = getActiveLots();
+      renderToolLotsInfo('dcaInfoRow', 'dcaChips', previewNetAfterFee, lots);
+      const jumpHintEl = document.getElementById('dcaJumpHint');
+      if (jumpHintEl) {
+        const dcaPVal = document.getElementById('dcaDesiredProfit')?.value;
+        const dcaPctRaw = (dcaPVal === '' || dcaPVal === undefined) ? 10 : parseFloat(dcaPVal);
+        const dcaPct = Number.isFinite(dcaPctRaw) && dcaPctRaw >= 0 ? dcaPctRaw : 10;
+        if (rate > 0 && GLOBAL.invested > 0 && GLOBAL.coins > 0 && !lotsExceedHoldings(lots)) {
+          const noDcaEffL = clampGainAdjustment(GLOBAL.prevLoss || 0, GLOBAL.invested, dcaPct);
+          const noDcaRes = solveSellWithLots(GLOBAL.invested, GLOBAL.coins, noDcaEffL, dcaPct, fee, lots);
+          const wPrice = noDcaRes.targetPrice;
+          const rawJump = ((wPrice - rate) / rate) * 100;
+          const jumpPct = Math.abs(rawJump) < 0.005 ? 0 : rawJump;
+          const jumpStr = (jumpPct > 0 ? '+' : '') + jumpPct.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+          jumpHintEl.innerHTML = rate >= wPrice
+            ? `Withdrawal Target: <span style="color:var(--accent);font-weight:bold">${formatINR(wPrice)}</span> (<span style="color:var(--positive);font-weight:bold">${jumpStr}</span> · already above target)`
+            : `Withdrawal Target: <span style="color:var(--accent);font-weight:bold">${formatINR(wPrice)}</span> (<span style="color:var(--accent);font-weight:bold">${jumpStr}</span> from buy rate)`;
+          jumpHintEl.style.display = 'block';
+        } else {
+          jumpHintEl.style.display = 'none';
+          jumpHintEl.innerHTML = '';
+        }
+      }
+
+      const dcaProfitVal = document.getElementById('dcaDesiredProfit').value;
+      const desiredPct = dcaProfitVal === "" ? 10 : parseFloat(dcaProfitVal);
+      const profitValid = Number.isFinite(desiredPct) && desiredPct >= 0;
+      const targetInput = parseFloat(increaseEl.value) || 0;
+      const exceedErr = lotsExceedHoldings(lots);
+      const isValid = rate > 0 && targetInput > 0 && previewTargetPrice > 0 && GLOBAL.invested > 0 && GLOBAL.coins > 0 && mode !== '' && profitValid && !exceedErr;
+
+      if (!isValid) {
+        LAST_DCA = null;
+        placeholder.style.display = 'block';
+        container.style.display = 'none';
+        mainAmount.textContent = '₹0';
+        coinsAddDisplay.textContent = '0.00';
+
+        let message = 'Please fill all required fields to see results';
+        if (GLOBAL.invested <= 0 || GLOBAL.coins <= 0) message = 'Please enter your Current Holdings (Invested Amount & Total Coins) first';
+        else if (exceedErr) message = 'Low-Cost Orders exceed Current Holdings. Tap Manage to adjust Low-Cost Orders.';
+        else if (rate <= 0) message = 'Please enter a valid DCA Buy Rate';
+        else if (targetInput <= 0) message = 'Please enter a valid Target value';
+        else if (mode === '') message = 'Please select a Target Mode (Jump% or Price ₹)';
+        else if (!profitValid) message = 'Please enter a valid Desired Profit % (0 or more)';
+        placeholder.textContent = message;
+        return;
+      }
+
+      const C = GLOBAL.invested;
+      const N = GLOBAL.coins;
+      const D = rate;
+      const F = fee;
+      const T = previewTargetPrice;
+      const D_eff = D * (1 + F / 100);
+      const T_afterFeeCalc = T * (1 - F / 100);
+      const targetMultiplier = 1 + desiredPct / 100;
+
+      const netAtZero = (() => {
+        const totalRecvValue = N * T_afterFeeCalc;
+        const tax = computeAutoTaxAtNetPrice(T_afterFeeCalc, C, N, lots, 0, 0);
+        const tds = totalRecvValue * TDS_RATE;
+        return totalRecvValue - tax - tds;
+      })();
+
+      let A_raw = 0;
+      const searchMax = Math.max(1e9, C * 1000);
+      const zeroL = clampGainAdjustment(getProjectedPrevLoss(0), C, desiredPct);
+      if (netAtZero < C * targetMultiplier + zeroL) {
+        let low = 0, high = searchMax;
+        for (let i = 0; i < 100; i++) {
+          const mid = (low + high) / 2;
+          const coinsAdd = mid / D_eff;
+          const totalCoinsSearch = N + coinsAdd;
+          const totalInvSearch = C + mid;
+          const totalRecvValue = totalCoinsSearch * T_afterFeeCalc;
+          const tax = computeAutoTaxAtNetPrice(T_afterFeeCalc, C, N, lots, mid, coinsAdd);
+          const tds = totalRecvValue * TDS_RATE;
+          const netRecv = totalRecvValue - tax - tds;
+          if (netRecv >= totalInvSearch * targetMultiplier + getDcaProjectedLoss(mid, totalInvSearch, desiredPct)) {
+            high = mid;
+          } else {
+            low = mid;
+          }
+        }
+        if (high >= searchMax - 1) {
+          LAST_DCA = null;
+          container.style.display = 'none';
+          placeholder.style.display = 'block';
+          placeholder.innerHTML = '<div class="warning">Impossible:<br>This target price can never give the desired profit, however much you add. Raise the target or lower the desired profit.</div>';
+          mainAmount.textContent = 'Impossible';
+          coinsAddDisplay.textContent = 'Impossible';
+          return;
+        }
+        A_raw = (low + high) / 2;
+      }
+
+      placeholder.style.display = 'none';
+      container.style.display = 'block';
+
+      const dp = getCoinPrecision(D);
+      const coinsToAdd = A_raw > 0 ? ceilCoins(A_raw / D_eff, dp) : 0;
+      const A = coinsToAdd > 0 ? Math.ceil(coinsToAdd * D_eff - 1e-9) : 0;
+      if (A > 0 && coinsToAdd <= 0) {
+        LAST_DCA = null;
+        container.style.display = 'none';
+        placeholder.style.display = 'block';
+        placeholder.innerHTML = `<div class="warning">DCA amount is too small for ${dp}-decimal coin precision (rounds to 0 coins).</div>`;
+        mainAmount.textContent = '₹0';
+        coinsAddDisplay.textContent = formatCoinsDec(0, dp);
+        return;
+      }
+      const totalInvFinal = C + A;
+      const L = getDcaProjectedLoss(A, totalInvFinal, desiredPct);
+      const totalCoinsFinal = N + coinsToAdd;
+      const newAvg = totalInvFinal / totalCoinsFinal;
+      const newOrigInvest = GLOBAL.origInvest + A;
+      const newPortValue = GLOBAL.portValue + A;
+      const desiredAmount = totalInvFinal * targetMultiplier + L;
+
+      const getDcaNetAtPrice = (price) => {
+        const netPerCoin = price * (1 - F / 100);
+        const proceeds = totalCoinsFinal * netPerCoin;
+        const tds = proceeds * TDS_RATE;
+        const tax = computeAutoTaxAtNetPrice(netPerCoin, C, N, lots, A, coinsToAdd);
+        return proceeds - tds - tax;
+      };
+
+      let tLow = 0;
+      let tHigh = Math.max(T * 5, (Math.max(0, desiredAmount) / totalCoinsFinal) * 5, 1000);
+      for (let i = 0; i < 80; i++) {
+        const mid = (tLow + tHigh) / 2;
+        if (getDcaNetAtPrice(mid) >= desiredAmount) tHigh = mid;
+        else tLow = mid;
+      }
+      const T_actual = tHigh;
+      const T_actual_afterFee = T_actual * (1 - F / 100);
+
+      const proceedsMain = totalCoinsFinal * T_actual_afterFee;
+      const tdsAmt = proceedsMain * TDS_RATE;
+      const totalTax = computeAutoTaxAtNetPrice(T_actual_afterFee, C, N, lots, A, coinsToAdd);
+      const netRecvMain = proceedsMain - totalTax - tdsAmt;
+
+      renderToolLotsInfo('dcaInfoRow', 'dcaChips', T_actual_afterFee, lots);
+
+      LAST_DCA = { amount: A, coins: coinsToAdd, rate: D, target: T_actual, dp, net: T_actual_afterFee, netRecv: netRecvMain };
+
+      mainAmount.textContent = formatINR0(A);
+      coinsAddDisplay.textContent = formatCoinsDec(coinsToAdd, dp);
+
+      resultDiv.innerHTML = `
+        <div class="res-group">
+        <div style="margin:10px 0 3px; font-size:13px; font-weight:bold;">Summary After DCA</div>
+    <div class="res-row"><span>New Net Capital Paid</span><span class="res-val">${formatINR(newOrigInvest)}</span></div>
+    <div class="res-row"><span>New Realized Portfolio</span><span class="res-val">${formatINR(newPortValue)}</span></div>
+    <div class="res-row"><span>Total Investment</span><span class="res-val">${formatINR(totalInvFinal)}</span></div>
+    <div class="res-row"><span>Total Coins</span><span class="res-val">${formatCoins(totalCoinsFinal)}</span></div>
+    <div class="res-row"><span>New Average Price</span><span class="res-val">${formatINR(newAvg)}</span></div>
+    <div class="res-row">
+      <span>Target Selling Price</span>
+      <span class="res-val" style="color:var(--accent); font-weight:800;">${formatINR(T_actual)}</span>
+    </div>
+    <div style="margin:10px 0 4px; font-size:13px; font-weight:bold;">At Target Selling Price</div>
+    <div class="res-row"><span>Gross Proceeds</span><span class="res-val">${formatINR(totalCoinsFinal * T_actual)}</span></div>
+    <div class="res-row"><span>Sell Fee (${F}%)</span><span class="res-val negative">-${formatINR(totalCoinsFinal * T_actual * F / 100)}</span></div>
+    <div class="res-row"><span>TDS (1%)</span><span class="res-val negative">-${formatINR(tdsAmt)}</span></div>
+    <div class="res-row"><span>VDA Tax (31.2%)</span><span class="res-val negative">-${formatINR(totalTax)}</span></div>
+    <div class="res-row"><span><strong>Net Amount Received</strong></span><span class="res-val" style="color:var(--accent)">${formatINR(netRecvMain)}</span></div>
+    <div class="res-row" style="margin:10px 0 3px; align-items:flex-start;">
+      <span>
+        <strong>Net Amount Desired</strong>
+        <div style="font-size:11.5px; color:var(--muted); line-height:1.35;">
+          Inv: <strong>${formatINR(totalInvFinal)}</strong><br>Profit (${desiredPct}%): <strong>${formatINR(totalInvFinal * (desiredPct / 100))}</strong><br>${adjText(L || 0)}
+        </div>
+      </span>
+      <span class="res-val">${formatINR(desiredAmount)}</span>
+    </div>
+    <div class="res-row" style="margin:10px 0 3px; align-items:flex-start;">
+      <span><strong>Surplus / Shortfall</strong></span>
+      <span class="res-val">${formatINRClass(netRecvMain - desiredAmount)}</span>
+    </div>
+    <div class="res-row" style="margin-top:10px;">
+      <span><strong>PnL at Target Selling Price</strong> <div style="font-size:11.5px; color:var(--muted); line-height:1.35;">
+   ${
+   L !== 0 || netRecvMain > totalInvFinal
+   ? `${adjText(L || 0, netRecvMain - totalInvFinal)}<br>Profit (${desiredPct}%): <strong>${formatINR(Math.max(0, netRecvMain - totalInvFinal - (L || 0)))}</strong>`
+   : 'No recovery or profit yet'
+   }
+ </div></span>
+      <span class="res-val">${formatINRClass(netRecvMain - totalInvFinal)}</span>
+    </div>
+  </div>
+`;
+    }
+
+    function solveSellWithLots(C, N, L, desiredPct, fee, lots) {
+      const S = fee;
+      const targetNet = C + L + C * (desiredPct / 100);
+      let low = 0;
+      let high = Math.max(1000, (Math.max(0, targetNet) / N) * 5);
+      const eps = 0.0001;
+      while (high - low > eps) {
+        const mid = (low + high) / 2;
+        const netPerCoin = mid * (1 - S / 100);
+        const afterFeeTotal = N * netPerCoin;
+        const tdsAmt = afterFeeTotal * TDS_RATE;
+        const tax = computeAutoTaxAtNetPrice(netPerCoin, C, N, lots, 0, 0);
+        if (afterFeeTotal - tdsAmt - tax >= targetNet) high = mid;
+        else low = mid;
+      }
+      const targetPrice = high;
+      const netPerCoin = targetPrice * (1 - S / 100);
+      const totalRecv = N * targetPrice;
+      const feeAmount = totalRecv * (S / 100);
+      const tdsAmtFinal = (totalRecv - feeAmount) * TDS_RATE;
+      const incomeTaxFinal = computeAutoTaxAtNetPrice(netPerCoin, C, N, lots, 0, 0);
+      const netReceived = (totalRecv - feeAmount) - tdsAmtFinal - incomeTaxFinal;
+      return { targetPrice, netPerCoin, totalRecv, feeAmount, tdsAmtFinal, incomeTaxFinal, netReceived, targetNet };
+    }
+
+    function updateSell() {
+      const fee = Number.isFinite(GLOBAL.fee) ? GLOBAL.fee : 0.4;
+      const desiredProfitEl = document.getElementById('sellDesiredProfit');
+      const targetDisplay = document.getElementById('sellTargetDisplay');
+      const placeholder = document.getElementById('sellPlaceholder');
+      const container = document.getElementById('sellResultsContainer');
+      const mainPrice = document.getElementById('sellMain');
+      const resultDiv = document.getElementById('sellResult');
+
+      if (!desiredProfitEl || !targetDisplay) return;
+
+      const C = GLOBAL.invested || 0;
+      const N = GLOBAL.coins || 0;
+      const L = GLOBAL.prevLoss || 0;
+      const lots = getActiveLots();
+      const currentAvg = N > 0 ? C / N : 0;
+      const previewNetAfterFee = currentAvg * (1 - fee / 100);
+
+      if (N <= 0 || C <= 0 || lotsExceedHoldings(lots)) {
+        targetDisplay.innerHTML = `Net Selling Price: <span style="color:var(--accent);font-weight:bold">${formatINR(0)}</span>`;
+        renderToolLotsInfo('sellInfoRow', 'sellChips', previewNetAfterFee, lots);
+        placeholder.textContent = lotsExceedHoldings(lots)
+          ? 'Low-Cost Orders exceed Current Holdings. Tap Manage to adjust Low-Cost Orders.'
+          : 'Please enter valid Current Holdings (Invested Amount & Total Coins) first';
+        placeholder.style.display = 'block';
+        container.style.display = 'none';
+        resultDiv.innerHTML = '';
+        mainPrice.textContent = '₹0';
+        LAST_SELL = null;
+        return;
+      }
+
+      const sellProfitVal = desiredProfitEl.value;
+      const desiredPct = sellProfitVal === "" ? 10 : parseFloat(sellProfitVal);
+      if (!Number.isFinite(desiredPct) || desiredPct < 0) {
+        targetDisplay.innerHTML = `Net Selling Price: <span style="color:var(--accent);font-weight:bold">${formatINR(0)}</span>`;
+        renderToolLotsInfo('sellInfoRow', 'sellChips', previewNetAfterFee, lots);
+        placeholder.textContent = 'Please enter a valid Desired Profit % (0 or more)';
+        placeholder.style.display = 'block';
+        container.style.display = 'none';
+        resultDiv.innerHTML = '';
+        mainPrice.textContent = '₹0';
+        LAST_SELL = null;
+        return;
+      }
+      const S = fee;
+      const effL = clampGainAdjustment(L, C, desiredPct);
+
+      const res = solveSellWithLots(C, N, effL, desiredPct, S, lots);
+      targetDisplay.innerHTML = `Net Selling Price: <span style="color:var(--accent);font-weight:bold">${formatINR(res.targetPrice)}</span>`;
+      renderToolLotsInfo('sellInfoRow', 'sellChips', res.netPerCoin, lots);
+      const actualPnL = res.netReceived - C;
+      const actualPnLPct = C > 0 ? (actualPnL / C) * 100 : 0;
+      LAST_SELL = { target: res.targetPrice, net: res.netPerCoin, netReceived: res.netReceived, pnl: actualPnL, pnlPct: actualPnLPct };
+
+      placeholder.style.display = 'none';
+      container.style.display = 'block';
+      mainPrice.textContent = formatINR(res.targetPrice);
+
+      resultDiv.innerHTML = `
+          <div class="res-group">
+            <div style="margin:10px 0 3px;font-size:13px;font-weight:bold;">At Net Selling Price <span style="color: var(--accent)">(${formatINR(res.targetPrice)})</span></div>
+            <div class="res-row"><span>Gross Proceeds</span><span class="res-val">${formatINR(res.totalRecv)}</span></div>
+            <div class="res-row"><span>Sell Fee (${S}%)</span><span class="res-val negative">-${formatINR(res.feeAmount)}</span></div>
+            <div class="res-row"><span>TDS (1%)</span><span class="res-val negative">-${formatINR(res.tdsAmtFinal)}</span></div>
+            <div class="res-row"><span>VDA Tax (31.2%)</span><span class="res-val negative">-${formatINR(res.incomeTaxFinal)}</span></div>
+            <div class="res-row"><span><strong>Net Amount Received</strong></span><span class="res-val" style="color:var(--accent)">${formatINR(res.netReceived)}</span></div>
+<div class="res-row" style="margin:10px 0 3px; align-items:flex-start;">
+  <span>
+    <strong>Net Amount Desired</strong>
+    <div style="font-size:11.5px; color:var(--muted); line-height:1.35;">
+      Inv: <strong>${formatINR(C)}</strong><br>
+      Profit (${desiredPct}%): <strong>${formatINR(C * (desiredPct / 100))}</strong><br>
+      ${adjText(effL || 0)}
+    </div>
+  </span>
+  <span class="res-val">${formatINR(res.targetNet)}</span>
+</div>
+<div class="res-row" style="margin:10px 0 3px; align-items:flex-start;">
+  <span><strong>Surplus / Shortfall</strong></span>
+  <span class="res-val">${formatINRClass(res.netReceived - res.targetNet)}</span>
+</div>
+<div class="res-row" style="margin:10px 0 3px; align-items:flex-start;">
+  <span>
+    <strong>PnL after Sell</strong>
+    <div style="font-size:11.5px; color:var(--muted); line-height:1.35;">
+      ${
+      (effL !== 0 || res.netReceived > C)
+      ? `
+      ${adjText(effL || 0, res.netReceived - C)}<br>
+      Profit (${desiredPct}%): <strong>${formatINR(Math.max(0, res.netReceived - C - (effL || 0)))}</strong>
+      `
+      : 'No recovery or profit yet'
+      }
+    </div>
+  </span>
+  <span class="res-val">${formatINRClass(res.netReceived - C)}</span>
+</div>
+</div>`;
+
+      renderProfitLadder('sellLadder', desiredPct, (pct) => {
+        const r = solveSellWithLots(C, N, clampGainAdjustment(L, C, pct), pct, S, lots);
+        return { price: r.targetPrice, net: r.netReceived };
+      });
+    }
+
+
+
+    function updatePlanned() {
+      const fee = Number.isFinite(GLOBAL.fee) ? GLOBAL.fee : 0.4;
+      const plannedDCAEl = document.getElementById('plannedDCA');
+      const plannedRateEl = document.getElementById('plannedRate');
+      const desiredProfitEl = document.getElementById('plannedDesiredProfit');
+      const targetDisplay = document.getElementById('plannedTargetDisplay');
+      const placeholder = document.getElementById('plannedPlaceholder');
+      const container = document.getElementById('plannedResultsContainer');
+      const mainDisplay = document.getElementById('plannedMain');
+      const coinsAddDisplay = document.getElementById('plannedCoinsAdd');
+      const resultDiv = document.getElementById('plannedResult');
+
+      if (!plannedDCAEl || !plannedRateEl || !targetDisplay) return;
+
+      const lots = getActiveLots();
+      const C = GLOBAL.invested || 0;
+      const N = GLOBAL.coins || 0;
+      const currentAvg = N > 0 ? C / N : 0;
+      const previewNetAfterFee = currentAvg * (1 - fee / 100);
+
+      const planned = parseFloat(plannedDCAEl.value) || 0;
+      const D = parseFloat(plannedRateEl.value) || 0;
+      const plannedProfitVal = desiredProfitEl.value;
+      const desiredPct = plannedProfitVal === "" ? 10 : parseFloat(plannedProfitVal);
+      const profitValid = Number.isFinite(desiredPct) && desiredPct >= 0;
+
+      if (C <= 0 || N <= 0 || planned <= 0 || D <= 0 || !profitValid || lotsExceedHoldings(lots)) {
+        LAST_PLANNED = null;
+        targetDisplay.innerHTML = `Target Selling Price: <span style="color:var(--accent);font-weight:bold">${formatINR(currentAvg)}</span>`;
+        renderToolLotsInfo('plannedInfoRow', 'plannedChips', previewNetAfterFee, lots);
+        placeholder.textContent = lotsExceedHoldings(lots)
+          ? 'Low-Cost Orders exceed Current Holdings. Tap Manage to adjust Low-Cost Orders.'
+          : (!profitValid
+            ? 'Please enter a valid Desired Profit % (0 or more)'
+            : 'Enter Current Holdings, Planned DCA Amount, and Buy Price to see results.');
+        placeholder.style.display = 'block';
+        container.style.display = 'none';
+        return;
+      }
+
+      const D_eff = D * (1 + fee / 100);
+      const dp = getCoinPrecision(D);
+      const coinsAdded = ceilCoins(planned / D_eff, dp);
+      const effectivePlanned = coinsAdded > 0 ? Math.ceil(coinsAdded * D_eff - 1e-9) : 0;
+      if (coinsAdded <= 0 || effectivePlanned <= 0) {
+        LAST_PLANNED = null;
+        container.style.display = 'none';
+        placeholder.style.display = 'block';
+        placeholder.innerHTML = `<div class="warning">Planned DCA amount is too small for ${dp}-decimal coin precision (rounds to 0 coins).</div>`;
+        return;
+      }
+      const totalInv = C + effectivePlanned;
+      const L = getDcaProjectedLoss(effectivePlanned, totalInv, desiredPct);
+      const totalCoins = N + coinsAdded;
+      const newOrigInvest = GLOBAL.origInvest + effectivePlanned;
+      const newPortValue = GLOBAL.portValue + effectivePlanned;
+      const desiredTotal = totalInv * (1 + desiredPct / 100) + L;
+
+      const getNetAtPrice = (price) => {
+        const netPerCoin = price * (1 - fee / 100);
+        const afterFee = totalCoins * netPerCoin;
+        const tds = afterFee * TDS_RATE;
+        const tax = computeAutoTaxAtNetPrice(netPerCoin, C, N, lots, effectivePlanned, coinsAdded);
+        return afterFee - tds - tax;
+      };
+
+      let l2 = 0, h2 = Math.max(D * 10, (Math.max(0, desiredTotal) / totalCoins) * 5, 1000);
+      for (let i = 0; i < 80; i++) {
+        let mid = (l2 + h2) / 2;
+        if (getNetAtPrice(mid) >= desiredTotal) h2 = mid; else l2 = mid;
+      }
+      const finalPrice = h2;
+      const finalNet = finalPrice * (1 - fee / 100);
+
+      targetDisplay.innerHTML = `Target Selling Price: <span style="color:var(--accent);font-weight:bold">${formatINR(finalPrice)}</span>`;
+      renderToolLotsInfo('plannedInfoRow', 'plannedChips', finalNet, lots);
+
+      LAST_PLANNED = { amount: effectivePlanned, coins: coinsAdded, rate: D, target: finalPrice, dp, net: finalNet, netRecv: 0 };
+
+      placeholder.style.display = 'none';
+      container.style.display = 'block';
+      mainDisplay.textContent = formatINR(finalPrice);
+      const adjBox = document.getElementById('plannedAdjBox');
+      const adjAmt = document.getElementById('plannedAdjAmt');
+      if (adjBox && adjAmt) {
+        adjBox.style.display = effectivePlanned !== Math.round(planned) ? 'flex' : 'none';
+        adjAmt.textContent = formatINR0(effectivePlanned);
+      }
+      coinsAddDisplay.textContent = formatCoinsDec(coinsAdded, dp);
+
+      const grossSell = totalCoins * finalPrice;
+      const afterFeeTotal = grossSell * (1 - fee / 100);
+      const tds = afterFeeTotal * TDS_RATE;
+      const tax = computeAutoTaxAtNetPrice(finalNet, C, N, lots, effectivePlanned, coinsAdded);
+      const netReceived = afterFeeTotal - tds - tax;
+      LAST_PLANNED.netRecv = netReceived;
+
+      resultDiv.innerHTML = `
+          <div class="res-group">
+            <div style="margin:10px 0 3px;font-size:13px;font-weight:bold;">Summary After DCA</div>
+            <div class="res-row"><span>New Net Capital Paid</span><span class="res-val">${formatINR(newOrigInvest)}</span></div>
+            <div class="res-row"><span>New Realized Portfolio</span><span class="res-val">${formatINR(newPortValue)}</span></div>
+            <div class="res-row"><span>Total Investment</span><span class="res-val">${formatINR(totalInv)}</span></div>
+            <div class="res-row"><span>Total Coins</span><span class="res-val">${formatCoins(totalCoins)}</span></div>
+            <div class="res-row"><span>New Average Price</span><span class="res-val">${formatINR(totalInv / totalCoins)}</span></div>
+            <div class="res-row">
+              <span>Target Selling Price</span>
+              <span class="res-val" style="color:var(--accent); font-weight:800;">${formatINR(finalPrice)}</span>
+            </div>
+            <div style="margin:10px 0 3px;font-size:13px;font-weight:bold;">At Target Selling Price</div>
+            <div class="res-row"><span>Gross Proceeds</span><span class="res-val">${formatINR(grossSell)}</span></div>
+            <div class="res-row"><span>Sell Fee (${fee}%)</span><span class="res-val negative">-${formatINR(grossSell * fee / 100)}</span></div>
+            <div class="res-row"><span>TDS (1%)</span><span class="res-val negative">-${formatINR(tds)}</span></div>
+            <div class="res-row"><span>VDA Tax (31.2%)</span><span class="res-val negative">-${formatINR(tax)}</span></div>
+            <div class="res-row"><span><strong>Net Amount Received</strong></span><span class="res-val" style="color:var(--accent)">${formatINR(netReceived)}</span></div>
+<div class="res-row" style="margin:10px 0 3px; align-items:flex-start;">
+  <span>
+    <strong>Net Amount Desired</strong>
+    <div style="font-size:11.5px; color:var(--muted); line-height:1.35;">
+      Inv: <strong>${formatINR(totalInv)}</strong><br>
+      Profit (${desiredPct}%): <strong>${formatINR(totalInv * (desiredPct / 100))}</strong><br>
+      ${adjText(L || 0)}
+    </div>
+  </span>
+  <span class="res-val">${formatINR(desiredTotal)}</span>
+</div>
+<div class="res-row" style="margin:10px 0 3px; align-items:flex-start;"><span><strong>Surplus / Shortfall</strong></span><span class="res-val">${formatINRClass(netReceived - desiredTotal)}</span></div>
+<div class="res-row" style="margin:10px 0 3px; align-items:flex-start;">
+  <span>
+    <strong>PnL at Target Selling Price</strong>
+    <div style="font-size:11.5px; color:var(--muted); line-height:1.35;">
+      ${
+      L !== 0 || netReceived > totalInv
+      ? `
+      ${adjText(L || 0, netReceived - totalInv)}<br>
+      Profit (${desiredPct}%): <strong>${formatINR(Math.max(0, netReceived - totalInv - (L || 0)))}</strong>
+      `
+      : 'No recovery or profit yet'
+      }
+    </div>
+  </span>
+  <span class="res-val">${formatINRClass(netReceived - totalInv)}</span>
+</div>
+</div>`;
+
+      renderProfitLadder('plannedLadder', desiredPct, (pct) => {
+        const target = totalInv * (1 + pct / 100) + getDcaProjectedLoss(effectivePlanned, totalInv, pct);
+        let lo = 0, hi = Math.max(D * 10, (Math.max(0, target) / totalCoins) * 5, 1000);
+        for (let i = 0; i < 80; i++) {
+          const m = (lo + hi) / 2;
+          if (getNetAtPrice(m) >= target) hi = m; else lo = m;
+        }
+        return { price: hi, net: getNetAtPrice(hi) };
+      });
+    }
+
+    // Planned Withdrawal Adder Helpers
+    function normalizeFifoLot(v) {
+      if (typeof v === 'number') return { amount: v > 0 ? v : 0, coins: 0 };
+      if (!v || typeof v !== 'object') return { amount: 0, coins: 0 };
+      const out = { amount: Number(v.amount) || 0, coins: Number(v.coins) || 0 };
+      if (Number.isInteger(v.sharedIdx) && v.sharedIdx >= 0) out.sharedIdx = v.sharedIdx;
+      return out;
+    }
+
+    function computeFifoAllocation(lots, targetCoins = 0) {
+      const entries = lots.map((l, idx) => ({ ...normalizeFifoLot(l), listIdx: idx, isActive: false }));
+      const hasTarget = targetCoins > 0;
+      let remCoins = hasTarget ? targetCoins : Infinity;
+      let totalAmt = 0;
+      let totalCoins = 0;
+      let hasCoins = false;
+      const items = [];
+
+      for (const e of entries) {
+        if (!(e.amount > 0)) continue;
+        if (e.coins > 0) {
+          hasCoins = true;
+          if (hasTarget && remCoins <= 1e-9) {
+            items.push({ ...e, usedAmt: 0, usedCoins: 0, partial: false, unused: true });
+            continue;
+          }
+          if (!hasTarget || e.coins <= remCoins + 1e-9) {
+            const takeC = hasTarget ? Math.min(e.coins, remCoins) : e.coins;
+            const usedAmt = e.amount;
+            items.push({ ...e, usedAmt, usedCoins: takeC, partial: false, unused: false });
+            totalAmt += usedAmt;
+            totalCoins += takeC;
+            if (hasTarget) remCoins = Math.max(0, remCoins - e.coins);
+          } else {
+            const takeC = remCoins;
+            const usedAmt = round2(takeC * (e.amount / e.coins));
+            items.push({ ...e, usedAmt, usedCoins: takeC, partial: true, unused: false });
+            totalAmt += usedAmt;
+            totalCoins += takeC;
+            remCoins = 0;
+          }
+        } else {
+          items.push({ ...e, usedAmt: e.amount, usedCoins: 0, partial: false, unused: false });
+          totalAmt += e.amount;
+        }
+      }
+
+      return { items, totalAmt: round2(totalAmt), totalCoins, hasCoins, remCoins: hasTarget ? remCoins : 0 };
+    }
+
+    function getWithdrawFifoTotal() {
+      return computeFifoAllocation(W_FIFO_LOTS, getWithdrawCoinsToSell(), true).totalAmt;
+    }
+
+    function getTaxableFifoLots(price = 0, fee = 0.4) {
+      const alloc = computeFifoAllocation(W_FIFO_LOTS, getWithdrawCoinsToSell());
+      const effP = price > 0 ? price * (1 - fee / 100) : Infinity;
+      return alloc.items
+        .filter(it => !it.unused && it.usedCoins > 0 && it.usedAmt > 0 && (it.usedAmt / it.usedCoins) < effP - 1e-6)
+        .map(it => ({ amount: it.usedAmt, coins: it.usedCoins }));
+    }
+
+    function reconcileFifoSharedIndices() {
+      if (UNDO_SNAPSHOT && UNDO_SNAPSHOT.kind === 'withdraw') return;
+      const shared = getActiveLots();
+      const claimed = new Set();
+      for (const it of W_FIFO_LOTS) {
+        if (!it || typeof it !== 'object' || !Number.isInteger(it.sharedIdx)) continue;
+        const cur = shared[it.sharedIdx];
+        if (cur && !claimed.has(it.sharedIdx) && Math.abs(cur.amount - it.amount) < 1e-4 && Math.abs(cur.coins - it.coins) < 1e-7) {
+          claimed.add(it.sharedIdx);
+          continue;
+        }
+        const newIdx = shared.findIndex((l, idx) => !claimed.has(idx) && Math.abs(l.amount - it.amount) < 1e-4 && Math.abs(l.coins - it.coins) < 1e-7);
+        if (newIdx !== -1) {
+          it.sharedIdx = newIdx;
+          claimed.add(newIdx);
+        } else {
+          delete it.sharedIdx;
+        }
+      }
+    }
+
+    function getRemainingSharedLotsAfterFifo() {
+      reconcileFifoSharedIndices();
+      const shared = getActiveLots();
+      const alloc = computeFifoAllocation(W_FIFO_LOTS, getWithdrawCoinsToSell());
+      const usedByIdx = {};
+      let hasSharedInFifo = false;
+      for (const it of alloc.items) {
+        if (Number.isInteger(it.sharedIdx) && it.usedCoins > 0) {
+          const orig = shared[it.sharedIdx];
+          if (orig && Math.abs(orig.amount - it.amount) < 1e-4 && Math.abs(orig.coins - it.coins) < 1e-7) {
+            hasSharedInFifo = true;
+            if (!usedByIdx[it.sharedIdx]) usedByIdx[it.sharedIdx] = { coins: 0, amount: 0 };
+            usedByIdx[it.sharedIdx].coins += it.usedCoins;
+            usedByIdx[it.sharedIdx].amount += it.usedAmt;
+          }
+        }
+      }
+      if (!hasSharedInFifo) return { hasSharedInFifo: false, lots: null };
+      const remaining = [];
+      shared.forEach((l, idx) => {
+        if (!(l.coins > 0 && l.amount > 0)) return;
+        const u = usedByIdx[idx];
+        if (!u) {
+          remaining.push({ amount: l.amount, coins: l.coins });
+          return;
+        }
+        const remC = round8(l.coins - u.coins);
+        const remA = round2(l.amount - u.amount);
+        if (remC > 1e-9 && remA > 1e-6) {
+          remaining.push({ amount: remA, coins: remC });
+        }
+      });
+      return { hasSharedInFifo: true, lots: remaining };
+    }
+
+    function openPickFifoOrdersModal() {
+      reconcileFifoSharedIndices();
+      const shared = getActiveLots();
+      if (shared.length === 0) {
+        appToast('No Shared Low-Cost Orders added yet.');
+        return;
+      }
+      const targetCoins = getWithdrawCoinsToSell();
+      if (targetCoins <= 0) {
+        appToast('Enter Net Withdrawal Amount and Sell Price first.');
+        return;
+      }
+
+      const overlay = document.createElement('div');
+      overlay.className = 'app-overlay';
+      overlay.innerHTML = '<div class="app-dialog" role="dialog" aria-modal="true">' +
+        '<h4>Pick FIFO Orders</h4>' +
+        '<div class="info-row lot-manage-sub" id="mFifoSub"></div>' +
+        '<div class="lot-manage-list" id="mFifoList"></div>' +
+        '<div class="lot-manage-actions">' +
+          '<button type="button" class="pill-btn" data-act="fill">Fill from Oldest</button>' +
+          '<button type="button" class="pill-btn danger" data-act="clear">Clear</button>' +
+        '</div>' +
+        '<div class="app-dialog-actions">' +
+          '<button type="button" class="primary" data-act="done">Done</button>' +
+        '</div>' +
+      '</div>';
+
+      const val = s => '<span style="color:var(--accent);font-weight:bold">' + s + '</span>';
+
+      const render = () => {
+        const curLots = getActiveLots();
+        const alloc = computeFifoAllocation(W_FIFO_LOTS, targetCoins, false);
+        const pickedMap = {};
+        alloc.items.forEach(it => {
+          if (Number.isInteger(it.sharedIdx)) pickedMap[it.sharedIdx] = it;
+        });
+
+        const filled = alloc.totalCoins >= targetCoins - 1e-9;
+        const subEl = overlay.querySelector('#mFifoSub');
+        subEl.innerHTML = 'Needed: ' + val(formatCoins(targetCoins)) + ' coins · Selected: ' +
+          '<span style="color:' + (filled ? 'var(--positive)' : 'var(--accent)') + ';font-weight:bold">' + formatCoins(alloc.totalCoins) + '</span>' +
+          ' (' + val(formatINR(alloc.totalAmt)) + ')';
+
+        const listEl = overlay.querySelector('#mFifoList');
+        listEl.innerHTML = curLots.map((l, idx) => {
+          const avg = l.coins > 0 ? l.amount / l.coins : 0;
+          const pItem = pickedMap[idx];
+          let statusTxt = 'Tap to pick';
+          if (pItem) {
+            if (pItem.unused) statusTxt = '<span class="negative">Unused (extra)</span>';
+            else if (pItem.partial) statusTxt = '<span class="positive">✓ ' + formatCoins(pItem.usedCoins) + '/' + formatCoins(l.coins) + ' (' + formatINR(pItem.usedAmt) + ')</span>';
+            else statusTxt = '<span class="positive">✓ Picked</span>';
+          }
+          return '<div class="lot-manage-item" data-pick-fifo="' + idx + '" style="cursor:pointer;">' +
+            '<div class="lot-manage-info">' +
+              '<div>#' + (idx + 1) + ': ' + val(formatINR(l.amount)) + ' | ' + val(formatCoins(l.coins)) + ' coins</div>' +
+              '<div class="lot-manage-avg">Avg ' + val(formatINR(avg)) + ' · ' + statusTxt + '</div>' +
+            '</div>' +
+            '<button type="button" class="pill-btn' + (pItem ? ' danger' : ' primary') + '">' + (pItem ? 'Remove' : 'Pick') + '</button>' +
+          '</div>';
+        }).join('');
+      };
+
+      const close = () => { document.removeEventListener('keydown', onKey); overlay.remove(); };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) { close(); return; }
+        const row = e.target.closest('[data-pick-fifo]');
+        if (row) {
+          const idx = parseInt(row.dataset.pickFifo, 10);
+          const existingPos = W_FIFO_LOTS.findIndex(x => x && typeof x === 'object' && x.sharedIdx === idx);
+          if (existingPos !== -1) {
+            W_FIFO_LOTS.splice(existingPos, 1);
+            updateWithdraw();
+            render();
+            return;
+          }
+          const alloc = computeFifoAllocation(W_FIFO_LOTS, targetCoins);
+          if (alloc.hasCoins && alloc.remCoins <= 1e-9) {
+            appToast('Withdrawal Coins already filled.');
+            return;
+          }
+          const lot = getActiveLots()[idx];
+          if (!lot || !(lot.amount > 0) || !(lot.coins > 0)) return;
+          if (alloc.totalAmt + Math.min(lot.amount, alloc.remCoins * (lot.amount / lot.coins)) > GLOBAL.invested + 1e-6) {
+            appToast('FIFO total exceeds Current Invested Amount (' + formatINR(GLOBAL.invested) + ').');
+            return;
+          }
+          W_FIFO_LOTS.push({ amount: lot.amount, coins: lot.coins, sharedIdx: idx });
+          updateWithdraw();
+          render();
+        }
+      });
+
+      overlay.querySelector('[data-act="fill"]').addEventListener('click', () => {
+        const curLots = getActiveLots();
+        let alloc = computeFifoAllocation(W_FIFO_LOTS, targetCoins);
+        if (alloc.hasCoins && alloc.remCoins <= 1e-9) {
+          appToast('Withdrawal Coins already filled.');
+          return;
+        }
+        const usedIndices = new Set(W_FIFO_LOTS.map(x => (x && typeof x === 'object' && Number.isInteger(x.sharedIdx)) ? x.sharedIdx : -1));
+        let added = 0;
+        for (let i = curLots.length - 1; i >= 0; i--) {
+          if (alloc.remCoins <= 1e-9) break;
+          if (usedIndices.has(i)) continue;
+          const lot = curLots[i];
+          if (!lot || !(lot.amount > 0) || !(lot.coins > 0)) continue;
+          const takeAmt = lot.coins <= alloc.remCoins + 1e-9 ? lot.amount : round2(alloc.remCoins * (lot.amount / lot.coins));
+          if (alloc.totalAmt + takeAmt > GLOBAL.invested + 1e-6) break;
+          W_FIFO_LOTS.push({ amount: lot.amount, coins: lot.coins, sharedIdx: i });
+          usedIndices.add(i);
+          added++;
+          alloc = computeFifoAllocation(W_FIFO_LOTS, targetCoins);
+        }
+        if (added === 0) {
+          appToast('No more shared orders could be added.');
+          return;
+        }
+        updateWithdraw();
+        render();
+      });
+
+      overlay.querySelector('[data-act="clear"]').addEventListener('click', () => {
+        W_FIFO_LOTS = [];
+        updateWithdraw();
+        render();
+      });
+
+      overlay.querySelector('[data-act="done"]').addEventListener('click', close);
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(overlay);
+      render();
+    }
+
+    function deleteFifoLotWithUndo(idx) {
+      if (idx < 0 || idx >= W_FIFO_LOTS.length) return;
+      const prevLots = W_FIFO_LOTS.map(l => ({ ...normalizeFifoLot(l) }));
+      W_FIFO_LOTS.splice(idx, 1);
+      updateWithdraw();
+      document.dispatchEvent(new Event('fifo-lots-changed'));
+      const after = JSON.stringify(W_FIFO_LOTS);
+      appToast('Removed FIFO order.', {
+        label: 'Undo',
+        onClick: () => {
+          if (JSON.stringify(W_FIFO_LOTS) !== after) { appToast('FIFO orders changed since. Undo skipped.'); return; }
+          W_FIFO_LOTS = prevLots;
+          updateWithdraw();
+          document.dispatchEvent(new Event('fifo-lots-changed'));
+          appToast('Restored FIFO order.');
+        }
+      });
+    }
+
+    function openAddFifoModal() {
+      if (!(GLOBAL.invested > 0)) {
+        appToast(LOT_SCOPES.shared.need);
+        return;
+      }
+      const overlay = document.createElement('div');
+      overlay.className = 'app-overlay';
+      overlay.innerHTML = '<div class="app-dialog" role="dialog" aria-modal="true">' +
+        '<h4>Add FIFO Order</h4>' +
+        '<div class="info-row lot-manage-sub" id="mFifoAddSub"></div>' +
+        '<div class="row" style="margin-top:8px;">' +
+          '<div class="col field"><label>Amount ₹</label><input type="number" id="mFifoAmt" step="any" placeholder="0" enterkeyhint="next"></div>' +
+          '<div class="col field"><label>Coins</label><input type="number" id="mFifoCoins" step="any" placeholder="0" enterkeyhint="go"></div>' +
+        '</div>' +
+        '<div class="lot-modal-preview" id="mFifoPreview">Enter Amount ₹ and Coins to preview.</div>' +
+        '<div class="app-dialog-actions">' +
+          '<button type="button" data-act="cancel">Close</button>' +
+          '<button type="button" data-act="more">+ Add Another</button>' +
+          '<button type="button" class="primary" data-act="save">Save</button>' +
+        '</div>' +
+      '</div>';
+
+      const amtEl = overlay.querySelector('#mFifoAmt');
+      const coinsEl = overlay.querySelector('#mFifoCoins');
+      const prevEl = overlay.querySelector('#mFifoPreview');
+      const subEl = overlay.querySelector('#mFifoAddSub');
+      const val = s => '<span style="color:var(--accent);font-weight:bold">' + s + '</span>';
+      let ordersAdded = 0;
+
+      const refreshBanner = () => {
+        const targetCoins = getWithdrawCoinsToSell();
+        const alloc = computeFifoAllocation(W_FIFO_LOTS, targetCoins);
+        if (targetCoins > 0) {
+          subEl.innerHTML = 'Needed: ' + val(formatCoins(targetCoins)) + ' coins · Remaining: ' + val(formatCoins(alloc.remCoins)) + ' coins';
+        } else {
+          subEl.textContent = 'Enter oldest FIFO orders first.';
+        }
+      };
+
+      const updatePreview = () => {
+        const a = parseFloat(amtEl.value) || 0;
+        const c = parseFloat(coinsEl.value) || 0;
+        if (a <= 0 || c <= 0) {
+          prevEl.innerHTML = 'Enter Amount ₹ and Coins to preview.';
+          return;
+        }
+        const targetCoins = getWithdrawCoinsToSell();
+        const curAlloc = computeFifoAllocation(W_FIFO_LOTS, targetCoins);
+        const nextAlloc = computeFifoAllocation([...W_FIFO_LOTS, { amount: a, coins: c }], targetCoins);
+        const overInv = nextAlloc.totalAmt > GLOBAL.invested + 1e-6;
+        const avg = a / c;
+        let usageHtml = '';
+        if (targetCoins > 0 && curAlloc.hasCoins && curAlloc.remCoins <= 1e-9) {
+          usageHtml = '<div class="negative" style="margin-top:3px;">Withdrawal Coins already filled.</div>';
+        } else if (targetCoins > 0 && c > curAlloc.remCoins + 1e-9) {
+          const usedC = curAlloc.remCoins;
+          const usedA = round2(usedC * avg);
+          usageHtml = ' · <span class="positive">Uses ' + formatCoins(usedC) + '/' + formatCoins(c) + ' (' + formatINR(usedA) + ')</span>';
+        }
+        prevEl.innerHTML = 'Order Avg: ' + val(formatINR(avg)) + usageHtml +
+          (overInv ? '<div class="negative" style="margin-top:3px;">Exceeds Current Invested Amount (' + formatINR(GLOBAL.invested) + ').</div>' : '');
+      };
+
+      const addSingle = () => {
+        const a = parseFloat(amtEl.value) || 0;
+        const c = parseFloat(coinsEl.value) || 0;
+        if (a <= 0 || c <= 0) { appToast('Enter both Amount ₹ and Coins (> 0).'); return false; }
+        const targetCoins = getWithdrawCoinsToSell();
+        const curAlloc = computeFifoAllocation(W_FIFO_LOTS, targetCoins);
+        if (targetCoins > 0 && curAlloc.hasCoins && curAlloc.remCoins <= 1e-9) {
+          appToast('Withdrawal Coins already filled.');
+          return false;
+        }
+        const nextAlloc = computeFifoAllocation([...W_FIFO_LOTS, { amount: a, coins: c }], targetCoins);
+        if (nextAlloc.totalAmt > GLOBAL.invested + 1e-6) {
+          appToast('FIFO total exceeds Current Invested Amount (' + formatINR(GLOBAL.invested) + ').');
+          return false;
+        }
+        W_FIFO_LOTS.push({ amount: a, coins: c });
+        ordersAdded++;
+        updateWithdraw();
+        document.dispatchEvent(new Event('fifo-lots-changed'));
+        amtEl.value = '';
+        coinsEl.value = '';
+        refreshBanner();
+        updatePreview();
+        amtEl.focus();
+        appToast('FIFO order #' + W_FIFO_LOTS.length + ' added.');
+        return true;
+      };
+
+      const hasPending = () => amtEl.value.trim() !== '' || coinsEl.value.trim() !== '';
+      const close = () => { document.removeEventListener('keydown', onKey); overlay.remove(); };
+      const onKey = (e) => { if (e.key === 'Escape') requestExit(false); };
+      let exiting = false;
+      const requestExit = async (commit) => {
+        if (exiting) return;
+        exiting = true;
+        try {
+          if (commit) {
+            if (hasPending()) {
+              if (!addSingle()) return;
+            } else if (ordersAdded === 0) {
+              appToast('Nothing to save. Enter Amount ₹ and Coins.');
+              return;
+            }
+          } else if (hasPending()) {
+            const discard = await appDialog({
+              title: 'Discard this entry?',
+              body: 'The Amount ₹ / Coins you typed have not been saved.',
+              buttons: [{ label: 'Keep Editing', value: false }, { label: 'Discard', value: true, style: 'danger' }]
+            });
+            if (!discard) return;
+          }
+          close();
+        } finally {
+          exiting = false;
+        }
+      };
+
+      amtEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); coinsEl.focus(); coinsEl.select(); }
+      });
+      coinsEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); addSingle(); }
+      });
+      amtEl.addEventListener('input', updatePreview);
+      coinsEl.addEventListener('input', updatePreview);
+      amtEl.addEventListener('focus', () => amtEl.select());
+      coinsEl.addEventListener('focus', () => coinsEl.select());
+
+      overlay.querySelector('[data-act="cancel"]').addEventListener('click', () => requestExit(false));
+      overlay.querySelector('[data-act="save"]').addEventListener('click', () => requestExit(true));
+      overlay.querySelector('[data-act="more"]').addEventListener('click', () => { addSingle(); });
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) requestExit(false); });
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(overlay);
+      refreshBanner();
+      setTimeout(() => amtEl.focus(), 0);
+    }
+
+    function openEditFifoModal(idx) {
+      const lot = normalizeFifoLot(W_FIFO_LOTS[idx]);
+      if (!lot || !(lot.amount > 0)) return;
+      const overlay = document.createElement('div');
+      overlay.className = 'app-overlay';
+      overlay.innerHTML = '<div class="app-dialog" role="dialog" aria-modal="true">' +
+        '<h4>Edit FIFO Order #' + (idx + 1) + '</h4>' +
+        '<div class="app-dialog-body">Update Amount ₹ &amp; Coins for this order.</div>' +
+        '<div class="row" style="margin-top:8px;">' +
+          '<div class="col field"><label>Amount ₹</label><input type="number" id="eFifoAmt" step="any" enterkeyhint="next"></div>' +
+          '<div class="col field"><label>Coins</label><input type="number" id="eFifoCoins" step="any" enterkeyhint="done"></div>' +
+        '</div>' +
+        '<div class="lot-modal-preview" id="eFifoPreview"></div>' +
+        '<div class="app-dialog-actions">' +
+          '<button type="button" class="danger" data-act="delete">Delete</button>' +
+          '<button type="button" data-act="cancel">Cancel</button>' +
+          '<button type="button" class="primary" data-act="save">Save</button>' +
+        '</div>' +
+      '</div>';
+
+      const amtEl = overlay.querySelector('#eFifoAmt');
+      const coinsEl = overlay.querySelector('#eFifoCoins');
+      const prevEl = overlay.querySelector('#eFifoPreview');
+      amtEl.value = lot.amount;
+      coinsEl.value = lot.coins > 0 ? lot.coins : '';
+      const val = s => '<span style="color:var(--accent);font-weight:bold">' + s + '</span>';
+
+      const updatePrev = () => {
+        const a = parseFloat(amtEl.value) || 0;
+        const c = parseFloat(coinsEl.value) || 0;
+        if (a <= 0 || c <= 0) {
+          prevEl.innerHTML = '<span class="negative">Enter positive Amount ₹ and Coins</span>';
+          return;
+        }
+        const nextList = W_FIFO_LOTS.map((l, i) => i === idx ? { amount: a, coins: c } : l);
+        const nextAlloc = computeFifoAllocation(nextList, getWithdrawCoinsToSell());
+        const overInv = nextAlloc.totalAmt > GLOBAL.invested + 1e-6;
+        prevEl.innerHTML = 'Order Avg: ' + val(formatINR(a / c)) +
+          (overInv ? '<div class="negative" style="margin-top:3px;">Exceeds Current Invested Amount (' + formatINR(GLOBAL.invested) + ').</div>' : '');
+      };
+      updatePrev();
+
+      const close = () => { document.removeEventListener('keydown', onKey); overlay.remove(); };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+      const saveEdit = () => {
+        const a = parseFloat(amtEl.value) || 0;
+        const c = parseFloat(coinsEl.value) || 0;
+        if (a <= 0 || c <= 0) { appToast('Enter valid Amount ₹ and Coins.'); return; }
+        const nextList = W_FIFO_LOTS.map((l, i) => i === idx ? { amount: a, coins: c } : l);
+        const nextAlloc = computeFifoAllocation(nextList, getWithdrawCoinsToSell());
+        if (nextAlloc.totalAmt > GLOBAL.invested + 1e-6) {
+          appToast('FIFO total exceeds Current Invested Amount (' + formatINR(GLOBAL.invested) + ').');
+          return;
+        }
+        W_FIFO_LOTS = nextList;
+        updateWithdraw();
+        document.dispatchEvent(new Event('fifo-lots-changed'));
+        close();
+      };
+
+      amtEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); coinsEl.focus(); coinsEl.select(); } });
+      coinsEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveEdit(); } });
+      amtEl.addEventListener('input', updatePrev);
+      coinsEl.addEventListener('input', updatePrev);
+      amtEl.addEventListener('focus', () => amtEl.select());
+      coinsEl.addEventListener('focus', () => coinsEl.select());
+
+      overlay.querySelector('[data-act="cancel"]').addEventListener('click', close);
+      overlay.querySelector('[data-act="delete"]').addEventListener('click', () => { close(); deleteFifoLotWithUndo(idx); });
+      overlay.querySelector('[data-act="save"]').addEventListener('click', saveEdit);
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+      document.addEventListener('keydown', onKey);
+      document.body.appendChild(overlay);
+    }
+
+    function openManageFifoModal() {
+      const overlay = document.createElement('div');
+      overlay.className = 'app-overlay';
+      overlay.innerHTML = '<div class="app-dialog" role="dialog" aria-modal="true">' +
+        '<h4>Manage FIFO Orders</h4>' +
+        '<div class="info-row lot-manage-sub" id="mFifoManageSub"></div>' +
+        '<div class="lot-manage-list" id="mFifoManageList"></div>' +
+        '<div class="lot-manage-actions">' +
+          '<button type="button" class="pill-btn" data-act="add">+ Add</button>' +
+          '<button type="button" class="pill-btn" data-act="pick">From Orders</button>' +
+          '<button type="button" class="pill-btn danger" data-act="clear">Clear All</button>' +
+        '</div>' +
+        '<div class="app-dialog-actions">' +
+          '<button type="button" class="primary" data-act="close">Done</button>' +
+        '</div>' +
+      '</div>';
+
+      const editSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+      const delSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>';
+      const val = s => '<span style="color:var(--accent);font-weight:bold">' + s + '</span>';
+
+      const renderList = () => {
+        const targetCoins = getWithdrawCoinsToSell();
+        const alloc = computeFifoAllocation(W_FIFO_LOTS, targetCoins);
+        const subEl = overlay.querySelector('#mFifoManageSub');
+        const listEl = overlay.querySelector('#mFifoManageList');
+
+        if (W_FIFO_LOTS.length === 0) {
+          subEl.textContent = 'No FIFO orders added yet.';
+          listEl.innerHTML = '<div class="placeholder" style="margin:12px 0;">Tap + Add or From Orders below</div>';
+          return;
+        }
+        if (alloc.hasCoins) {
+          const targetTxt = targetCoins > 0 ? ' / ' + formatCoins(targetCoins) : '';
+          subEl.innerHTML = val(W_FIFO_LOTS.length) + (W_FIFO_LOTS.length === 1 ? ' order' : ' orders') +
+            ' · ' + val(formatINR(alloc.totalAmt)) + ' | ' + val(formatCoins(alloc.totalCoins) + targetTxt) + ' coins';
+        } else {
+          subEl.innerHTML = val(W_FIFO_LOTS.length) + (W_FIFO_LOTS.length === 1 ? ' entry' : ' entries') +
+            ' · ' + val(formatINR(alloc.totalAmt));
+        }
+
+        listEl.innerHTML = alloc.items.map(it => {
+          const idx = it.listIdx;
+          const prefix = Number.isInteger(it.sharedIdx) ? 'From #' + (it.sharedIdx + 1) : '#' + (idx + 1);
+          let line1 = '';
+          let line2 = '';
+          if (it.coins > 0) {
+            const avg = it.amount / it.coins;
+            if (it.unused) {
+              line1 = prefix + ': ' + formatINR(it.amount) + ' | ' + formatCoins(it.coins) + ' coins';
+              line2 = 'Avg ' + formatINR(avg) + ' <span class="negative">(unused)</span>';
+            } else if (it.partial) {
+              const amtTxt = Math.abs(it.usedAmt - it.amount) >= 0.01 ? (formatINR(it.usedAmt) + ' of ' + formatINR(it.amount)) : formatINR(it.usedAmt);
+              line1 = prefix + ': ' + val(amtTxt) + ' | ' + val(formatCoins(it.usedCoins) + '/' + formatCoins(it.coins)) + ' coins';
+              line2 = 'Avg ' + val(formatINR(avg)) + ' <span class="positive">(partial)</span>';
+            } else {
+              line1 = prefix + ': ' + val(formatINR(it.amount)) + ' | ' + val(formatCoins(it.coins)) + ' coins';
+              line2 = 'Avg ' + val(formatINR(avg));
+            }
+          } else {
+            line1 = prefix + ': ' + val(formatINR(it.amount));
+            line2 = 'Direct ₹ entry';
+          }
+          return '<div class="lot-manage-item">' +
+            '<div class="lot-manage-info">' +
+              '<div>' + line1 + '</div>' +
+              '<div class="lot-manage-avg">' + line2 + '</div>' +
+            '</div>' +
+            '<div class="lot-manage-btns">' +
+              '<button type="button" class="icon-pill" data-f-edit="' + idx + '" title="Edit FIFO Order">' + editSvg + '</button>' +
+              '<button type="button" class="icon-pill danger" data-f-del="' + idx + '" title="Delete FIFO Order">' + delSvg + '</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      };
+
+      const onChanged = () => renderList();
+      const close = () => { document.removeEventListener('keydown', onKey); document.removeEventListener('fifo-lots-changed', onChanged); overlay.remove(); };
+      const onKey = (e) => { if (e.key === 'Escape') close(); };
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) { close(); return; }
+        const ed = e.target.closest('[data-f-edit]');
+        if (ed) { close(); openEditFifoModal(parseInt(ed.dataset.fEdit, 10)); return; }
+        const del = e.target.closest('[data-f-del]');
+        if (del) { deleteFifoLotWithUndo(parseInt(del.dataset.fDel, 10)); }
+      });
+
+      overlay.querySelector('[data-act="close"]').addEventListener('click', close);
+      overlay.querySelector('[data-act="add"]').addEventListener('click', () => { close(); openAddFifoModal(); });
+      overlay.querySelector('[data-act="pick"]').addEventListener('click', () => { close(); openPickFifoOrdersModal(); });
+      overlay.querySelector('[data-act="clear"]').addEventListener('click', () => {
+        if (!W_FIFO_LOTS.length) return;
+        const prevLots = W_FIFO_LOTS.map(l => ({ ...normalizeFifoLot(l) }));
+        W_FIFO_LOTS = [];
+        updateWithdraw();
+        renderList();
+        const after = JSON.stringify(W_FIFO_LOTS);
+        appToast('Cleared FIFO orders.', {
+          label: 'Undo',
+          onClick: () => {
+            if (JSON.stringify(W_FIFO_LOTS) !== after) { appToast('FIFO orders changed since. Undo skipped.'); return; }
+            W_FIFO_LOTS = prevLots;
+            updateWithdraw();
+            document.dispatchEvent(new Event('fifo-lots-changed'));
+          }
+        });
+      });
+
+      document.addEventListener('keydown', onKey);
+      document.addEventListener('fifo-lots-changed', onChanged);
+      document.body.appendChild(overlay);
+      renderList();
+    }
+
+    function renderWithdrawAdders() {
+      const targetCoins = getWithdrawCoinsToSell();
+      const price = parseFloat(document.getElementById('withdrawPrice')?.value) || 0;
+      const round2On = !isCoinRoundingOff();
+      const wDp = getCoinPrecision(price);
+      const coinsPreviewTxt = round2On ? formatCoinsDec(targetCoins, wDp) : formatCoins(targetCoins);
+      const alloc = computeFifoAllocation(W_FIFO_LOTS, targetCoins);
+      const val = s => '<span style="color:var(--accent);font-weight:bold">' + s + '</span>';
+
+      const fifoInfoEl = document.getElementById('wFifoInfoRow');
+      const fifoChipsEl = document.getElementById('wFifoChips');
+      if (fifoInfoEl) {
+        const titleHtml = '<div class="tool-lots-title">Amount Invested in <span id="withdrawCoinsToSellLabel" style="color:var(--accent);font-weight:bold">' + coinsPreviewTxt + '</span> Withdrawal Coins ₹ (FIFO)</div>';
+        let subHtml = '';
+        if (W_FIFO_LOTS.length === 0) {
+          subHtml = 'None added';
+        } else if (alloc.hasCoins) {
+          const tol = targetCoins > 0 ? Math.max(1e-8, targetCoins * 1e-7) : 1e-9;
+          const filled = targetCoins > 0 && alloc.totalCoins >= targetCoins - tol;
+          const coinsColor = targetCoins > 0 ? (filled ? 'var(--positive)' : 'var(--negative)') : 'var(--accent)';
+          const targetTxt = targetCoins > 0 ? ' / ' + formatCoins(targetCoins) : '';
+          const needTxt = (targetCoins > 0 && !filled) ? ' <span class="negative">(' + formatCoins(targetCoins - alloc.totalCoins) + ' more needed)</span>' : '';
+          subHtml = val(W_FIFO_LOTS.length + (W_FIFO_LOTS.length === 1 ? ' order' : ' orders')) +
+            ' · ' + val(formatINR(alloc.totalAmt)) +
+            ' | <span style="color:' + coinsColor + ';font-weight:bold">' + formatCoins(alloc.totalCoins) + targetTxt + '</span> coins' + needTxt;
+        } else {
+          subHtml = val(W_FIFO_LOTS.length + (W_FIFO_LOTS.length === 1 ? ' entry' : ' entries')) +
+            ' · ' + val(formatINR(alloc.totalAmt));
+        }
+        let taxHtml = '';
+        if (W_FIFO_LOTS.length > 0 && price > 0 && alloc.hasCoins) {
+          const fee = Number.isFinite(GLOBAL.fee) ? GLOBAL.fee : 0.4;
+          const effP = price * (1 - fee / 100);
+          const usedItems = alloc.items.filter(it => !it.unused && it.usedCoins > 0);
+          const taxItems = usedItems.filter(it => (it.usedAmt / it.usedCoins) < effP - 1e-6);
+          const taxAmt = taxItems.reduce((s, it) => s + it.usedAmt, 0);
+          const taxCoins = taxItems.reduce((s, it) => s + it.usedCoins, 0);
+          if (taxItems.length > 0) {
+            taxHtml = '<div class="tool-lots-sub">Taxable (&lt; ' + val(formatINR(effP)) + ' after fees): ' + val(taxItems.length + '/' + usedItems.length) + ' · ' + val(formatINR(taxAmt)) + ' | ' + val(formatCoins(taxCoins)) + ' coins</div>';
+          } else if (usedItems.length > 0) {
+            taxHtml = '<div class="tool-lots-sub">Taxable (&lt; ' + val(formatINR(effP)) + ' after fees): ' + val('0/' + usedItems.length) + ' (no VDA profit tax)</div>';
+          }
+        }
+        fifoInfoEl.innerHTML = titleHtml + '<div class="tool-lots-sub">' + subHtml + '</div>' + taxHtml;
+      }
+
+      if (fifoChipsEl) {
+        fifoChipsEl.innerHTML = alloc.items.map(it => {
+          const prefix = Number.isInteger(it.sharedIdx) ? '#' + (it.sharedIdx + 1) + ': ' : '#' + (it.listIdx + 1) + ': ';
+          if (it.coins > 0) {
+            const avg = it.amount / it.coins;
+            if (it.unused) {
+              return '<div class="lot-line excluded">' + prefix + formatINR(it.amount) + ' | ' + formatCoins(it.coins) + ' coins (unused)</div>';
+            }
+            if (it.partial) {
+              const amtTxt = Math.abs(it.usedAmt - it.amount) >= 0.01 ? (formatINR(it.usedAmt) + '/' + formatINR(it.amount)) : formatINR(it.usedAmt);
+              return '<div class="lot-line">' + prefix + val(amtTxt) + ' | ' + val(formatCoins(it.usedCoins) + '/' + formatCoins(it.coins)) + ' coins (Avg ' + val(formatINR(avg)) + ')</div>';
+            }
+            return '<div class="lot-line">' + prefix + val(formatINR(it.amount)) + ' | ' + val(formatCoins(it.coins)) + ' coins (Avg ' + val(formatINR(avg)) + ')</div>';
+          }
+          return '<div class="lot-line">' + prefix + val(formatINR(it.amount)) + '</div>';
+        }).join('');
+      }
+
+    }
+
+
+
+    function updateWithdraw() {
+      reconcileFifoSharedIndices();
+      const fee = Number.isFinite(GLOBAL.fee) ? GLOBAL.fee : 0.4;
+      const C = GLOBAL.invested || 0;
+      const N = GLOBAL.coins || 0;
+      const netGoal = parseFloat(document.getElementById('withdrawNet')?.value) || 0;
+      const price = parseFloat(document.getElementById('withdrawPrice')?.value) || 0;
+      const withdrawInvested = getWithdrawFifoTotal();
+      const taxableLots = getTaxableFifoLots(price, fee);
+      const wt = getLotsTotals(taxableLots);
+      const profitCoins = wt.coins;
+      const profitInvested = wt.inv;
+      const round2On = !isCoinRoundingOff();
+      const destMode = document.getElementById('withdrawDestMode')?.value || 'bank';
+      const wDp = getCoinPrecision(price);
+      const L = GLOBAL.prevLoss || 0;
+
+      renderWithdrawAdders();
+
+      const placeholder = document.getElementById('withdrawPlaceholder');
+      const resultDiv = document.getElementById('withdrawResult');
+      const holdingsDiv = document.getElementById('remainingHoldings');
+
+      let coinsToSellPreview = 0;
+      if (price > 0 && netGoal > 0) {
+        coinsToSellPreview = getWithdrawCoinsToSell();
+      }
+
+      document.getElementById('withdrawCoinsToSell').textContent = round2On ? formatCoinsDec(coinsToSellPreview, wDp) : formatCoins(coinsToSellPreview);
+      document.getElementById('withdrawCoinsToSellLabel').textContent = round2On ? formatCoinsDec(coinsToSellPreview, wDp) : formatCoins(coinsToSellPreview);
+
+      const isBasicFilled = C > 0 && N > 0 && netGoal > 0 && price > 0 && withdrawInvested > 0;
+      if (!isBasicFilled) {
+        LAST_WITHDRAW = null;
+        let msg = "Fill all required withdrawal fields to see results.";
+        if (C <= 0 || N <= 0) msg = "Please enter valid Current Holdings first (Invested Amount & Total Coins).";
+        else if (netGoal <= 0 || price <= 0) msg = "Please enter valid Net Withdrawal Amount and Sell Price.";
+        else if (withdrawInvested <= 0) msg = "Please enter the Invested Amount for the coins being withdrawn (FIFO basis).";
+
+        placeholder.innerHTML = msg;
+        placeholder.style.display = 'block';
+        resultDiv.style.display = holdingsDiv.style.display = 'none';
+        if (!IS_LOADING_PROFILE) saveActiveProfileState();
+        return;
+      }
+
+      const grossNeeded = netGoal / ((1 - fee / 100) * (1 - TDS_RATE));
+      const rawCoinsSold = grossNeeded / price;
+      const coinsSold = round2On ? roundCoins(rawCoinsSold, wDp) : rawCoinsSold;
+
+      if (coinsSold <= 0) {
+        LAST_WITHDRAW = null;
+        placeholder.innerHTML = `<div class="warning">Withdrawal coins rounded to 0 at ${wDp} dec. Increase withdrawal amount or turn off rounding.</div>`;
+        placeholder.style.display = 'block';
+        resultDiv.style.display = holdingsDiv.style.display = 'none';
+        if (!IS_LOADING_PROFILE) saveActiveProfileState();
+        return;
+      }
+
+      if (coinsSold > N) {
+        LAST_WITHDRAW = null;
+        placeholder.innerHTML = `<div class="warning">Not enough coins!<br>Need ${formatCoins(coinsSold)} but only have ${formatCoins(N)}</div>`;
+        placeholder.style.display = 'block';
+        resultDiv.style.display = holdingsDiv.style.display = 'none';
+        if (!IS_LOADING_PROFILE) saveActiveProfileState();
+        return;
+      }
+
+      const fifoAlloc = computeFifoAllocation(W_FIFO_LOTS, coinsSold);
+      if (fifoAlloc.hasCoins && fifoAlloc.totalCoins < coinsSold - Math.max(1e-8, coinsSold * 1e-7)) {
+        LAST_WITHDRAW = null;
+        const missingC = Math.max(0, coinsSold - fifoAlloc.totalCoins);
+        const haveFmt = round2On ? formatCoinsDec(fifoAlloc.totalCoins, wDp) : formatCoins(fifoAlloc.totalCoins);
+        const needFmt = round2On ? formatCoinsDec(coinsSold, wDp) : formatCoins(coinsSold);
+        const missFmt = round2On ? formatCoinsDec(missingC, wDp) : formatCoins(missingC);
+        placeholder.innerHTML = `<div class="warning">FIFO orders only cover ${haveFmt} of ${needFmt} withdrawal coins.<br>Add ${missFmt} more coins to see results.</div>`;
+        placeholder.style.display = 'block';
+        resultDiv.style.display = holdingsDiv.style.display = 'none';
+        if (!IS_LOADING_PROFILE) saveActiveProfileState();
+        return;
+      }
+
+      if (withdrawInvested > C + 1e-6) {
+        LAST_WITHDRAW = null;
+        placeholder.innerHTML = `<div class="warning">FIFO Invested Amount (${formatINR(withdrawInvested)}) cannot exceed Current Invested Amount (${formatINR(C)}).</div>`;
+        placeholder.style.display = 'block';
+        resultDiv.style.display = holdingsDiv.style.display = 'none';
+        if (!IS_LOADING_PROFILE) saveActiveProfileState();
+        return;
+      }
+
+      if (profitCoins > coinsSold + 1e-9 || profitInvested > withdrawInvested + 1e-6) {
+        LAST_WITHDRAW = null;
+        placeholder.innerHTML = `<div class="warning">Low-Cost Holdings cannot exceed withdrawal coins (${formatCoins(coinsSold)}) or FIFO invested amount (${formatINR(withdrawInvested)}).</div>`;
+        placeholder.style.display = 'block';
+        resultDiv.style.display = holdingsDiv.style.display = 'none';
+        if (!IS_LOADING_PROFILE) saveActiveProfileState();
+        return;
+      }
+
+      const gross = coinsSold * price;
+      const feeAmt = gross * (fee / 100);
+      const afterFee = gross - feeAmt;
+      const tdsAmt = afterFee * TDS_RATE;
+      const netReceived = afterFee - tdsAmt;
+
+      let profitTax = 0;
+      const effPrice = price * (1 - fee / 100);
+      for (const l of taxableLots) {
+        if (l.coins > 0) profitTax += Math.max(0, l.coins * effPrice - l.amount) * TAX_RATE;
+      }
+
+      const realizedProceeds = netReceived + tdsAmt - profitTax;
+      const currentPnL = realizedProceeds - withdrawInvested;
+      const totalPnL = currentPnL - L;
+      const remainingInv = Math.max(0, C - withdrawInvested);
+      const remainingC = Math.max(0, N - coinsSold);
+      const newAvg = remainingC > 0 ? remainingInv / remainingC : 0;
+
+      const deltaPortVal = destMode === 'wallet' ? currentPnL : -withdrawInvested;
+      const useProjectedRemaining = GLOBAL.adjOn && GLOBAL.portValue > 0 && remainingInv > 0 && (GLOBAL.portValue + deltaPortVal) > 0;
+      const remainingLoss = useProjectedRemaining
+        ? getProjectedPrevLoss(-withdrawInvested, deltaPortVal, currentPnL)
+        : (totalPnL < 0 ? Math.abs(totalPnL) : 0);
+      const remainingPnLDisplay = useProjectedRemaining ? -remainingLoss : totalPnL;
+
+      LAST_WITHDRAW = {
+        withdrawInv: withdrawInvested,
+        coinsSold,
+        realizedProceeds,
+        currentPnL,
+        netReceived,
+        price,
+        destMode,
+        round2On,
+        dp: wDp
+      };
+
+      resultDiv.innerHTML = `
+<div class="summary-box" style="margin: 10px 0 4px;">
+  <span>Amount You'll Receive (Net)</span>
+  <h2 style="margin:0; color: var(--accent);">${formatINR(netReceived)}</h2>
+</div>
+<div class="summary-box" style="margin: 0 0 10px;">
+  <span>Coins You'll Sell</span>
+  <h2 style="margin: 0; color: var(--accent);">${round2On ? formatCoinsDec(coinsSold, wDp) : formatCoins(coinsSold)}</h2>
+</div>
+<div class="res-group">
+  <div style="margin:10px 0 3px; font-size:13px; font-weight:bold;">
+    At Net Selling Price <span style="color: var(--accent)">(${formatINR(price)})</span>
+  </div>
+  <div class="res-row"><span>Gross Proceeds</span><span class="res-val">${formatINR(gross)}</span></div>
+  <div class="res-row"><span>Sell Fee (${fee}%)</span><span class="res-val negative">-${formatINR(feeAmt)}</span></div>
+  <div class="res-row"><span>TDS (1%)</span><span class="res-val negative">-${formatINR(tdsAmt)}</span></div>
+  ${profitTax > 0 ? `<div class="res-row"><span>VDA Tax (31.2%)</span><span class="res-val negative">-${formatINR(profitTax)}</span></div>` : ''}
+  <div class="res-row"><span><strong>Net Amount Received</strong></span><span class="res-val" style="color:var(--accent); font-weight:800;">${formatINR(netReceived)}</span></div>
+  <div class="res-row" style="margin-top:10px;"><span><strong>P&L on This Withdrawal</strong></span><span class="res-val">${formatINRClass(netReceived - withdrawInvested)}</span></div>
+</div>`;
+
+      holdingsDiv.innerHTML = `
+<div class="res-group">
+  <div style="margin:10px 0 3px; font-size:13px; font-weight:bold;">Remaining Holdings</div>
+  <div class="res-row"><span>Remaining Investment</span><span class="res-val">${formatINR(remainingInv)}</span></div>
+  <div class="res-row"><span>Remaining Coins</span><span class="res-val">${formatCoins(remainingC)}</span></div>
+  <div class="res-row"><span>New Average (remaining)</span><span class="res-val">${formatINR(newAvg)}</span></div>
+  <div class="res-row"><span>Total P&L (incl. PnL adjustment)</span><span class="res-val ${remainingPnLDisplay >= 0 ? 'positive' : 'negative'}">${formatINRClass(remainingPnLDisplay)}</span></div>
+</div>`;
+
+      placeholder.style.display = 'none';
+      resultDiv.style.display = holdingsDiv.style.display = 'block';
+
+      if (!IS_LOADING_PROFILE) saveActiveProfileState();
+    }
+
+    function captureUndoSnapshot(label, kind = '') {
+      if (UNDO_SNAPSHOT) { UNDO_SNAPSHOT.count++; UNDO_SNAPSHOT.label = label; if (kind) UNDO_SNAPSHOT.kind = kind; return; }
+      saveActiveProfileState();   // flush current state to disk before going provisional
+      persistGlobal();
+      try { localStorage.setItem('cryptocal_pending', label); } catch (e) {}
+      UNDO_SNAPSHOT = {
+        count: 1,
+        kind,
+        origInvest: GLOBAL.origInvest,
+        portValue: GLOBAL.portValue,
+        invested: GLOBAL.invested,
+        coins: GLOBAL.coins,
+        lots: getActiveLots().map(l => ({ amount: l.amount, coins: l.coins })),
+        label
+      };
+    }
+
+    // The pending Apply state lives in the floating Undo/Keep bar (see renderApplyRows)
+    function showUndoBanner() { scheduleSummaryRefresh(); }
+
+    function hideUndoBanner() {
+      try { localStorage.removeItem('cryptocal_pending'); } catch (e) {}
+      UNDO_SNAPSHOT = null;
+      scheduleSummaryRefresh();
+    }
+
+    async function keepApplied(skipConfirm = false) {
+      if (!UNDO_SNAPSHOT) return;
+      if (!skipConfirm) {
+        const ok = await appDialog({
+          title: 'Keep Applied Changes?',
+          body: 'Save <strong>' + UNDO_SNAPSHOT.label + '</strong> permanently to your Portfolio, Current Holdings, and Low-Cost Orders?',
+          buttons: [
+            { label: 'Cancel', value: false },
+            { label: 'Keep & Save', value: true, style: 'primary' }
+          ]
+        });
+        if (!ok) return;
+      }
+      const wasWithdraw = UNDO_SNAPSHOT.kind === 'withdraw';
+      hideUndoBanner();
+      if (wasWithdraw) {
+        W_FIFO_LOTS = [];
+        updateWithdraw();
+      }
+      saveActiveProfileState();
+      persistGlobal();
+      appToast('Changes saved.');
+    }
+
+    // Called before anything that would leave this coin/screen state: true = safe to continue
+    async function resolvePendingApply() {
+      if (!UNDO_SNAPSHOT) return true;
+      const choice = await appDialog({
+        title: 'Unsaved changes',
+        body: UNDO_SNAPSHOT.label + ' is not saved yet. Keep it or undo it?',
+        buttons: [{ label: 'Cancel', value: 'cancel' }, { label: 'Undo', value: 'undo' }, { label: 'Keep', value: 'keep' }]
+      });
+      if (choice === 'keep') { await keepApplied(true); return true; }
+      if (choice === 'undo') { applyUndoSnapshot(); return true; }
+      return false;
+    }
+
+    function applyUndoSnapshot() {
+      if (!UNDO_SNAPSHOT) return;
+      const s = UNDO_SNAPSHOT;
+      GLOBAL.origInvest = s.origInvest;
+      GLOBAL.portValue = s.portValue;
+      GLOBAL.invested = s.invested;
+      GLOBAL.coins = s.coins;
+      setActiveLots(s.lots);
+
+      document.getElementById('globalOrigInvest').value = GLOBAL.origInvest || '';
+      document.getElementById('globalPortValue').value = GLOBAL.portValue || '';
+      document.getElementById('globalInvested').value = GLOBAL.invested || '';
+      document.getElementById('globalCoins').value = GLOBAL.coins || '';
+
+      hideUndoBanner();
+      updateGlobalFromDashboard();
+      recalcAllTools();
+      appToast('Reverted applied changes.');
+    }
+
+    function applyDcaToHoldings(data, label) {
+      if (!data || data.amount <= 0 || data.coins <= 0) return;
+      captureUndoSnapshot(label, 'dca');
+
+      GLOBAL.origInvest = round2(GLOBAL.origInvest + data.amount);
+      GLOBAL.portValue = round2(GLOBAL.portValue + data.amount);
+      GLOBAL.invested = round2(GLOBAL.invested + data.amount);
+      GLOBAL.coins = round8(GLOBAL.coins + data.coins);
+
+      const nextLots = [{ amount: data.amount, coins: data.coins }, ...getActiveLots()];
+      setActiveLots(nextLots);
+
+      document.getElementById('globalOrigInvest').value = GLOBAL.origInvest || '';
+      document.getElementById('globalPortValue').value = GLOBAL.portValue || '';
+      document.getElementById('globalInvested').value = GLOBAL.invested || '';
+      document.getElementById('globalCoins').value = GLOBAL.coins || '';
+
+      updateGlobalFromDashboard();
+      recalcAllTools();
+      showUndoBanner(label);
+      appToast(`Applied +${formatINR0(data.amount)} / +${formatCoinsDec(data.coins, data.dp || getCoinPrecision(data.rate))} coins.`);
+    }
+
+    function applyWithdrawalToHoldings() {
+      if (!LAST_WITHDRAW) return;
+      captureUndoSnapshot(`Applied Withdrawal (-${formatINR(LAST_WITHDRAW.withdrawInv)})`, 'withdraw');
+
+      GLOBAL.invested = Math.max(0, round2(GLOBAL.invested - LAST_WITHDRAW.withdrawInv));
+      GLOBAL.coins = Math.max(0, round8(GLOBAL.coins - LAST_WITHDRAW.coinsSold));
+      if (LAST_WITHDRAW.destMode === 'bank') {
+        GLOBAL.origInvest = round2(GLOBAL.origInvest - LAST_WITHDRAW.realizedProceeds);
+        GLOBAL.portValue = Math.max(0, round2(GLOBAL.portValue - LAST_WITHDRAW.withdrawInv));
+      } else {
+        GLOBAL.portValue = Math.max(0, round2(GLOBAL.portValue + LAST_WITHDRAW.currentPnL));
+      }
+      const remShared = getRemainingSharedLotsAfterFifo();
+      if (remShared.hasSharedInFifo) {
+        setActiveLots(remShared.lots);
+      }
+
+      document.getElementById('globalOrigInvest').value = GLOBAL.origInvest || '';
+      document.getElementById('globalPortValue').value = GLOBAL.portValue || '';
+      document.getElementById('globalInvested').value = GLOBAL.invested || '';
+      document.getElementById('globalCoins').value = GLOBAL.coins || '';
+
+      updateGlobalFromDashboard();
+      recalcAllTools();
+      showUndoBanner(`Applied Withdrawal (-${formatINR(LAST_WITHDRAW.withdrawInv)})`);
+      appToast('Withdrawal applied to Current Holdings.' + (lotsExceedHoldings() ? ' Low-Cost Orders now exceed holdings. Tap Manage to adjust.' : ''));
+    }
+
+    function recalcAllTools() {
+      updateDCA();
+      updateSell();
+      updatePlanned();
+      updateWithdraw();
+    }
+
+    // Coin Profiles & Custom App-Based Dropdown
+    function persistGlobal() {
+      if (UNDO_SNAPSHOT) return; // unconfirmed Apply: keep last saved state on disk
+      try { localStorage.setItem('cryptocal_global', JSON.stringify(GLOBAL)); } catch (e) {}
+    }
+    function saveProfilesToStorage() {
+      if (UNDO_SNAPSHOT) return; // unconfirmed Apply: keep last saved state on disk
+      try { localStorage.setItem('cryptocal_profiles_v1', JSON.stringify(PROFILES)); } catch (e) {}
+    }
+
+    let IS_LOADING_PROFILE = false;
+    let ACTIVE_PROFILE_HAD_TOOLS = false;
+
+    function createEmptyToolsState() {
+      return {
+        dcaRate: '',
+        dcaDesiredProfit: '10',
+        dcaIncrease: '',
+        dcaMode: 'percent',
+        sellDesiredProfit: '10',
+        plannedDCA: '',
+        plannedRate: '',
+        plannedDesiredProfit: '10',
+        withdrawNet: '',
+        withdrawPrice: '',
+        withdrawDestMode: 'bank',
+        wFifoAmtInput: '',
+        wFifoCoinsInput: '',
+        wFifoLots: []
+      };
+    }
+
+    function readToolsStateFromDOM() {
+      const val = id => {
+        const el = document.getElementById(id);
+        return el ? el.value : '';
+      };
+      return {
+        dcaRate: val('dcaRate'),
+        dcaDesiredProfit: val('dcaDesiredProfit'),
+        dcaIncrease: val('dcaIncrease'),
+        dcaMode: val('dcaMode') || 'percent',
+        sellDesiredProfit: val('sellDesiredProfit'),
+        plannedDCA: val('plannedDCA'),
+        plannedRate: val('plannedRate'),
+        plannedDesiredProfit: val('plannedDesiredProfit'),
+        withdrawNet: val('withdrawNet'),
+        withdrawPrice: val('withdrawPrice'),
+        withdrawDestMode: val('withdrawDestMode') || 'bank',
+        wFifoAmtInput: val('wFifoAmtInput'),
+        wFifoCoinsInput: val('wFifoCoinsInput'),
+        wFifoLots: W_FIFO_LOTS.map(normalizeFifoLot).filter(l => l.amount > 0)
+      };
+    }
+
+    function applyToolsStateToDOM(tools) {
+      const t = { ...createEmptyToolsState(), ...(tools || {}) };
+      const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.value = (v !== undefined && v !== null) ? v : '';
+      };
+      setVal('dcaRate', t.dcaRate);
+      setVal('dcaDesiredProfit', t.dcaDesiredProfit === '' ? '10' : t.dcaDesiredProfit);
+      setVal('dcaIncrease', t.dcaIncrease);
+      setVal('dcaMode', t.dcaMode || 'percent');
+      setVal('sellDesiredProfit', t.sellDesiredProfit === '' ? '10' : t.sellDesiredProfit);
+      setVal('plannedDCA', t.plannedDCA);
+      setVal('plannedRate', t.plannedRate);
+      setVal('plannedDesiredProfit', t.plannedDesiredProfit === '' ? '10' : t.plannedDesiredProfit);
+      setVal('withdrawNet', t.withdrawNet);
+      setVal('withdrawPrice', t.withdrawPrice);
+      setVal('withdrawDestMode', t.withdrawDestMode || 'bank');
+      setVal('wFifoAmtInput', t.wFifoAmtInput);
+      setVal('wFifoCoinsInput', t.wFifoCoinsInput);
+      W_FIFO_LOTS = Array.isArray(t.wFifoLots) ? t.wFifoLots.map(normalizeFifoLot).filter(l => l.amount > 0) : [];
+    }
+
+    function saveActiveProfileState() {
+      if (IS_LOADING_PROFILE) return;
+      const id = PROFILES.activeId || 'default';
+      const cur = PROFILES.list[id] || { name: 'COIN', lots: [] };
+      PROFILES.list[id] = {
+        name: normalizeCoinName(cur.name) || 'COIN',
+        invested: GLOBAL.invested || 0,
+        coins: GLOBAL.coins || 0,
+        fee: GLOBAL.fee,
+        roundCoins: GLOBAL.roundCoins || 'auto',
+        lots: Array.isArray(cur.lots) ? cur.lots : [],
+        summary: cur.summary || {},
+        tools: readToolsStateFromDOM()
+      };
+      saveProfilesToStorage();
+    }
+
+    function closeCoinDropdown() {
+      const menu = document.getElementById('coinDropdownMenu');
+      const btn = document.getElementById('coinDropdownBtn');
+      if (menu) menu.style.display = 'none';
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function renderProfileSelect() {
+      const labelEl = document.getElementById('coinDropdownLabel');
+      const menuEl = document.getElementById('coinDropdownMenu');
+      const curName = normalizeCoinName(PROFILES.list[PROFILES.activeId]?.name) || 'COIN';
+      if (labelEl) labelEl.textContent = curName;
+      if (!menuEl) return;
+
+      menuEl.innerHTML = '';
+      Object.entries(PROFILES.list).forEach(([id, p]) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'coin-dd-item' + (id === PROFILES.activeId ? ' active' : '');
+        item.setAttribute('role', 'option');
+        item.setAttribute('aria-selected', id === PROFILES.activeId ? 'true' : 'false');
+        item.textContent = normalizeCoinName(p.name) || 'COIN';
+        item.addEventListener('click', async () => {
+          closeCoinDropdown();
+          if (id === PROFILES.activeId) return;
+          if (!(await resolvePendingApply())) return;
+          saveActiveProfileState();
+          applyProfileToUI(id);
+        });
+        menuEl.appendChild(item);
+      });
+    }
+
+    function migrateProfileLots(p) {
+      if (Array.isArray(p.lots)) return p.lots;
+      const parseNums = (s) => (String(s || '').split(',').map(x => parseFloat(x.trim())).filter(n => Number.isFinite(n) && n > 0));
+      const a = parseNums(p.sellExtraInv || p.dcaExtraInv);
+      const c = parseNums(p.sellExtraCoins || p.dcaExtraCoins);
+      const lots = [];
+      if (a.length > 0 && a.length === c.length) {
+        for (let i = 0; i < a.length; i++) lots.push({ amount: a[i], coins: c[i] });
+      }
+      return lots;
+    }
+
+    function applyProfileToUI(id) {
+      const p = PROFILES.list[id];
+      if (!p) return;
+      IS_LOADING_PROFILE = true;
+      try {
+        PROFILES.activeId = id;
+        p.name = normalizeCoinName(p.name) || 'COIN';
+        p.lots = migrateProfileLots(p);
+        GLOBAL.invested = p.invested || 0;
+        GLOBAL.coins = p.coins || 0;
+        document.getElementById('globalInvested').value = GLOBAL.invested || '';
+        document.getElementById('globalCoins').value = GLOBAL.coins || '';
+        if (p.fee !== undefined && p.fee !== null && Number.isFinite(Number(p.fee)) && Number(p.fee) >= 0 && Number(p.fee) < 100) {
+          GLOBAL.fee = Number(p.fee);
+          const feeEl = document.getElementById('globalFee');
+          if (feeEl) feeEl.value = GLOBAL.fee;
+        }
+        const validRound = ['auto', 'exact', '2', '3', '4', '5', '6'];
+        GLOBAL.roundCoins = validRound.includes(String(p.roundCoins)) ? String(p.roundCoins) : 'auto';
+        const rcEl = document.getElementById('globalRoundCoins');
+        if (rcEl) rcEl.value = GLOBAL.roundCoins;
+        applyToolsStateToDOM(p.tools);
+        hideUndoBanner();
+        syncPrevLoss();
+        updateAvgDisplay();
+        persistGlobal();
+        saveProfilesToStorage();
+        renderProfileSelect();
+        recalcAllTools();
+      } finally {
+        IS_LOADING_PROFILE = false;
+      }
+    }
+
+    function loadProfiles() {
+      let loaded = null;
+      try {
+        const raw = localStorage.getItem('cryptocal_profiles_v1');
+        loaded = raw ? JSON.parse(raw) : null;
+      } catch (e) {}
+      if (loaded && loaded.list && Object.keys(loaded.list).length > 0) {
+        PROFILES = loaded;
+        Object.values(PROFILES.list).forEach(pr => { pr.name = normalizeCoinName(pr.name) || 'COIN'; });
+        if (!PROFILES.list[PROFILES.activeId]) PROFILES.activeId = Object.keys(PROFILES.list)[0];
+        ACTIVE_PROFILE_HAD_TOOLS = !!PROFILES.list[PROFILES.activeId].tools;
+        applyProfileToUI(PROFILES.activeId);
+      } else {
+        PROFILES = {
+          activeId: 'default',
+          list: { default: { name: 'COIN', invested: GLOBAL.invested || 0, coins: GLOBAL.coins || 0, lots: [] } }
+        };
+        saveProfilesToStorage();
+        renderProfileSelect();
+      }
+    }
+
+    // Native Google Dark Mode
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      if (isDark) document.documentElement.setAttribute('data-theme', 'dark');
+      else document.documentElement.removeAttribute('data-theme');
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+      try { localStorage.setItem('cryptocal_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem('cryptocal_theme'); } catch (e) {}
+      if (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        saved = 'dark';
+      }
+      applyTheme(saved === 'dark' ? 'dark' : 'light');
+    }
+
+    async function resetAll() {
+      if (!(await resolvePendingApply())) return;
+      const inv = formatINR(GLOBAL.invested);
+      const coinsTxt = formatCoins(GLOBAL.coins);
+      const ok = await appDialog({
+        title: 'Reset Current Holdings?',
+        body: `<strong>Will be cleared:</strong>${missingList([
+          `Current Holdings (${inv}, ${coinsTxt} coins), Low-Cost Orders, and resets PnL Adjustment to On`,
+          'All calculator inputs and results'
+        ])}<div style="margin-top:8px"><strong>Kept:</strong> Portfolio (Net Capital Paid &amp; Realized Portfolio), Fee %, and other saved coin profiles.</div>`,
+        buttons: [{ label: 'Cancel', value: false }, { label: 'Reset', value: true, style: 'danger' }]
+      });
+      if (!ok) return;
+
+      GLOBAL.invested = 0;
+      GLOBAL.coins = 0;
+      GLOBAL.adjOn = true;
+      setActiveLots([]);
+      W_FIFO_LOTS = [];
+      syncPrevLoss();
+
+      document.getElementById('globalInvested').value = '';
+      document.getElementById('globalCoins').value = '';
+      document.getElementById('globalAdjToggle').checked = true;
+      document.querySelectorAll('input[type="number"], select').forEach(input => {
+        if (!input.id.includes('global') && !input.id.includes('DesiredProfit') && input.id !== 'dcaMode' && input.id !== 'withdrawDestMode') {
+          input.value = '';
+        }
+      });
+      document.querySelectorAll('[id*="DesiredProfit"]').forEach(el => el.value = '10');
+      document.getElementById('dcaMode').value = localStorage.getItem('dca_mode') || 'percent';
+
+      hideUndoBanner();
+      updateGlobalFromDashboard();
+
+      document.querySelectorAll('#dcaMain, #sellMain, #plannedMain').forEach(el => el.textContent = '₹0');
+      document.querySelectorAll('#dcaResult, #sellResult, #sellLadder, #plannedResult, #plannedLadder, #withdrawResult, #remainingHoldings').forEach(el => el.innerHTML = '');
+      document.getElementById('dcaTargetDisplay').innerHTML = 'Target Selling Price: ₹0.00';
+
+      document.querySelectorAll('.tool-wrapper').forEach(wrapper => {
+        wrapper.classList.remove('active-tool');
+        wrapper.querySelector('.tool-details').classList.remove('active');
+        wrapper.querySelector('.expand-icon').textContent = '▼';
+      });
+      activeToolId = null;
+
+      recalcAllTools();
+      appToast('Current Holdings and calculators reset. Portfolio kept.');
+    }
+
+    function toggleDetails(id) {
+      const wrapper = document.getElementById(id + '-wrapper');
+      const details = wrapper.querySelector('.tool-details');
+      const icon = wrapper.querySelector('.expand-icon');
+      const wasActive = wrapper.classList.contains('active-tool');
+
+      if (activeToolId && activeToolId !== id) {
+        const prev = document.getElementById(activeToolId + '-wrapper');
+        prev.classList.remove('active-tool');
+        prev.querySelector('.tool-details').classList.remove('active');
+        prev.querySelector('.expand-icon').textContent = '▼';
+      }
+
+      wrapper.classList.toggle('active-tool');
+      details.classList.toggle('active');
+      icon.textContent = wrapper.classList.contains('active-tool') ? '▲' : '▼';
+      activeToolId = wrapper.classList.contains('active-tool') ? id : null;
+
+      if (wrapper.classList.contains('active-tool') && !wasActive) {
+        wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      if (id === 'dca') updateDCA();
+      if (id === 'sell') updateSell();
+      if (id === 'planned') updatePlanned();
+      if (id === 'withdraw') updateWithdraw();
+    }
+
+    function getPortfolioPnL() {
+      return (GLOBAL.origInvest > 0 || GLOBAL.portValue > 0) ? GLOBAL.portValue - GLOBAL.origInvest : 0;
+    }
+    function getPnLPercent() {
+      return GLOBAL.portValue > 0 ? getPortfolioPnL() / GLOBAL.portValue * 100 : 0;
+    }
+    function getHoldingsPnL() {
+      return getPnLPercent() / 100 * GLOBAL.invested;
+    }
+    function syncPrevLoss() {
+      GLOBAL.prevLoss = GLOBAL.adjOn ? -getHoldingsPnL() : 0;
+    }
+
+    function updateAvgDisplay() {
+      const avg = GLOBAL.coins > 0 ? GLOBAL.invested / GLOBAL.coins : 0;
+      document.getElementById('currentAvg').innerHTML = `Current Average: <span style="color:var(--accent);font-weight:bold">${formatINR(avg)}</span>`;
+      const note = document.getElementById('globalAdjNote');
+      if (note) {
+        if (!GLOBAL.adjOn) note.textContent = 'Off';
+        else if (GLOBAL.portValue <= 0) note.textContent = 'Enter Realized Portfolio';
+        else if (GLOBAL.prevLoss > 0) note.innerHTML = `Loss <strong class="negative">+${formatINR(GLOBAL.prevLoss)}</strong>`;
+        else if (GLOBAL.prevLoss < 0) note.innerHTML = `Gain <strong class="positive">−${formatINR(-GLOBAL.prevLoss)}</strong>`;
+        else note.textContent = 'None';
+      }
+      const pnl = getPortfolioPnL();
+      const pct = getPnLPercent();
+      const pnlR = round2(pnl);
+      const pnlColor = pnlR > 0 ? 'var(--positive)' : (pnlR < 0 ? 'var(--negative)' : 'var(--muted)');
+      const pnlSign = pnlR > 0 ? '+' : '';
+      const pctSign = round2(pct) > 0 ? '+' : '';
+      document.getElementById('portfolioPnL').innerHTML = `<span style="color:var(--muted)">PnL:</span> <span style="color:${pnlColor};font-weight:bold">${pnlSign}${formatINR(pnl)}</span> &nbsp;|&nbsp; <span style="color:${pnlColor};font-weight:bold">${pctSign}${pct.toFixed(2)}%</span>`;
+    }
+
+    function updateGlobalFromDashboard() {
+      GLOBAL.invested = parseFloat(document.getElementById('globalInvested').value) || 0;
+      GLOBAL.coins = parseFloat(document.getElementById('globalCoins').value) || 0;
+      const feeRaw = document.getElementById('globalFee').value;
+      const feeParsed = parseFloat(feeRaw);
+      GLOBAL.fee = (feeRaw === '' || !Number.isFinite(feeParsed) || feeParsed < 0 || feeParsed >= 100) ? 0.4 : feeParsed;
+      const rcVal = document.getElementById('globalRoundCoins')?.value;
+      GLOBAL.roundCoins = ['auto', 'exact', '2', '3', '4', '5', '6'].includes(rcVal) ? rcVal : 'auto';
+      GLOBAL.origInvest = parseFloat(document.getElementById('globalOrigInvest').value) || 0;
+      GLOBAL.portValue = parseFloat(document.getElementById('globalPortValue').value) || 0;
+      GLOBAL.adjOn = document.getElementById('globalAdjToggle').checked;
+      syncPrevLoss();
+      updateAvgDisplay();
+      saveActiveProfileState();
+      persistGlobal();
+      scheduleSummaryRefresh();
+    }
+
+    function loadFromStorage() {
+      let parsed = null;
+      try {
+        const saved = localStorage.getItem('cryptocal_global');
+        parsed = saved ? JSON.parse(saved) : null;
+      } catch (err) {}
+      if (parsed && typeof parsed === 'object') {
+        GLOBAL.invested = parsed.invested || 0;
+        GLOBAL.coins = parsed.coins || 0;
+        const savedFee = Number(parsed.fee);
+        GLOBAL.fee = (parsed.fee !== undefined && parsed.fee !== null && Number.isFinite(savedFee) && savedFee >= 0 && savedFee < 100) ? savedFee : 0.4;
+        GLOBAL.origInvest = parsed.origInvest || 0;
+        GLOBAL.portValue = parsed.portValue || 0;
+        GLOBAL.adjOn = parsed.adjOn !== undefined ? !!parsed.adjOn : true;
+        if (parsed.roundCoins && ['auto', 'exact', '2', '3', '4', '5', '6'].includes(String(parsed.roundCoins))) {
+          GLOBAL.roundCoins = String(parsed.roundCoins);
+        }
+      }
+      syncPrevLoss();
+
+      document.getElementById('globalInvested').value = GLOBAL.invested || '';
+      document.getElementById('globalCoins').value = GLOBAL.coins || '';
+      document.getElementById('globalOrigInvest').value = GLOBAL.origInvest || '';
+      document.getElementById('globalPortValue').value = GLOBAL.portValue || '';
+      document.getElementById('globalAdjToggle').checked = GLOBAL.adjOn;
+      document.getElementById('globalFee').value = GLOBAL.fee;
+      const rcEl = document.getElementById('globalRoundCoins');
+      if (rcEl) rcEl.value = GLOBAL.roundCoins;
+      updateAvgDisplay();
+    }
+
+    function selectAllOnFocus() {
+      document.querySelectorAll('input[type="number"]').forEach(input => {
+        input.addEventListener('focus', () => input.select());
+        input.addEventListener('click', () => input.select());
+      });
+    }
+
+    function initTools() {
+      const container = document.getElementById('toolsContainer');
+      const tools = [
+        { id: 'dca', templateId: 'dcaTemplate' },
+        { id: 'sell', templateId: 'sellTemplate' },
+        { id: 'planned', templateId: 'plannedTemplate' },
+        { id: 'withdraw', templateId: 'withdrawTemplate' }
+      ];
+      tools.forEach(tool => {
+        const template = document.getElementById(tool.templateId);
+        if (!template) return;
+        const content = template.content.cloneNode(true);
+        const row = content.querySelector('.tool-row');
+        const wrapper = document.createElement('div');
+        wrapper.className = 'tool-wrapper';
+        wrapper.id = tool.id + '-wrapper';
+        if (row) row.onclick = (e) => { e.stopPropagation(); toggleDetails(tool.id); };
+        wrapper.appendChild(row);
+        const details = content.querySelector('.tool-details');
+        if (details) wrapper.appendChild(details);
+        container.appendChild(wrapper);
+      });
+    }
+
+    // ===== Summary (one line per tool, saved only after the user confirms) + inline Apply rows =====
+    const SUMMARY_TOOLS = {
+      dca:      'DCA',
+      sell:     'Withdrawal',
+      planned:  'Planned DCA',
+      withdraw: 'Planned Withdraw'
+    };
+    const APPLY_TOOLS = {
+      dca:      { label: 'Apply to Holdings', data: () => (LAST_DCA && LAST_DCA.amount > 0 && LAST_DCA.coins > 0) ? LAST_DCA : null,             run: () => applyDcaToHoldings(LAST_DCA, `Applied DCA (+${formatINR0(LAST_DCA.amount)})`) },
+      planned:  { label: 'Apply to Holdings', data: () => (LAST_PLANNED && LAST_PLANNED.amount > 0 && LAST_PLANNED.coins > 0) ? LAST_PLANNED : null, run: () => applyDcaToHoldings(LAST_PLANNED, `Applied Planned DCA (+${formatINR(LAST_PLANNED.amount)})`) },
+      withdraw: { label: 'Apply to Holdings', data: () => LAST_WITHDRAW,                                                                           run: () => applyWithdrawalToHoldings() }
+    };
+    let SUMMARY_TIMER = null;
+
+
+
+    function buildLive(id) {
+      const cc = n => (Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 4 });
+      const amtCompact = n => {
+        const a = Math.abs(n || 0);
+        return (a > 0 && a < 100) ? formatINR(n) : formatINR0(n);
+      };
+      const jump = (target, rate) => {
+        if (!(rate > 0) || !(target > 0)) return '';
+        const raw = ((target - rate) / rate) * 100;
+        const pctVal = Math.abs(raw) < 0.005 ? 0 : raw;
+        const clean = pctVal.toFixed(1).replace('.0', '');
+        return (pctVal > 0 ? '+' : '') + clean + '%';
+      };
+
+      if (id === 'dca') {
+        const d = LAST_DCA;
+        if (!d) return null;
+        const jmp = jump(d.target, d.rate);
+        return {
+          parts: [
+            ['', '@ ' + formatINR(d.rate)],
+            ['New SP', formatINR(d.target) + (jmp ? ' (' + jmp + ')' : '')]
+          ],
+          main: ['Amt Req', amtCompact(d.amount)]
+        };
+      }
+      if (id === 'sell') {
+        const d = LAST_SELL;
+        if (!d) return null;
+        return {
+          parts: [
+            ['Target SP', formatINR(d.target)]
+          ],
+          main: ['Recv', amtCompact(d.netReceived)]
+        };
+      }
+      if (id === 'planned') {
+        const d = LAST_PLANNED;
+        if (!d) return null;
+        return {
+          parts: [
+            ['', 'Add ' + amtCompact(d.amount) + ' @ ' + formatINR(d.rate)]
+          ],
+          main: ['New SP', formatINR(d.target)]
+        };
+      }
+      if (id === 'withdraw') {
+        const w = LAST_WITHDRAW;
+        if (!w) return null;
+        const netGoal = parseFloat(document.getElementById('withdrawNet')?.value) || w.netReceived;
+        const pnl = w.netReceived - w.withdrawInv;
+        const pSign = pnl > 0.005 ? '+' : (pnl < -0.005 ? '-' : '');
+        const pCls = pnl >= 0 ? 'positive' : 'negative';
+        const pAbs = Math.abs(pnl);
+        const pAmt = (pAbs > 0 && pAbs < 100) ? formatINR(pAbs) : formatINR0(pAbs);
+        const wPnlHtml = '<span class="' + pCls + '">' + pSign + pAmt + '</span>';
+        return {
+          parts: [
+            ['', 'Withdraw ' + amtCompact(netGoal) + ' @ ' + formatINR(w.price)]
+          ],
+          main: ['PnL', wPnlHtml]
+        };
+      }
+      return null;
+    }
+
+
+
+    function renderSummaryCard() {
+      const card = document.getElementById('summaryCard');
+      if (!card) return;
+      const pair = ([l, v], extra = '') => '<span class="sum-pair' + extra + '">' + (l ? '<span class="sum-l">' + l + ':</span> ' : '') + '<span class="sum-v">' + v + '</span></span>';
+      let html = '<div class="section-tag">Summary</div>';
+      Object.keys(SUMMARY_TOOLS).forEach(id => {
+        const line = buildLive(id);
+        let content = '<span class="sum-title">' + SUMMARY_TOOLS[id] + '</span>';
+        if (line) {
+          content += '<span class="sum-sep">|</span>' + line.parts.map(pr => pair(pr)).join('<span class="sum-sep">|</span>');
+          content += '<span class="sum-sep">|</span>' + pair(line.main, ' sum-main');
+        } else {
+          content += '<span class="sum-empty">No result</span>';
+        }
+        html += '<div class="sum-line"><div class="sum-content" data-sum-open="' + id + '">' + content + '</div></div>';
+      });
+      card.innerHTML = html;
+    }
+
+    // Apply button stays inline per tool; Undo & Keep float at bottom while Apply is pending
+    function renderApplyRows() {
+      const pending = !!UNDO_SNAPSHOT;
+      document.querySelectorAll('[data-apply-tool]').forEach(el => {
+        const def = APPLY_TOOLS[el.dataset.applyTool];
+        if (!def) { el.innerHTML = ''; return; }
+        const canApply = !pending && !!def.data();
+        el.innerHTML =
+          '<button type="button" class="pill-btn primary" data-apply-act="apply"' + (canApply ? '' : ' disabled') + '>' + def.label + '</button>';
+      });
+      const bar = document.getElementById('floatingApplyBar');
+      if (bar) {
+        if (pending) {
+          bar.innerHTML =
+            '<div class="floating-apply-info">' +
+              '<div class="floating-apply-title">' + UNDO_SNAPSHOT.label + '</div>' +
+              '<div class="floating-apply-sub">Not saved yet — keep or undo</div>' +
+            '</div>' +
+            '<div class="floating-apply-actions">' +
+              '<button type="button" class="pill-btn" data-float-act="undo">Undo</button>' +
+              '<button type="button" class="pill-btn primary" data-float-act="keep">Keep</button>' +
+            '</div>';
+          bar.style.display = 'flex';
+        } else {
+          bar.style.display = 'none';
+          bar.innerHTML = '';
+        }
+      }
+      document.body.classList.toggle('has-pending-apply', pending);
+    }
+
+    function scheduleSummaryRefresh() {
+      if (SUMMARY_TIMER) return;
+      SUMMARY_TIMER = setTimeout(() => {
+        SUMMARY_TIMER = null;
+        renderApplyRows();
+        renderSummaryCard();
+      }, 0);
+    }
+
+    // Any tool recalculation refreshes the summary and apply rows (no per-tool code)
+    ['updateDCA', 'updateSell', 'updatePlanned', 'updateWithdraw'].forEach(name => {
+      const orig = window[name];
+      if (typeof orig !== 'function') return;
+      window[name] = function () {
+        const r = orig.apply(this, arguments);
+        scheduleSummaryRefresh();
+        return r;
+      };
+    });
+
+    function initSummary() {
+      document.getElementById('toolsContainer')?.addEventListener('click', e => {
+        const b = e.target.closest('[data-apply-act]');
+        if (!b || b.disabled) return;
+        const def = APPLY_TOOLS[b.closest('[data-apply-tool]').dataset.applyTool];
+        if (def && def.data()) def.run();
+      });
+      document.getElementById('floatingApplyBar')?.addEventListener('click', e => {
+        const b = e.target.closest('[data-float-act]');
+        if (!b) return;
+        if (b.dataset.floatAct === 'undo') applyUndoSnapshot();
+        else if (b.dataset.floatAct === 'keep') keepApplied();
+      });
+      document.getElementById('summaryCard')?.addEventListener('click', e => {
+        const item = e.target.closest('[data-sum-open]');
+        if (!item) return;
+        const id = item.dataset.sumOpen;
+        if (activeToolId !== id) toggleDetails(id);
+        else document.getElementById(id + '-wrapper')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    window.onload = () => {
+      let discarded = null;
+      try { discarded = localStorage.getItem('cryptocal_pending'); localStorage.removeItem('cryptocal_pending'); } catch (e) {}
+      initTheme();
+      initTools();
+      document.querySelectorAll('select').forEach(enhanceSelect);
+      loadFromStorage();
+      loadProfiles();
+      selectAllOnFocus();
+      const toolsCont = document.getElementById('toolsContainer');
+      toolsCont?.addEventListener('input', () => { if (!IS_LOADING_PROFILE) saveActiveProfileState(); });
+      toolsCont?.addEventListener('change', () => { if (!IS_LOADING_PROFILE) saveActiveProfileState(); });
+
+      // Theme binding
+      document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        applyTheme(isDark ? 'light' : 'dark');
+      });
+
+      // Custom App-Based Coin Dropdown
+      document.getElementById('coinDropdownBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const menu = document.getElementById('coinDropdownMenu');
+        const btn = document.getElementById('coinDropdownBtn');
+        if (!menu || !btn) return;
+        const willOpen = menu.style.display === 'none';
+        menu.style.display = willOpen ? 'block' : 'none';
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#coinDropdown')) closeCoinDropdown();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeCoinDropdown();
+      });
+
+      // Profile buttons
+      document.getElementById('newProfileBtn')?.addEventListener('click', async () => {
+        closeCoinDropdown();
+        if (!(await resolvePendingApply())) return;
+        const name = await appPrompt('New Coin', 'Coin symbol, up to 5 characters (e.g. XRP):', '', { coin: true, short: true, placeholder: 'COIN' });
+        if (!name) return;
+        saveActiveProfileState();
+        const id = 'coin_' + Date.now();
+        PROFILES.list[id] = { name, invested: 0, coins: 0, fee: GLOBAL.fee, lots: [], tools: createEmptyToolsState() };
+        applyProfileToUI(id);
+        appToast(`Created "${name}".`);
+      });
+      document.getElementById('renameProfileBtn')?.addEventListener('click', async () => {
+        closeCoinDropdown();
+        const cur = PROFILES.list[PROFILES.activeId];
+        if (!cur) return;
+        const name = await appPrompt('Rename Coin', 'Coin symbol, up to 5 characters:', cur.name, { coin: true, short: true, placeholder: 'COIN' });
+        if (!name) return;
+        cur.name = name;
+        saveProfilesToStorage();
+        renderProfileSelect();
+        appToast(`Renamed to "${name}".`);
+      });
+      document.getElementById('deleteProfileBtn')?.addEventListener('click', async () => {
+        closeCoinDropdown();
+        if (!(await resolvePendingApply())) return;
+        const keys = Object.keys(PROFILES.list);
+        const cur = PROFILES.list[PROFILES.activeId];
+        if (!cur) return;
+        if (keys.length <= 1) {
+          appNotice('Cannot Delete', 'At least one coin profile is required. Use Reset (↻) to clear its values.');
+          return;
+        }
+        const ok = await appDialog({
+          title: `Delete "${cur.name}"?`,
+          body: 'This removes the saved coin profile. Your Portfolio values are kept.',
+          buttons: [{ label: 'Cancel', value: false }, { label: 'Delete', value: true, style: 'danger' }]
+        });
+        if (!ok) return;
+        delete PROFILES.list[PROFILES.activeId];
+        applyProfileToUI(Object.keys(PROFILES.list)[0]);
+        appToast(`Deleted "${cur.name}".`);
+      });
+
+
+      // Shared Low-Cost Orders Drawer
+      document.getElementById('lcQuickAddBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openAddLotModal(0);
+      });
+      document.getElementById('lcToggleHeader')?.addEventListener('click', (e) => {
+        if (e.target.closest('#lcQuickAddBtn')) return;
+        const body = document.getElementById('lcBody');
+        const btn = document.getElementById('lcToggleBtn');
+        if (!body || !btn) return;
+        const isHidden = body.style.display === 'none';
+        body.style.display = isHidden ? 'block' : 'none';
+        btn.textContent = isHidden ? 'Hide' : 'Edit';
+      });
+      // Delegated chip deletion & ladder row clicks
+      document.addEventListener('click', (e) => {
+        const ladderRow = e.target.closest('[data-ladder-pct]');
+        if (ladderRow) {
+          const inp = document.getElementById(ladderRow.dataset.targetInput);
+          if (inp) {
+            inp.value = ladderRow.dataset.ladderPct;
+            if (ladderRow.dataset.targetInput === 'sellDesiredProfit') updateSell();
+            else if (ladderRow.dataset.targetInput === 'plannedDesiredProfit') updatePlanned();
+            saveActiveProfileState();
+          }
+          return;
+        }
+
+        const addModalBtn = e.target.closest('[data-lot-add-modal]');
+        if (addModalBtn) {
+          openAddLotModal(parseFloat(addModalBtn.dataset.threshold) || 0);
+          return;
+        }
+        const manageModalBtn = e.target.closest('[data-lot-manage-modal]');
+        if (manageModalBtn) {
+          openManageLotsModal(parseFloat(manageModalBtn.dataset.threshold) || 0);
+          return;
+        }
+        const editShared = e.target.closest('[data-edit-shared-lot]');
+        if (editShared) {
+          openEditLotModal(parseInt(editShared.dataset.editSharedLot, 10));
+          return;
+        }
+        const delShared = e.target.closest('[data-del-shared-lot]');
+        if (delShared) {
+          deleteSharedLotWithUndo(parseInt(delShared.dataset.delSharedLot, 10));
+          return;
+        }
+
+
+      });
+
+      // Global inputs
+      document.querySelectorAll('#globalOrigInvest, #globalPortValue, #globalInvested, #globalCoins, #globalFee, #globalRoundCoins, #globalAdjToggle').forEach(input => {
+        input.addEventListener((input.type === 'checkbox' || input.tagName === 'SELECT') ? 'change' : 'input', () => {
+          updateGlobalFromDashboard();
+          recalcAllTools();
+        });
+      });
+
+      ['dcaRate', 'dcaIncrease', 'dcaMode', 'dcaDesiredProfit']
+        .forEach(id => document.getElementById(id)?.addEventListener('input', updateDCA));
+
+      document.getElementById('sellDesiredProfit')?.addEventListener('input', updateSell);
+
+      ['plannedDCA', 'plannedRate', 'plannedDesiredProfit']
+        .forEach(id => document.getElementById(id)?.addEventListener('input', updatePlanned));
+
+      ['withdrawNet', 'withdrawPrice', 'withdrawDestMode']
+        .forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+            if (id === 'withdrawDestMode') {
+              try { localStorage.setItem('cryptocal_w_dest', el.value); } catch (e) {}
+            }
+            updateWithdraw();
+          });
+        });
+
+      // Planned Withdrawal Adder buttons
+      document.getElementById('wAddFifoModalBtn')?.addEventListener('click', openAddFifoModal);
+      document.getElementById('wPickFifoBtn')?.addEventListener('click', openPickFifoOrdersModal);
+      document.getElementById('wManageFifoBtn')?.addEventListener('click', openManageFifoModal);
+
+
+
+
+      const dcaModeEl = document.getElementById('dcaMode');
+      if (dcaModeEl) {
+        if (!ACTIVE_PROFILE_HAD_TOOLS) { try { dcaModeEl.value = localStorage.getItem('dca_mode') || 'percent'; } catch (err) { dcaModeEl.value = 'percent'; } }
+        dcaModeEl.addEventListener('change', () => {
+          try { localStorage.setItem('dca_mode', dcaModeEl.value); } catch (err) {}
+          updateDCA();
+        });
+      }
+
+      if (!ACTIVE_PROFILE_HAD_TOOLS) try {
+        const wDest = localStorage.getItem('cryptocal_w_dest');
+        const destEl = document.getElementById('withdrawDestMode');
+        if (destEl && wDest) destEl.value = wDest;
+      } catch (e) {}
+      initSummary();
+      recalcAllTools();
+      if (discarded) appNotice('Unsaved changes discarded', discarded + ' was not saved before the app was closed or reloaded. Your holdings are back to the last saved state.');
+    };
+  </script>
+</body>
+</html>
