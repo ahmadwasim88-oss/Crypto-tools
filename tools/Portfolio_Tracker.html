@@ -2603,6 +2603,7 @@
     <div class="data-actions">
      <button type="button" id="exportBackupBtn" title="Export backup" aria-label="Export backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></button>
      <button type="button" id="importBackupBtn" title="Import / restore backup" aria-label="Restore backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></button>
+     <button type="button" id="cgKeyBtn" title="CoinGecko Demo key (optional)" aria-label="CoinGecko Demo key"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2"/><path d="M17 6l3 3"/></svg></button>
      <button type="button" id="clearDataBtn" class="data-clear-btn" title="Clear all data" aria-label="Clear all data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
     </div>
    </div>
@@ -2947,12 +2948,12 @@
     }
    }
    
-   async function fetchWithTimeout(url, timeoutMs = 6000) {
+   async function fetchWithTimeout(url, timeoutMs = 6000, headers) {
     if (navigator.onLine === false) throw new Error('OFFLINE');
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     try {
-     const res = await fetch(url, { signal: controller.signal });
+     const res = await fetch(url, { signal: controller.signal, headers });
      if (!res.ok) throw new Error(`HTTP_ERROR:${res.status}`);
      return await res.json();
     } finally {
@@ -3594,6 +3595,11 @@
    // Discover universe and the expanded-row rank. Cached 6h; rank is the true CoinGecko rank, so removing a
    // stablecoin leaves a gap instead of shifting the other ranks.
    const MCAP_CACHE_KEY = 'mcap_rank_cache_v4';
+   // Optional free CoinGecko Demo key: kept only in this browser's storage (never in the page source) and sent only to CoinGecko.
+   // With it the calls are faster and rarely rate-limited; without it everything still works, just paced more slowly.
+   const CG_KEY_STORE = 'cg_demo_key';
+   const cgKey = () => { try { return (localStorage.getItem(CG_KEY_STORE) || '').trim(); } catch (e) { return ''; } };
+   const cgGet = url => fetchWithTimeout(url, 10000, cgKey() ? { 'x-cg-demo-api-key': cgKey() } : undefined);
    const MCAP_TTL_MS = 6 * 3600000;
    const MCAP_FETCH_N = 250; // one CoinGecko call returns up to 250, so ranks beyond the Discover top 100 cost nothing extra
    let mcapRankMap = null; // Map<BASE, rank>; null = not loaded (fetch failed and no cache)
@@ -3614,26 +3620,20 @@
      const tried = new Set(fresh ? (cached.tried || []) : []);
      if (!ranks) {
       try {
-       const ctl = new AbortController();
-       const tid = setTimeout(() => ctl.abort(), 10000);
-       try {
-        const res = await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=${MCAP_FETCH_N}&page=1&sparkline=false`, { signal: ctl.signal });
-        if (!res.ok) throw new Error(`HTTP_ERROR:${res.status}`);
-        const rows = await res.json();
-        if (!Array.isArray(rows)) throw new Error('MCAP_INVALID');
-        ranks = [];
-        mk = [];
-        const seen = new Set();
-        for (const r of rows) {
-         const base = String(r?.symbol || '').toUpperCase();
-         const rank = Number(r?.market_cap_rank);
-         if (!base || !(rank > 0) || rank > MCAP_FETCH_N || seen.has(base) || STABLECOIN_BASES.has(base) || base === 'USDT') continue;
-         seen.add(base); // sorted by mcap, so the first entry per symbol is the largest
-         ranks.push([base, rank]);
-         mk.push([base, { id: r.id, vol: Number(r.total_volume), mcap: Number(r.market_cap) }]);
-        }
-        at = Date.now();
-       } finally { clearTimeout(tid); }
+       const rows = await cgGet(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=${MCAP_FETCH_N}&page=1&sparkline=false`);
+       if (!Array.isArray(rows)) throw new Error('MCAP_INVALID');
+       ranks = [];
+       mk = [];
+       const seen = new Set();
+       for (const r of rows) {
+        const base = String(r?.symbol || '').toUpperCase();
+        const rank = Number(r?.market_cap_rank);
+        if (!base || !(rank > 0) || rank > MCAP_FETCH_N || seen.has(base) || STABLECOIN_BASES.has(base) || base === 'USDT') continue;
+        seen.add(base); // sorted by mcap, so the first entry per symbol is the largest
+        ranks.push([base, rank]);
+        mk.push([base, { id: r.id, vol: Number(r.total_volume), mcap: Number(r.market_cap) }]);
+       }
+       at = Date.now();
       } catch (e) {
        ranks = cached.ranks.length ? cached.ranks : null; // stale cache beats nothing
        mk = cached.mk || [];
@@ -3646,9 +3646,7 @@
       for (let i = 0; i < missing.length; i += 50) {
        const chunk = missing.slice(i, i + 50);
        try {
-        const res = await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&symbols=${chunk.map(b => encodeURIComponent(b.toLowerCase())).join(',')}&per_page=250&page=1&sparkline=false`);
-        if (!res.ok) throw new Error(`HTTP_ERROR:${res.status}`);
-        const rows = await res.json();
+        const rows = await cgGet(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&symbols=${chunk.map(b => encodeURIComponent(b.toLowerCase())).join(',')}&per_page=250&page=1&sparkline=false`);
         if (!Array.isArray(rows)) throw new Error('MCAP_INVALID');
         const best = {};
         for (const r of rows) { // a symbol can belong to several coins: keep the one with the largest mcap (lowest rank)
@@ -3683,7 +3681,7 @@
    // are re-fetched automatically (prices, TA, market data...), retry once, and otherwise tell the user.
    const lsSetCritical = (key, val) => {
     try { localStorage.setItem(key, val); return true; } catch (e) {}
-    for (const k of ['binance_day_candle', 'binance_market_data', 'binance_prices', 'binance_holding_signals', 'binance_ta_data', 'binance_coin_list', 'mcap_rank_cache_v4']) {
+    for (const k of ['binance_day_candle', 'binance_market_data', 'binance_prices', 'binance_holding_signals', 'binance_ta_data', 'binance_coin_list', 'mcap_rank_cache_v4', 'cg_liq_hist_v1']) {
      try { localStorage.removeItem(k); } catch (e) {}
     }
     try { localStorage.setItem(key, val); return true; } catch (e) {}
@@ -3700,7 +3698,7 @@
    // Per-coin liquidity from CoinGecko's 91-day daily history: the last-7-day median volume against the coin's own prior median
    // (is it deteriorating?) and turnover = volume ÷ market cap (is there a market at all, whatever the coin's size?).
    // Cached 24h per held coin and fetched one at a time; a rate limit just stops the batch until the next load.
-   const CG_HIST_KEY = 'cg_liq_hist_v1', CG_HIST_TTL_MS = 24 * 3600000, CG_HIST_GAP_MS = 4000;
+   const CG_HIST_KEY = 'cg_liq_hist_v1', CG_HIST_TTL_MS = 24 * 3600000, CG_HIST_GAP_MS = 4000, CG_HIST_GAP_KEY_MS = 2200; // keyless ~15 calls/min; a Demo key allows 30
    let cgHist = loadJSON(CG_HIST_KEY, {});
    const medianOf = a => { const x = [...a].sort((p, q) => p - q); return x[Math.floor(x.length / 2)]; };
    function cgLiquidityOf(base) {
@@ -3723,13 +3721,13 @@
      const id = mcapMarketOf(b)?.id;
      if (!id || (Date.now() - (cgHist[b]?.at || 0)) < CG_HIST_TTL_MS) continue;
      try {
-      const j = await fetchWithTimeout(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=91&interval=daily`, 10000);
+      const j = await cgGet(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=91&interval=daily`);
       const col = k => (j?.[k] || []).map(q => Number(q?.[1])).filter(Number.isFinite).slice(0, -1); // drop today's partial day
       const v = col('total_volumes'), m = col('market_caps');
       cgHist[b] = { at: Date.now(), v: v.length >= 14 ? v.slice(-90).map(Math.round) : [], m: Math.round(m[m.length - 1] || 0) };
       changed = true;
      } catch (e) { break; }
-     await new Promise(r => setTimeout(r, CG_HIST_GAP_MS));
+     await new Promise(r => setTimeout(r, cgKey() ? CG_HIST_GAP_KEY_MS : CG_HIST_GAP_MS));
     }
     if (changed) lsSet(CG_HIST_KEY, JSON.stringify(cgHist));
     return changed;
@@ -7358,12 +7356,33 @@ else if (expandedRowId) {
     });
    }
    
+   const cgKeyBtn = document.getElementById('cgKeyBtn');
+   if (cgKeyBtn) {
+    cgKeyBtn.addEventListener('click', async () => {
+     const res = await openDialog({
+      title: 'CoinGecko Demo key',
+      bodyHtml: `
+       <div class="dlg-field">
+        <label class="dlg-label" for="dlgCgKey">API key (free Demo plan, optional)</label>
+        <div class="dlg-input"><input id="dlgCgKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="CG-..." value="${cgKey().replace(/[^\w-]/g, '')}"></div>
+       </div>
+       <p class="dlg-note">Faster, steadier liquidity data. Stored only in this browser and sent only to CoinGecko, never in the page itself. Clear the field and save to remove it.</p>`,
+      okLabel: 'Save',
+      validate: () => ({ ok: true, value: { key: (dlgEl('dlgCgKey')?.value || '').trim() } })
+     });
+     if (!res) return;
+     try { if (res.key) localStorage.setItem(CG_KEY_STORE, res.key); else localStorage.removeItem(CG_KEY_STORE); } catch (e) {}
+     setActivityStatus(res.key ? 'CoinGecko key saved — refreshing liquidity data.' : 'CoinGecko key removed.', 'ok');
+     loadCgLiquidity().then(changed => { if (changed && expandedRowId && coinPopupOpen) updatePricesInTable(); }).catch(() => {});
+    });
+   }
+   
    const clearDataBtn = document.getElementById('clearDataBtn');
    if (clearDataBtn) {
     clearDataBtn.addEventListener('click', async () => {
      const ok = await confirmDialog({
       title: 'Clear all data?',
-      message: 'This deletes your portfolio coins, targets, DCA logs, FX calibration,  and cached prices/TA from this browser.',
+      message: 'This deletes your portfolio coins, targets, DCA logs, FX calibration, your CoinGecko key and cached prices/TA from this browser.',
       okLabel: 'Clear everything',
       danger: true
      });
@@ -7382,7 +7401,9 @@ else if (expandedRowId) {
       'binance_ta_data',
       'binance_day_candle',
       'binance_coin_list',
-      'mcap_rank_cache_v2',
+      'mcap_rank_cache_v4',
+      'cg_liq_hist_v1',
+      'cg_demo_key',
       'binance_prices_time',
       'binance_ta_time',
       'binance_ath_cache',
