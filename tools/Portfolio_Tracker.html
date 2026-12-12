@@ -3389,6 +3389,10 @@
    const VOLUME_CEIL_USDT = 1000000; // at or above this much 24h volume a drop vs the 30-day median is just a cool-off, never EXIT/AT RISK
    const THIN_VOLUME_USDT = 200000; // under this many USDT traded per 24h on Binance: thin -> AT RISK
    const VOL_MEDIAN_DAYS = 30;
+   // CoinGecko per-coin liquidity (global volume, any venue). Turnover = volume ÷ market cap per day, so it scales with the coin's size;
+   // the ratio compares the last 7 days with the coin's own prior ~80-day median. Defaults — tune from the checklist values.
+   const CG_TURNOVER_THIN = 0.002, CG_TURNOVER_DEAD = 0.0005, CG_FADING_RATIO = 0.35, CG_COLLAPSE_RATIO = 0.10;
+   const VOL_EXIT_DAYS = 3; // volume-based EXIT needs this many consecutive closed days of dead volume (plus today)
    const ABSOLUTE_DEAD_VOLUME = 100000;
    const SPREAD_RISK_PCT = 1.5;
    const SPREAD_EXIT_PCT = 5.0;
@@ -3589,18 +3593,22 @@
    // Market-cap rank (CoinGecko top DISCOVER_TOP_N by mcap, stablecoins removed). One loader serves both the
    // Discover universe and the expanded-row rank. Cached 6h; rank is the true CoinGecko rank, so removing a
    // stablecoin leaves a gap instead of shifting the other ranks.
-   const MCAP_CACHE_KEY = 'mcap_rank_cache_v2';
+   const MCAP_CACHE_KEY = 'mcap_rank_cache_v4';
    const MCAP_TTL_MS = 6 * 3600000;
    const MCAP_FETCH_N = 250; // one CoinGecko call returns up to 250, so ranks beyond the Discover top 100 cost nothing extra
    let mcapRankMap = null; // Map<BASE, rank>; null = not loaded (fetch failed and no cache)
+   let mcapMarketMap = null; // Map<BASE, {id, vol, mcap}> from the same CoinGecko call: coin id, global 24h volume and market cap (USD)
    let mcapLoadInFlight = null;
+   const mcapMarketOf = base => mcapMarketMap ? (mcapMarketMap.get(String(base || '').toUpperCase()) ?? null) : null;
    const mcapRankOf = base => mcapRankMap ? (mcapRankMap.get(String(base || '').toUpperCase()) ?? null) : null;
    function loadMcapRanks() {
     if (mcapLoadInFlight) return mcapLoadInFlight;
     mcapLoadInFlight = (async () => {
-     const cached = loadJSON(MCAP_CACHE_KEY, { at: 0, ranks: [], tried: [] });
+     for (const k of ['mcap_rank_cache_v2', 'mcap_rank_cache_v3']) { try { localStorage.removeItem(k); } catch (e) {} }
+     const cached = loadJSON(MCAP_CACHE_KEY, { at: 0, ranks: [], mk: [], tried: [] });
      const fresh = cached.ranks.length && (Date.now() - (cached.at || 0)) < MCAP_TTL_MS;
      let ranks = fresh ? cached.ranks : null;
+     let mk = fresh ? (cached.mk || []) : null;
      let at = cached.at || 0;
      // Holdings that were looked up individually and had no CoinGecko rank: not retried until the cache expires.
      const tried = new Set(fresh ? (cached.tried || []) : []);
@@ -3614,6 +3622,7 @@
         const rows = await res.json();
         if (!Array.isArray(rows)) throw new Error('MCAP_INVALID');
         ranks = [];
+        mk = [];
         const seen = new Set();
         for (const r of rows) {
          const base = String(r?.symbol || '').toUpperCase();
@@ -3621,14 +3630,16 @@
          if (!base || !(rank > 0) || rank > MCAP_FETCH_N || seen.has(base) || STABLECOIN_BASES.has(base) || base === 'USDT') continue;
          seen.add(base); // sorted by mcap, so the first entry per symbol is the largest
          ranks.push([base, rank]);
+         mk.push([base, { id: r.id, vol: Number(r.total_volume), mcap: Number(r.market_cap) }]);
         }
         at = Date.now();
        } finally { clearTimeout(tid); }
       } catch (e) {
        ranks = cached.ranks.length ? cached.ranks : null; // stale cache beats nothing
+       mk = cached.mk || [];
       }
      }
-     if (ranks && ranks.length) mcapRankMap = new Map(ranks);
+     if (ranks && ranks.length) { mcapRankMap = new Map(ranks); mcapMarketMap = new Map(mk || []); }
      if (mcapRankMap) {
       // Holdings outside the top MCAP_FETCH_N: one extra call (CoinGecko's `symbols` filter, 50 per call) for just those.
       const missing = [...new Set(saved.map(s => String(s.symbol || '').toUpperCase()).filter(b => b && !mcapRankMap.has(b) && !tried.has(b)))];
@@ -3642,12 +3653,12 @@
         const best = {};
         for (const r of rows) { // a symbol can belong to several coins: keep the one with the largest mcap (lowest rank)
          const b = String(r?.symbol || '').toUpperCase(), rk = Number(r?.market_cap_rank);
-         if (b && rk > 0 && !(best[b] <= rk)) best[b] = rk;
+         if (b && rk > 0 && !(best[b]?.rk <= rk)) best[b] = { rk, id: r?.id, vol: Number(r?.total_volume), mcap: Number(r?.market_cap) };
         }
-        for (const b of chunk) { if (best[b]) mcapRankMap.set(b, best[b]); else tried.add(b); }
+        for (const b of chunk) { if (best[b]) { mcapRankMap.set(b, best[b].rk); mcapMarketMap.set(b, { id: best[b].id, vol: best[b].vol, mcap: best[b].mcap }); } else tried.add(b); }
        } catch (e) { break; }
       }
-      lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRankMap], tried: [...tried] }));
+      lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRankMap], mk: [...mcapMarketMap], tried: [...tried] }));
      }
      return mcapRankMap;
     })().finally(() => { mcapLoadInFlight = null; });
@@ -3657,7 +3668,7 @@
    const EMA_TREND_LONG = 200;
    
    const TA_LOGIC_VERSION = 27; // 27: one 90d volatility window for tiers/near-band/DCA gap;  24: stricter last-DCA gap gate (10–20%, scaled at 4× average daily move) shared by holdings signals and diagnostics; 23: holdings gate + Discover share pickRefWindow (qualified window, else closest-to-oversold); 22: add/swing gates use an RSI-qualified low/high (90→180→365d); earlier: ACCUMULATE RSI tightened (10th pct, ceiling 35) + last closed-day RSI must be oversold; overbought band 80-92 (97th pct)
-   const TA_FETCH_VERSION = 8; // Binance 1d klines: daily closes + exact intraday wicks in historical INR
+   const TA_FETCH_VERSION = 9; // Binance 1d klines: daily closes + exact intraday wicks in historical INR + last closed days' volume (9)
    
    // Corrupt or missing storage must never stop the page from starting: fall back to an empty value instead of throwing.
    const loadJSON = (key, fallback) => {
@@ -3672,7 +3683,7 @@
    // are re-fetched automatically (prices, TA, market data...), retry once, and otherwise tell the user.
    const lsSetCritical = (key, val) => {
     try { localStorage.setItem(key, val); return true; } catch (e) {}
-    for (const k of ['binance_day_candle', 'binance_market_data', 'binance_prices', 'binance_holding_signals', 'binance_ta_data', 'binance_coin_list', 'mcap_rank_cache_v2']) {
+    for (const k of ['binance_day_candle', 'binance_market_data', 'binance_prices', 'binance_holding_signals', 'binance_ta_data', 'binance_coin_list', 'mcap_rank_cache_v4']) {
      try { localStorage.removeItem(k); } catch (e) {}
     }
     try { localStorage.setItem(key, val); return true; } catch (e) {}
@@ -3685,6 +3696,44 @@
    let pricesCache = loadJSON('binance_prices', {});
    let marketDataCache = loadJSON('binance_market_data', {});
    let holdingSignalCache = loadJSON('binance_holding_signals', {});
+   
+   // Per-coin liquidity from CoinGecko's 91-day daily history: the last-7-day median volume against the coin's own prior median
+   // (is it deteriorating?) and turnover = volume ÷ market cap (is there a market at all, whatever the coin's size?).
+   // Cached 24h per held coin and fetched one at a time; a rate limit just stops the batch until the next load.
+   const CG_HIST_KEY = 'cg_liq_hist_v1', CG_HIST_TTL_MS = 24 * 3600000, CG_HIST_GAP_MS = 4000;
+   let cgHist = loadJSON(CG_HIST_KEY, {});
+   const medianOf = a => { const x = [...a].sort((p, q) => p - q); return x[Math.floor(x.length / 2)]; };
+   function cgLiquidityOf(base) {
+    const b = String(base || '').toUpperCase(), mk = mcapMarketOf(b), h = cgHist[b];
+    let recent = mk?.vol ?? null, baseline = null, mcap = mk?.mcap ?? null; // no history yet: today's figures give turnover only
+    if (h?.v?.length >= 14) {
+     recent = medianOf(h.v.slice(-7));
+     baseline = h.v.length >= 27 ? medianOf(h.v.slice(0, -7)) : null;
+     mcap = h.m || mcap;
+    }
+    if (recent == null || !(recent >= 0)) return null;
+    return { turnover: mcap > 0 ? recent / mcap : null, rel: baseline > 0 ? recent / baseline : null };
+   }
+   async function loadCgLiquidity() {
+    await loadMcapRanks();
+    const held = new Set(saved.map(x => String(x.symbol || '').toUpperCase()));
+    let changed = false;
+    for (const k of Object.keys(cgHist)) if (!held.has(k)) { delete cgHist[k]; changed = true; }
+    for (const b of held) {
+     const id = mcapMarketOf(b)?.id;
+     if (!id || (Date.now() - (cgHist[b]?.at || 0)) < CG_HIST_TTL_MS) continue;
+     try {
+      const j = await fetchWithTimeout(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=91&interval=daily`, 10000);
+      const col = k => (j?.[k] || []).map(q => Number(q?.[1])).filter(Number.isFinite).slice(0, -1); // drop today's partial day
+      const v = col('total_volumes'), m = col('market_caps');
+      cgHist[b] = { at: Date.now(), v: v.length >= 14 ? v.slice(-90).map(Math.round) : [], m: Math.round(m[m.length - 1] || 0) };
+      changed = true;
+     } catch (e) { break; }
+     await new Promise(r => setTimeout(r, CG_HIST_GAP_MS));
+    }
+    if (changed) lsSet(CG_HIST_KEY, JSON.stringify(cgHist));
+    return changed;
+   }
    let dcaLogCache = loadJSON('binance_dca_log', {});
    const DCA_HISTORY_MAX = 50; // log entries kept per coin (the newest-dated one is the gap-check anchor)
    let taCache = loadJSON('binance_ta_data', {});
@@ -4237,6 +4286,7 @@ async function fetchTaHistory(id) {
      out.lows = lows;
      const vTail = volsUsd.slice(-VOL_MEDIAN_DAYS).filter(v => Number.isFinite(v) && v >= 0).sort((a, b) => a - b);
      out.volMedUsd = vTail.length >= 10 ? vTail[Math.floor(vTail.length / 2)] : null;
+     out.volLastUsd = volsUsd.slice(-VOL_EXIT_DAYS);
      out.lastTs = usable[usable.length - 1][0];
      return out;
     } catch (err) {
@@ -4248,6 +4298,7 @@ async function fetchTaHistory(id) {
    
    function applyRangeExtremes(ta, closes) {
     ta.volMedUsd = closes?.volMedUsd ?? null; // the coin's own 30-day median daily volume (USDT), for the liquidity checks
+    ta.volLastUsd = closes?.volLastUsd ?? null; // last closed days' volume (USDT), for the sustained-dead-volume EXIT check
     if (Array.isArray(closes?.highs) && Array.isArray(closes?.lows) && closes.highs.length === closes.length) {
      const hiAt = (n) => {
       const s = closes.highs.slice(-n);
@@ -4314,6 +4365,7 @@ async function fetchTaHistory(id) {
        if (cached.win180Ext) recomputedTa.win180Ext = cached.win180Ext;
        recomputedTa.closesEndTs = cached.closesEndTs;
        recomputedTa.volMedUsd = cached.volMedUsd ?? null;
+       recomputedTa.volLastUsd = cached.volLastUsd ?? null;
        recomputedTa.timestamp = cached.timestamp;
        if (cached.rollingExtremesSource === 'binance_1d') {
         recomputedTa.rollingHighSrc = cached.rollingHighSrc;
@@ -4483,43 +4535,14 @@ const stale = ids.filter(id => {
     };
    }
    
+   const naSignal = reason => ({ signal: 'NA', colorKey: 'na', strength: 0, reason, volume: null, athPct: null, athValue: null, athDate: null, atlValue: null, atlDate: null, low24h: null, high24h: null, volRel: null });
+   
    function classifyHolding(md, item, ta, macroTa) {
-    if (!md) {
-     return {
-      signal: 'NA',
-      colorKey: 'na',
-      strength: 0,
-      reason: 'No market data yet for this coin — waiting on the next price refresh.',
-      volume: null,
-      athPct: null,
-      athValue: null,
-      athDate: null,
-      atlValue: null,
-      atlDate: null,
-      low24h: null,
-      high24h: null,
-      volRel: null
-     };
-    }
-    if (md.notFound) {
-     return {
-      signal: 'NA',
-      colorKey: 'na',
-      strength: 0,
-      reason: 'This coin was not found in the latest Binance market data. It may have been delisted, or the coin ID no longer matches — worth checking manually before assuming anything about the position.',
-      volume: null,
-      athPct: null,
-      athValue: null,
-      athDate: null,
-      atlValue: null,
-      atlDate: null,
-      low24h: null,
-      high24h: null,
-      volRel: null
-     };
-    }
+    if (!md) return naSignal('No market data yet for this coin — waiting on the next price refresh.');
+    if (md.notFound) return naSignal('This coin was not found in the latest Binance market data. It may have been delisted, or the coin ID no longer matches — worth checking manually before assuming anything about the position.');
     
     const volume = md.total_volume;
+    if (volume == null) return naSignal('No volume data from Binance yet, so liquidity can’t be judged. Verify manually.');
     const cur = pricesCache[item.id] ?? md.current_price;
     const low24h = md.low_24h;
     const high24h = md.high_24h;
@@ -4565,17 +4588,14 @@ const stale = ids.filter(id => {
      null :
      emaFastShort > emaFastLong ? 'Bullish' : emaFastShort < emaFastLong ? 'Bearish' : 'Mixed';
     
-    // Every liquidity input comes from Binance: today's 24h volume, the coin's own 30-day median volume, the book spread and depth.
+    // Liquidity: CoinGecko turnover and 7d-vs-own-median (Binance volume rules only as a fallback), plus Binance spread and book health.
     const effRateNow = (getFxCache().liveRate || 0) * getFxMultiplier();
-    const vf = volumeRiskFlags(volume, ta?.volMedUsd, effRateNow);
-    const noTradingData = (volume == null);
-    const volMedInr = vf.volMedInr;
-    const volRel = vf.volRel;
-    const thinVolume = vf.thin;
-    const negligibleVolume = !noTradingData && volume < ABSOLUTE_DEAD_VOLUME;
-    const volBelowCeil = vf.belowCeil;
-    const baseDeadLiquidity = noTradingData || volume === 0 || negligibleVolume || (volRel != null && volRel < VOLUME_COLLAPSE_RATIO && volBelowCeil);
-    const baseAtRisk = !baseDeadLiquidity && vf.risk && (md.lowVolStreak || 0) >= SPREAD_FLICKER_STREAK;
+    const liq = liquidityVerdict(volume, ta, cgLiquidityOf(item.symbol), effRateNow);
+    const volRel = liq.volRel;
+    const thinVolume = liq.thin;
+    const negligibleVolume = liq.negligible;
+    const baseDeadLiquidity = liq.dead;
+    const baseAtRisk = !baseDeadLiquidity && liq.risk && (liq.haveCg || (md.lowVolStreak || 0) >= SPREAD_FLICKER_STREAK); // CoinGecko figures are already 7-day medians: no streak needed
     const spreadPct = md.spreadPct ?? null;
     const spreadTicks = md.spreadTicks ?? null;
     const spreadTickOk = (spreadTicks == null || spreadTicks > SPREAD_MIN_TICKS);
@@ -4594,19 +4614,19 @@ const stale = ids.filter(id => {
     if (deadLiquidity) {
      signal = 'EXIT';
      colorKey = 'sell';
-     strength = noTradingData ? 90 : spreadDead ? 85 : Math.max(60, Math.min(95, Math.round(100 - ((volRel ?? 0) / VOLUME_COLLAPSE_RATIO) * 40)));
+     strength = spreadDead ? 85 : Math.max(60, Math.min(95, Math.round(100 - ((volRel ?? 0) / VOLUME_COLLAPSE_RATIO) * 40)));
      reason = !baseDeadLiquidity && spreadDead ?
       (md.deadBook ? `Binance orderbook has no active bid or ask — trading may be halted or delisted. Verify manually.` : `Binance orderbook spread (${spreadPct.toFixed(2)}%${spreadTicks != null ? `, ${spreadTicks} ticks` : ''}) is severely blown out — extreme slippage/liquidity exit risk.`) :
-      noTradingData ?
-      `No volume data available — trading has likely stopped. Verify manually.` :
       negligibleVolume ?
-      `Volume (${formatINR(volume)}) is negligible. No real market to sell into.` :
-      `24h volume is only ${(volRel * 100).toFixed(2)}% of its own 30-day median — trading has dried up, there may be no real market left here.`;
+      `Volume (${formatINR(volume)}) is negligible and has been dead for ${VOL_EXIT_DAYS} days${liq.haveCg && liq.cgDead ? ', and CoinGecko’s global volume is low too' : ''}. No real market to sell into.` :
+      `24h volume is only ${(volRel * 100).toFixed(2)}% of its own 30-day median and the last ${VOL_EXIT_DAYS} closed days were just as dead${liq.haveCg && liq.cgDead ? ', with CoinGecko’s global volume low too' : ''} — trading has dried up, there may be no real market left here.`;
     } else if (atRisk) {
      signal = 'AT RISK';
      colorKey = 'trim';
      strength = spreadAtRisk && !baseAtRisk ? 55 : 50;
-     const microTxt = baseAtRisk ? (thinVolume ? `Thin Binance volume (${formatINR(volume, 0, true)} per 24h)` : `Volume fading to ${(volRel * 100).toFixed(2)}% of its 30-day median`) + ' — liquidity risk' : '';
+     const microTxt = baseAtRisk ? (liq.haveCg ?
+       (liq.turnover != null && liq.turnover < CG_TURNOVER_THIN ? `Thin market — only ${(liq.turnover * 100).toFixed(2)}% of its market cap trades per day` : `Global volume fading to ${(liq.rel * 100).toFixed(0)}% of its own median`) :
+       (thinVolume ? `Thin Binance volume (${formatINR(volume, 0, true)} per 24h)` : `Volume fading to ${(volRel * 100).toFixed(2)}% of its 30-day median`)) + ' — liquidity risk' : '';
      const spreadTxt = spreadAtRisk ? `Wide Binance orderbook spread (${spreadPct.toFixed(2)}%${spreadTicks != null ? `, ${spreadTicks} ticks` : ''}) — thin liquidity / high slippage risk` : '';
      reason = `${[microTxt, spreadTxt].filter(Boolean).join('. ')}. Not a place to add.`;
     } else if (athPct != null) {
@@ -4894,7 +4914,12 @@ const stale = ids.filter(id => {
      low24h,
      high24h,
      volRel,
-     volMedInr,
+     volMedInr: liq.volMedInr,
+     volOk: liq.volOk,
+     microOk: liq.microOk,
+     volDeadDays: liq.deadDays,
+     cgTurnover: liq.turnover,
+     cgRel: liq.rel,
      spreadPct,
      spreadTicks,
      spreadDead,
@@ -5022,6 +5047,33 @@ const stale = ids.filter(id => {
     const belowCeil = volumeInr != null && (!(effRate > 0) || volumeInr < VOLUME_CEIL_USDT * effRate);
     const fading = volRel != null && volRel < VOLUME_FADING_RATIO && belowCeil;
     return { volMedInr, volRel, thin, belowCeil, risk: thin || fading };
+   }
+   
+   // One liquidity read shared by the signal and the checklist, one source per question. CoinGecko (any venue, per coin):
+   // is there a market (turnover) and is it deteriorating (7d vs the coin's own median)? Binance: book health elsewhere,
+   // plus the dead-volume confirmation EXIT needs (today and the last VOL_EXIT_DAYS closed days). Without CoinGecko data
+   // it falls back to the Binance-only volume rules.
+   function liquidityVerdict(volumeInr, ta, cg, effRate) {
+    const vf = volumeRiskFlags(volumeInr, ta?.volMedUsd, effRate);
+    const noData = volumeInr == null;
+    const negligible = !noData && volumeInr < ABSOLUTE_DEAD_VOLUME;
+    const deadNow = !noData && (negligible || (vf.volRel != null && vf.volRel < VOLUME_COLLAPSE_RATIO && vf.belowCeil));
+    const medUsd = ta?.volMedUsd;
+    const isDeadDay = v => (effRate > 0 && v * effRate < ABSOLUTE_DEAD_VOLUME) || (medUsd > 0 && v < VOLUME_COLLAPSE_RATIO * medUsd && v < VOLUME_CEIL_USDT);
+    const days = Array.isArray(ta?.volLastUsd) ? ta.volLastUsd : null;
+    const deadDays = days ? days.filter(isDeadDay).length : null;
+    const deadStreak = days != null && days.length >= VOL_EXIT_DAYS && deadDays === days.length;
+    const turnover = cg?.turnover ?? null, rel = cg?.rel ?? null;
+    const haveCg = turnover != null || rel != null;
+    const cgDead = (turnover != null && turnover < CG_TURNOVER_DEAD) || (rel != null && rel < CG_COLLAPSE_RATIO);
+    const cgThin = (turnover != null && turnover < CG_TURNOVER_THIN) || (rel != null && rel < CG_FADING_RATIO);
+    return {
+     ...vf, noData, negligible, deadNow, deadDays, deadStreak, haveCg, turnover, rel, cgDead,
+     risk: haveCg ? cgThin : vf.risk,
+     dead: deadNow && deadStreak && !(haveCg && !cgDead),
+     volOk: haveCg ? !(rel != null && rel < CG_FADING_RATIO) : !(vf.volRel != null && vf.volRel < VOLUME_FADING_RATIO && vf.belowCeil),
+     microOk: haveCg ? !(turnover != null && turnover < CG_TURNOVER_THIN) : (!noData && !negligible && !(effRate > 0 && volumeInr < THIN_VOLUME_USDT * effRate))
+    };
    }
    
    function normalizeBinanceTicker(t, usdInr, prevMd, fromWs = false) {
@@ -6592,10 +6644,8 @@ else if (expandedRowId) {
     const effRate = (getFxCache().liveRate || 0) * getFxMultiplier();
     const thinFloor = THIN_VOLUME_USDT * effRate;
     const ceilInr = VOLUME_CEIL_USDT * effRate;
-    const volBelowCeil = ta.volume != null && (!(effRate > 0) || ta.volume < ceilInr);
-    // Gate 1 = the volume-vs-norm rule (collapse -> EXIT, fading -> AT RISK); Gate 2 = the absolute volume floor.
-    const volOk = !(ta.volRel != null && ta.volRel < VOLUME_FADING_RATIO && volBelowCeil);
-    const microOk = ta.volume != null && ta.volume >= ABSOLUTE_DEAD_VOLUME && !(effRate > 0 && ta.volume < thinFloor);
+    // Gate 1 = the volume-vs-norm rule; Gate 2 = the absolute volume floor — both read from the signal's shared liquidity verdict.
+    const volOk = ta.volOk !== false, microOk = ta.microOk !== false;
     const athWatch = ta.athTiers?.watch ?? DCA_WATCH_PCT;
     const athModerate = ta.athTiers?.moderate ?? DCA_MODERATE_PCT;
     const buyZone = ta.yearTiers?.moderate ?? DCA_YEAR_MODERATE_PCT;
@@ -6621,9 +6671,14 @@ else if (expandedRowId) {
      gates = '';
     if (fam === 'safe') {
      head = 'Is it safe to hold?';
-     gates = gate(volOk ? 'ok' : 'no', 'Volume vs its own norm', ta.volRel == null ? 'no data' : (ta.volRel * 100).toFixed(2) + '%', ta.volRel == null ? '' : `${DOT}of 30-day median`, `needs ≥${(VOLUME_FADING_RATIO * 100).toFixed(2)}%${effRate > 0 ? ` or ≥${formatINR(ceilInr, 0, true)}/day` : ''}`) +
-      gate(microOk ? 'ok' : 'no', 'Enough volume', ta.volume == null ? '—' : formatINR(ta.volume, 2, true), `${DOT}per 24h`, `needs ≥${formatINR(Math.max(thinFloor, ABSOLUTE_DEAD_VOLUME), 0, true)}`) +
-      gate((ta.spreadDead || ta.spreadAtRisk) ? 'no' : (ta.spreadPct == null ? 'na' : 'ok'), 'Orderbook spread', ta.spreadPct == null ? (ta.spreadDead ? 'no book' : '—') : ta.spreadPct.toFixed(2) + '%', ta.spreadTicks == null ? '' : `${DOT}${ta.spreadTicks} tick${ta.spreadTicks === 1 ? '' : 's'}`, `needs <${SPREAD_RISK_PCT.toFixed(2)}% (or ≤${SPREAD_MIN_TICKS} ticks)`);
+      const cgOn = ta.cgTurnover != null || ta.cgRel != null;
+     gates = (cgOn ?
+       gate(ta.cgRel == null ? 'na' : volOk ? 'ok' : 'no', 'Volume vs its own norm', ta.cgRel == null ? 'no data' : (ta.cgRel * 100).toFixed(1) + '%', ta.cgRel == null ? '' : `${DOT}7d vs prior median (CoinGecko)`, `needs ≥${(CG_FADING_RATIO * 100).toFixed(0)}%`) +
+       gate(ta.cgTurnover == null ? 'na' : microOk ? 'ok' : 'no', 'Turnover', ta.cgTurnover == null ? 'no data' : (ta.cgTurnover * 100).toFixed(2) + '%', `${DOT}volume ÷ market cap per day`, `needs ≥${(CG_TURNOVER_THIN * 100).toFixed(2)}%`) :
+       gate(volOk ? 'ok' : 'no', 'Volume vs its own norm', ta.volRel == null ? 'no data' : (ta.volRel * 100).toFixed(2) + '%', ta.volRel == null ? '' : `${DOT}of 30-day median`, `needs ≥${(VOLUME_FADING_RATIO * 100).toFixed(2)}%${effRate > 0 ? ` or ≥${formatINR(ceilInr, 0, true)}/day` : ''}`) +
+      gate(microOk ? 'ok' : 'no', 'Enough volume', ta.volume == null ? '—' : formatINR(ta.volume, 2, true), `${DOT}per 24h`, `needs ≥${formatINR(Math.max(thinFloor, ABSOLUTE_DEAD_VOLUME), 0, true)} on Binance`)) +
+      gate((ta.spreadDead || ta.spreadAtRisk) ? 'no' : (ta.spreadPct == null ? 'na' : 'ok'), 'Orderbook spread', ta.spreadPct == null ? (ta.spreadDead ? 'no book' : '—') : ta.spreadPct.toFixed(2) + '%', ta.spreadTicks == null ? '' : `${DOT}${ta.spreadTicks} tick${ta.spreadTicks === 1 ? '' : 's'}`, `needs <${SPREAD_RISK_PCT.toFixed(2)}% (or ≤${SPREAD_MIN_TICKS} ticks)`) +
+      gate(ta.volDeadDays == null ? 'na' : ta.volDeadDays < VOL_EXIT_DAYS ? 'ok' : 'no', 'Dead-volume days', ta.volDeadDays == null ? '—' : `${ta.volDeadDays}/${VOL_EXIT_DAYS}`, ta.volDeadDays == null ? '' : `${DOT}last closed days`, `EXIT needs ${VOL_EXIT_DAYS}/${VOL_EXIT_DAYS}`);
     } else if (fam === 'target') {
      head = 'Should I trim? (your target)';
      gates = targetGate();
@@ -6741,7 +6796,7 @@ else if (expandedRowId) {
     const bookThin = (ta.bidDepthInr != null && ta.bidDepthInr < BOOK_THIN_INR) || (ta.askDepthInr != null && ta.askDepthInr < BOOK_THIN_INR);
     const fmtBook = (v) => v == null ? '—' : formatINR(v, 0, true);
     const bookDisp = (ta.bidDepthInr == null && ta.askDepthInr == null) ? '—' : `${fmtBook(ta.bidDepthInr)} / ${fmtBook(ta.askDepthInr)}`;
-    const liquidity = `<div class="dx-liq"><span>24h vol <b>${val(ta.volume, v => formatINR(v, 2, true))}</b></span><span>vs 30d median <b>${val(ta.volRel, v => (v * 100).toFixed(2) + '%')}</b></span><span>Spread <b class="${spreadColorCls}">${spreadDisp}</b></span><span>Top book <b class="${bookThin ? 'trim' : ''}">${bookDisp}</b></span></div>`;
+    const liquidity = `<div class="dx-liq"><span>24h vol <b>${val(ta.volume, v => formatINR(v, 2, true))}</b></span><span>vs 30d median <b>${val(ta.volRel, v => (v * 100).toFixed(2) + '%')}</b></span><span>Turnover <b class="${ta.cgTurnover != null && ta.cgTurnover < CG_TURNOVER_THIN ? 'trim' : ''}">${val(ta.cgTurnover, v => (v * 100).toFixed(2) + '%/day')}</b></span><span>7d vs own median <b class="${ta.cgRel != null && ta.cgRel < CG_FADING_RATIO ? 'trim' : ''}">${val(ta.cgRel, v => (v * 100).toFixed(0) + '%')}</b></span><span>Spread <b class="${spreadColorCls}">${spreadDisp}</b></span><span>Top book <b class="${bookThin ? 'trim' : ''}">${bookDisp}</b></span></div>`;
     
     // Logging is always available for every signal so a missed or back-dated DCA can be recorded;
     // the newest-dated entry anchors the next-add gap check.
@@ -6787,12 +6842,13 @@ else if (expandedRowId) {
     if (cmp != null && cmp > 0 && !ta.taStale) {
      if (fam === 'add' && ta.signal === 'WAIT' && gLow != null) {
       const ceilTargets = [];
-      if (gLvl != null && cmp > gLvl) ceilTargets.push(gLvl);
+      if (gLvl != null && cmp > gLvl) ceilTargets.push(gLow);
       if (lastLog && dcaGap.nextDcaPrice != null && cmp > dcaGap.nextDcaPrice) ceilTargets.push(dcaGap.nextDcaPrice);
       if (ceilTargets.length) {
        const neededPrice = Math.min(...ceilTargets);
+       const hLbl = neededPrice === gLow ? `To ${gWd}d low` : 'To next DCA';
        const pctChg = (neededPrice - cmp) / cmp * 100;
-       verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="Price change needed to clear all unmet price hurdles"><span class="dx-hlbl">Need</span><b class="sell">${sgn(pctChg)}</b><span class="dx-hpx">(≤${fmt(neededPrice)})</span></span></div>`;
+       verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="Price change needed to clear all unmet price hurdles"><span class="dx-hlbl">${hLbl}</span><b class="sell">${sgn(pctChg)}</b><span class="dx-hpx">(${fmt(neededPrice)})</span></span></div>`;
       } else {
        verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="All price hurdles are currently met"><span class="dx-hlbl">Hurdle</span><b class="buy">0.00%</b><span class="dx-hpx">(met)</span></span></div>`;
       }
@@ -6811,7 +6867,7 @@ else if (expandedRowId) {
       }
      } else if (fam === 'swing' && (ta.signal === 'WAIT' || ta.signal === 'HOLD') && sHigh != null) {
       const floorTargets = [];
-      if (sHLvl != null && cmp < sHLvl) floorTargets.push(sHLvl);
+      if (sHLvl != null && cmp < sHLvl) floorTargets.push(sHigh);
       const emaOkH = ta.emaStretchPct != null && ta.emaStretchPct >= SWING_TRIM_EMA_STRETCH_PCT;
       const surgeOkH = ta.swingSurge30d != null && ta.swingSurge30d >= SWING_TRIM_SURGE_30D_PCT;
       if (!emaOkH && !surgeOkH) {
@@ -6834,8 +6890,9 @@ else if (expandedRowId) {
       }
       if (floorTargets.length) {
        const neededPrice = Math.max(...floorTargets);
+       const hLbl = neededPrice === sHigh ? `To ${sHWd}d high` : 'To stretch';
        const pctChg = (neededPrice - cmp) / cmp * 100;
-       verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="Price change needed to clear all unmet price hurdles"><span class="dx-hlbl">Need</span><b class="buy">${sgn(pctChg)}</b><span class="dx-hpx">(≥${fmt(neededPrice)})</span></span></div>`;
+       verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="Price change needed to clear all unmet price hurdles"><span class="dx-hlbl">${hLbl}</span><b class="buy">${sgn(pctChg)}</b><span class="dx-hpx">(${fmt(neededPrice)})</span></span></div>`;
       } else {
        verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="All price hurdles are currently met"><span class="dx-hlbl">Hurdle</span><b class="buy">0.00%</b><span class="dx-hpx">(met)</span></span></div>`;
       }
@@ -7428,8 +7485,8 @@ else if (expandedRowId) {
      'HOLD': { label: 'HOLD', vc: SIG_COLOR.hold, act: false, desc: 'Stay put. Not cheap enough to add more, and not overheated enough to trim — just hold for your target.' },
      'SWING TRIM': { label: 'SWING', vc: SIG_COLOR.swing, act: true, desc: 'Consider taking partial profits. Price spiked near a peak and looks overheated — trim some here to buy back lower.' },
      'TRIM': { label: 'TRIM', vc: SIG_COLOR.trim, act: true, desc: 'Time to take profit. Price has reached or is right beside your target — consider selling or trimming your position.' },
-     'AT RISK': { label: 'RISK', vc: SIG_COLOR.trim, act: true, desc: 'Caution — this coin is at risk. Volume is thinning or spreads are widening; do not add more and keep a close watch.' },
-     'EXIT': { label: 'EXIT', vc: SIG_COLOR.sell, act: true, desc: 'Danger — liquidity has dried up. Volume collapsed or the orderbook is dead, so selling may be hard. Verify manually and consider exiting.' },
+     'AT RISK': { label: 'RISK', vc: SIG_COLOR.trim, act: true, desc: 'Caution — this coin is at risk. The market is thin for its size, volume is fading against its own norm, or spreads are widening; do not add more and keep a close watch.' },
+     'EXIT': { label: 'EXIT', vc: SIG_COLOR.sell, act: true, desc: 'Danger — liquidity has dried up. Volume has stayed collapsed for days (CoinGecko agrees where available) or the orderbook is dead, so your target may never fill. Verify manually.' },
      'PENDING': { label: 'Pending', vc: SIG_COLOR.na, na: true, desc: 'Hang on — live price is ready, just waiting for chart history to finish loading before issuing a call.' },
      'STALE': { label: 'Stale', vc: SIG_COLOR.na, na: true, desc: 'Signal paused — no fresh price update in over 35s. Wait for a fresh price before acting.' },
      'NO_DATA': { label: 'No data', vc: SIG_COLOR.na, na: true, desc: 'Can’t read this coin yet — no active Binance price feed is coming through. Verify if the pair is still trading.' },
@@ -7593,6 +7650,7 @@ else if (expandedRowId) {
    
    loadCoinList(isApiReachable);
    loadMcapRanks().then(() => { if (expandedRowId && coinPopupOpen) updatePricesInTable(); }).catch(() => {});
+   loadCgLiquidity().then(changed => { if (changed && expandedRowId && coinPopupOpen) updatePricesInTable(); }).catch(() => {});
    
   })();
  </script>
