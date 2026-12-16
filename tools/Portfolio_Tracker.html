@@ -1699,13 +1699,18 @@
   }
   .cp-bid-line {
    font-family: var(--font-mono);
-   min-width: 0;
+   font-size: 8.5px;
+   color: var(--muted-2);
+   line-height: 1.25;
+   display: flex;
+   flex-wrap: wrap;
+   align-items: baseline;
+   gap: 2px 4px;
+   width: 100%;
    overflow: hidden;
-   text-overflow: ellipsis;
-   white-space: nowrap;
-   font-size: 9px;
-   color: var(--muted);
   }
+  .cp-bid-line b { font-weight: 700; color: var(--text) }
+  .cp-bid-line b.trim { color: var(--trim) }
   .cp-bid-line b { font-weight: 700; color: var(--text) }
   .cp-bid-line b.trim { color: var(--trim) }
   .cp-bid-depth { color: var(--muted); }
@@ -2068,6 +2073,32 @@
    display: flex;
    flex-direction: column;
    justify-content: center;
+  }
+  .dx-cell.dx-cell-split {
+   display: flex;
+   flex-direction: column;
+   justify-content: space-around;
+   gap: 2px;
+  }
+  .dx-split-row {
+   display: flex;
+   align-items: baseline;
+   justify-content: space-between;
+   gap: 4px;
+   width: 100%;
+  }
+  .dx-split-row .k {
+   font-size: 8.5px;
+   font-weight: 700;
+   color: var(--muted);
+   text-transform: uppercase;
+   letter-spacing: .03em;
+  }
+  .dx-split-row .n {
+   font-family: var(--font-mono);
+   font-size: 11px;
+   font-weight: 700;
+   line-height: 1.15;
   }
   .dx-cell .s b { font-family: var(--font-mono); font-weight: 600; }
   .dx-cell.dca-pill-btn {
@@ -3912,7 +3943,8 @@
    
    // Discover: scans coins NOT already in the portfolio for the same ACCUMULATE conditions.
    // Two-stage to keep the number of history calls down: stage 1 is one Binance 24hr ticker call matched to
-   // 24h-volume rank (DISCOVER_TOP_N), prefiltered on 24h-low proximity and liquidity (and on drawdown from
+   // CoinGecko market-cap rank (DISCOVER_TOP_N) when available, with Binance 24h-volume ranking as fallback;
+   // candidates are prefiltered on 24h-low proximity and liquidity (and on drawdown from
    // ATH when it is already known) down to a short list; only that short list gets the per-coin daily-history
    // and ATH fetch (stage 2, same fetchTaHistory used for the portfolio), capped at DISCOVER_MAX_TA_FETCHES
    // so an on-demand scan can't trigger 100+ sequential history calls.
@@ -7161,11 +7193,14 @@ const stale = ids.filter(id => {
    }
    
    function updateCpBidAndFillLines(id) {
-    const fmtP = p => (p == null || !isFinite(p)) ? '—' : formatINR(p, pricePrecisionFor(p));
+    const fmtP = p => {
+     if (p == null || !isFinite(p)) return '—';
+     const decimals = Math.abs(p) >= 1000 ? 0 : pricePrecisionFor(p);
+     return formatINR(p, decimals);
+    };
     const pref = coinVenueOf(id);
     const curPx = pricesCache[id] ?? marketDataCache[id]?.current_price ?? null;
-    
-    // 1. Bid line rendering
+
     if (cpBidLine) {
      if (pref) {
       const base = String(id).replace(/USDT$/, '');
@@ -7178,11 +7213,13 @@ const stale = ids.filter(id => {
       } else {
        const wide = x.uiSpreadPct >= INR_WIDE_SPREAD_PCT;
        const sprText = x.uiSpreadPct != null ? `<b class="${wide ? 'trim' : ''}">${x.uiSpreadPct.toFixed(2)}%</b>` : '—';
-       let depthParts = [];
-       if (x.totalBidInr != null && x.totalBidInr > 0) depthParts.push(`Bids <b>${formatINR(x.totalBidInr, 0, true)}</b>`);
-       if (x.totalAskInr != null && x.totalAskInr > 0) depthParts.push(`Asks <b>${formatINR(x.totalAskInr, 0, true)}</b>`);
-       const depthHtml = depthParts.length ? ` · <span>${depthParts.join(' · ')}</span>` : '';
-       cpBidLine.innerHTML = `<span>Bid/Ask <b>${fmtP(x.bestBid)}</b> / <b>${fmtP(x.bestAsk)}</b> (Spread ${sprText})</span>${depthHtml}`;
+       let depthStr = '';
+       if (x.totalBidInr > 0 && x.totalAskInr > 0) {
+        depthStr = ` · Depth <b>${formatINR(x.totalBidInr, 0, true)}</b> / <b>${formatINR(x.totalAskInr, 0, true)}</b>`;
+       } else if (x.totalBidInr > 0) {
+        depthStr = ` · Depth <b>${formatINR(x.totalBidInr, 0, true)}</b>`;
+       }
+       cpBidLine.innerHTML = `<span>Bid/Ask <b>${fmtP(x.bestBid)}</b> / <b>${fmtP(x.bestAsk)}</b> (Spread ${sprText})${depthStr}</span>`;
       }
      } else {
       const md = marketDataCache[id];
@@ -7193,24 +7230,24 @@ const stale = ids.filter(id => {
        const warn = md.spreadPct >= SPREAD_RISK_PCT && (md.spreadTicks == null || md.spreadTicks > SPREAD_MIN_TICKS);
        const sprText = md.spreadPct != null ? `<b class="${warn ? 'trim' : ''}">${md.spreadPct.toFixed(2)}%</b>` : '—';
        const pxText = askVal != null ? `Bid/Ask <b>${fmtP(md.bidInr)}</b> / <b>${fmtP(askVal)}</b>` : `Bid <b>${fmtP(md.bidInr)}</b>`;
-       let depthParts = [];
-       if (md.bidDepthInr != null && md.bidDepthInr > 0) depthParts.push(`Bids <b>${formatINR(md.bidDepthInr, 0, true)}</b>`);
-       if (md.askDepthInr != null && md.askDepthInr > 0) depthParts.push(`Asks <b>${formatINR(md.askDepthInr, 0, true)}</b>`);
-       const depthHtml = depthParts.length ? ` · <span>${depthParts.join(' · ')}</span>` : '';
-       cpBidLine.innerHTML = `<span>${pxText} (Spread ${sprText})</span>${depthHtml}`;
+       let depthStr = '';
+       if (md.bidDepthInr > 0 && md.askDepthInr > 0) {
+        depthStr = ` · Depth <b>${formatINR(md.bidDepthInr, 0, true)}</b> / <b>${formatINR(md.askDepthInr, 0, true)}</b>`;
+       } else if (md.bidDepthInr > 0) {
+        depthStr = ` · Depth <b>${formatINR(md.bidDepthInr, 0, true)}</b>`;
+       }
+       cpBidLine.innerHTML = `<span>${pxText} (Spread ${sprText})${depthStr}</span>`;
       } else {
        cpBidLine.textContent = '';
       }
      }
     }
 
-    // 2. Refresh unified target line
     const curItem = portfolioMap[id];
     if (curItem && cpTarget && typeof renderUnifiedTarget === 'function') {
      cpTarget.innerHTML = renderUnifiedTarget(curItem);
     }
 
-    // 3. Tier 1: Action-Blocking Execution Guard Banner
     if (cpGuardBanner && cpGuardBannerTxt) {
      let guardMsg = null;
      let isDanger = false;
@@ -8101,7 +8138,7 @@ else if (expandedRowId) {
     const c30Cls = ta.change30d > 0 ? 'buy' : ta.change30d < 0 ? 'sell' : '';
     const momentum = [
      cell('RSI (14, live)', ta.rsi == null ? '—' : ta.rsi.toFixed(2), rsiOs ? 'buy' : rsiOb ? 'sell' : 'rsi', rsiSub, rsiTileCls),
-     cell('7d / 30d', sgn(ta.change7d), c7Cls, `30d <b class="${c30Cls}">${sgn(ta.change30d)}</b>`),
+     `<div class="dx-cell dx-cell-split"><div class="dx-split-row"><span class="k">7d</span><span class="n ${c7Cls}">${sgn(ta.change7d)}</span></div><div class="dx-split-row"><span class="k">30d</span><span class="n ${c30Cls}">${sgn(ta.change30d)}</span></div></div>`,
      cell('To EMA 200', sgn(emaGap), 'tgt', fmt(ta.emaLong)),
      cell('Trend', ta.sentiment == null ? '—' : ta.sentiment, ta.sentiment === 'Bullish' ? 'buy' : ta.sentiment === 'Bearish' ? 'sell' : '', '20/50 EMA, live'),
      cell(`vs BTC, ${REL_STRENGTH_WINDOW_DAYS}d`, rs == null ? '—' : `${rs >= 0 ? '+' : '−'}${Math.abs(rs).toFixed(2)}pp`, rs > 0 ? 'buy' : rs < 0 ? 'sell' : '', rs == null ? '' : rs > 0 ? 'outperforming' : 'underperforming')
@@ -8368,7 +8405,7 @@ else if (expandedRowId) {
           <span><span class="dc-symbol">${escHtml(c.symbol)}</span><span class="dc-name">${escHtml(c.name)}</span></span>
           <button class="dc-add">+ Add</button>
         </div>
-        <div class="dc-reason"><strong>ADD ${c.sig.strength}%</strong>${c.mcapRank ? ` · mcap #${c.mcapRank}` : c.rank ? ` · vol #${c.rank}` : ''} — ${escHtml(c.sig.reason)}</div>
+        <div class="dc-reason"><strong>ADD ${c.sig.strength}%</strong>${c.mcapRank ? ` · mcap #${c.mcapRank}` : c.rank ? ` · vol #${c.rank}` : ''} — ${escHtml(c.sig.reason)} <span class="muted">· Analytical signal; INR order-book execution is not verified until you assign a venue.</span></div>
       </div>
     `).join('') + (discoverFailedCount ? `<div class="discover-empty">${discoverFailedCount} coin(s) skipped due to ${escHtml(discoverLastErr || 'fetch error')}.</div>` : '') :
      `<div class="discover-empty">Checked ${discoverCheckedCount} candidate(s) — none triggered ACCUMULATE yet${failNote}.</div>`;
@@ -8403,31 +8440,35 @@ else if (expandedRowId) {
    async function runDiscoverBatch() {
     if (discoverInFlight || !discoverQueue.length) return;
     discoverInFlight = true;
+    const epoch = dataEpoch;
     discoverBtn.disabled = true;
     (discoverBtn.querySelector('.btn-lbl') || discoverBtn).textContent = 'Scanning…';
     const existingMore = document.getElementById('discoverMoreBtn');
     if (existingMore) existingMore.disabled = true;
-    
+    let processedCount = 0;
     try {
-     const batch = discoverQueue.splice(0, DISCOVER_MAX_TA_FETCHES);
-     const totalQueue = discoverCheckedCount + batch.length + discoverQueue.length;
+     const batch = discoverQueue.slice(0, DISCOVER_MAX_TA_FETCHES);
+     const totalQueue = discoverCheckedCount + batch.length + Math.max(0, discoverQueue.length - batch.length);
      const macroTa = taCache[MACRO_COIN_ID] || null;
      const usdInr = await ensureActiveUsdtInr();
-     
-     const epoch = dataEpoch;
+     if (epoch !== dataEpoch) return;
      for (let i = 0; i < batch.length; i++) {
       const coin = batch[i];
-      if (portfolioMap[coin.id]) continue;
-      discoverResults.innerHTML = `<div class="discover-empty">Checking price history — ${discoverCheckedCount + i + 1}/${totalQueue}${discoverPassing.length ? ` (${discoverPassing.length} found)` : ''}…</div>`;
+      if (portfolioMap[coin.id]) {
+       processedCount++;
+       continue;
+      }
+      discoverResults.innerHTML = `<div class="discover-empty">Checking price history — ${discoverCheckedCount + processedCount + 1}/${totalQueue}${discoverPassing.length ? ` (${discoverPassing.length} found)` : ''}…</div>`;
       let closes = await fetchTaHistory(coin.id);
       if (!closes && (fetchTaHistory.lastErr === 'HTTP_ERROR:429' || fetchTaHistory.lastErr === 'HTTP_ERROR:418')) {
        discoverResults.innerHTML = `<div class="discover-empty">Rate limited by Binance — pausing 15s before retrying ${(coin.symbol || coin.id).toUpperCase()}…</div>`;
        await new Promise(r => setTimeout(r, 15000));
+       if (epoch !== dataEpoch) return;
        closes = await fetchTaHistory(coin.id);
       }
-      if (epoch !== dataEpoch) break; // data was cleared while this request was in flight
-       if (!closes) {
-        discoverFailedCount++;
+      if (epoch !== dataEpoch) return;
+      if (!closes) {
+       discoverFailedCount++;
        discoverLastErr = fetchTaHistory.lastErr || discoverLastErr;
       } else if (closes.lastTs != null && (Date.now() - closes.lastTs) <= TA_MAX_DATA_AGE_MS) {
        const ta = computeTaFromCloses(closes);
@@ -8437,31 +8478,26 @@ else if (expandedRowId) {
         applyRangeExtremes(ta, closes);
         const md = coin.md;
         const item = { id: coin.id, symbol: (coin.symbol || '').toUpperCase(), name: coin.name, target: null };
-        // ACCUMULATE only exists on top of a WAIT signal, and WAIT needs the coin's ATH. So the ATH is fetched BEFORE
-        // classifying, but only for coins whose last closed RSI is already oversold (a hard requirement of the add rule),
-        // which keeps the extra Binance calls to the few coins that can actually qualify.
         Object.assign(md, resolveAthAtlForId(coin.id, coin.symbol, coin.binUsdt, md.current_price, usdInr, md));
         const sig = classifyHolding(md, item, ta, macroTa);
-        
         if (sig.signal === 'ACCUMULATE') {
-         discoverPassing.push({
-          id: coin.id,
-          symbol: item.symbol,
-          name: coin.name,
-          rank: coin.rank,
-          mcapRank: coin.mcapRank,
-          sig,
-          ta
-         });
+         discoverPassing.push({ id: coin.id, symbol: item.symbol, name: coin.name, rank: coin.rank, mcapRank: coin.mcapRank, sig, ta });
         }
        }
       }
+      processedCount++;
      }
-     discoverCheckedCount += batch.length;
+     if (epoch !== dataEpoch) return;
+     if (processedCount) discoverQueue.splice(0, processedCount);
+     discoverCheckedCount += processedCount;
      renderDiscoverResults();
     } catch (err) {
-     renderDiscoverResults();
-     discoverResults.insertAdjacentHTML('afterbegin', '<div class="discover-empty">Scan interrupted — network error or API rate limit. Try again shortly.</div>');
+     if (epoch === dataEpoch) {
+      if (processedCount) discoverQueue.splice(0, processedCount);
+      discoverCheckedCount += processedCount;
+      renderDiscoverResults();
+      discoverResults.insertAdjacentHTML('afterbegin', '<div class="discover-empty">Scan interrupted — network error or API rate limit. Unchecked candidates have been kept for the next attempt.</div>');
+     }
     } finally {
      discoverInFlight = false;
      discoverBtn.disabled = false;
@@ -8474,7 +8510,7 @@ else if (expandedRowId) {
     discoverInFlight = true;
     discoverBtn.disabled = true;
     (discoverBtn.querySelector('.btn-lbl') || discoverBtn).textContent = 'Scanning…';
-    discoverResults.innerHTML = `<div class="discover-empty">Fetching top ${DISCOVER_TOP_N} by Binance 24h volume…</div>`;
+    discoverResults.innerHTML = `<div class="discover-empty">Fetching top ${DISCOVER_TOP_N} by CoinGecko market-cap rank (Binance spot pairs)…</div>`;
     
     let ready = false;
     try {
@@ -8534,7 +8570,7 @@ else if (expandedRowId) {
      discoverLastErr = '';
      
      if (!discoverQueue.length) {
-      discoverResults.innerHTML = '<div class="discover-empty">No coins outside your list clear the discount/near-low/liquidity prefilter right now.</div>';
+      discoverResults.innerHTML = `<div class="discover-empty">No coins outside your list clear the discount/near-low/liquidity prefilter right now${byMcap ? ' (CoinGecko market-cap ranking)' : ' (CoinGecko unavailable — Binance volume fallback)'}.</div>`;
       return;
      }
      ready = true;
