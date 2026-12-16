@@ -8132,7 +8132,7 @@ else if (expandedRowId) {
        lbl = `Your target (${VENUES[tgtPref]} bid)`;
       }
      }
-     return gate(st, lbl, bBid == null ? '—' : awayBidTxt(tgt), `${DOT}${bBid != null ? `bid ${fmt(bBid)} · ` : ''}target ${fmt(tgt)}`, subNote);
+     return gate(st, lbl, bBid == null ? '—' : awayBidTxt(tgt), `${DOT}target ${fmt(tgt)}`, subNote);
     };
     
     let fam;
