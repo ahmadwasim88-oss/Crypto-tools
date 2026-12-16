@@ -385,6 +385,44 @@
   td[data-col="coin"] {
    overflow: hidden;
    text-overflow: ellipsis;
+   line-height: 1.15;
+  }
+  .coin-venue-sub {
+   display: block;
+   font-size: 8.5px;
+   font-weight: 600;
+   margin-top: 1px;
+   line-height: 1.1;
+   color: var(--muted);
+   overflow: hidden;
+   text-overflow: ellipsis;
+  }
+  .coin-venue-sub.thin {
+   color: var(--trim);
+  }
+  .venue-picker-row {
+   display: flex;
+   align-items: center;
+   justify-content: flex-start;
+   gap: 6px;
+   flex-wrap: wrap;
+   font-size: 9px;
+   color: var(--muted);
+   width: 100%;
+   margin-top: 3px;
+  }
+  .venue-picker-row .venue-picker-lbl {
+   font-size: 8.5px;
+   font-weight: 700;
+   text-transform: uppercase;
+   letter-spacing: .04em;
+   color: var(--muted-2);
+  }
+  .venue-picker-btns {
+   display: inline-flex;
+   align-items: center;
+   gap: 5px;
+   flex-wrap: wrap;
   }
   
   .coin-name {
@@ -1050,7 +1088,18 @@
   }
   
   .gain-cell {
-   font-weight: 600
+   font-weight: 600;
+   line-height: 1.15
+  }
+  .cp-vtag {
+   margin-left: 4px;
+   padding: 1px 4px;
+   border-radius: 4px;
+   font-size: 8.5px;
+   font-weight: 700;
+   color: var(--muted);
+   border: 1px solid var(--border);
+   vertical-align: 1px
   }
   
   .sig-pill {
@@ -1418,6 +1467,22 @@
    color: var(--text);
    font-weight: 600
   }
+  .dx-liq b.buy { color: var(--buy); }
+  .dx-liq b.sell { color: var(--sell); }
+  .dx-liq b.trim { color: var(--trim); }
+  .badge-group {
+   display: flex;
+   gap: 6px;
+   min-width: 0;
+   flex: 0 1 auto
+  }
+  
+  .dx-warn {
+   font-size: 9.5px;
+   line-height: 1.35;
+   color: var(--trim, #e8a63b);
+   margin: 2px 0
+  }
   
   .dx-cell .n.rsi {
    color: var(--rsi)
@@ -1606,9 +1671,48 @@
    gap: 0;
    flex: none
   }
+  .cp-venue-pill {
+   flex: none;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   height: 24px;
+   padding: 0 8px;
+   margin-right: 5px;
+   border-radius: 999px;
+   font-family: var(--font-ui);
+   font-size: 10px;
+   font-weight: 700;
+   color: var(--accent);
+   background: var(--accent-dim);
+   border: 1px solid rgba(76, 141, 255, 0.35);
+   cursor: pointer;
+   white-space: nowrap;
+   transition: filter 0.12s ease, border-color 0.12s ease;
+  }
+  .cp-venue-pill:hover {
+   filter: brightness(1.15);
+   border-color: var(--accent);
+  }
+  .cp-venue-pill:active {
+   transform: scale(0.96);
+  }
+  .cp-bid-line {
+   font-family: var(--font-mono);
+   min-width: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   font-size: 9px;
+   color: var(--muted);
+  }
+  .cp-bid-line b { font-weight: 700; color: var(--text) }
+  .cp-bid-line b.trim { color: var(--trim) }
+  .cp-bid-depth { color: var(--muted); }
+  .cp-bid-depth b { font-weight: 700; color: var(--text) }
   
   .cp-count {
-   min-width: 34px;
+   min-width: 28px;
    text-align: center;
    font-family: var(--font-mono);
    font-size: 10px;
@@ -1617,8 +1721,8 @@
   
   .cp-icon {
    flex: none;
-   width: 36px;
-   height: 36px;
+   width: 28px;
+   height: 28px;
    padding: 0;
    border-radius: 50%;
    display: grid;
@@ -1629,8 +1733,8 @@
   }
   
   .cp-icon svg {
-   width: 17px;
-   height: 17px;
+   width: 13.5px;
+   height: 13.5px;
    fill: none;
    stroke: currentColor;
    stroke-width: 2.2;
@@ -1645,30 +1749,56 @@
   .cp-price {
    flex: 1 0 100%;
    display: flex;
-   flex-wrap: wrap;
    align-items: baseline;
-   gap: 1px 10px;
+   justify-content: space-between;
+   gap: 6px 10px;
    line-height: 1.25
+  }
+  
+  .cp-price-l {
+   display: inline-flex;
+   align-items: baseline;
+   min-width: 0;
+   flex: 1 1 auto;
+   overflow: hidden;
   }
   
   .cp-price .px-main {
    display: inline;
    font-size: 14px;
-   font-weight: 700
+   font-weight: 700;
+   white-space: nowrap;
   }
   
   .cp-price .price-change-24h {
    display: inline;
    margin: 0 0 0 6px;
-   font-size: 10px
+   font-size: 10px;
+   white-space: nowrap;
+  }
+
+  .cp-ta-tag {
+   display: inline-flex;
+   align-items: center;
+   gap: 5px;
+   margin-left: auto;
+   flex: none;
+   white-space: nowrap;
+  }
+
+  .cp-ta-tag span#cpMetaText {
+   font-size: 9px;
+   color: var(--muted-2);
+   font-family: var(--font-ui);
+   white-space: nowrap;
   }
   
   .cp-target {
-   margin-left: auto;
    font-family: var(--font-mono);
    font-size: 10px;
    color: var(--muted);
-   white-space: nowrap
+   white-space: nowrap;
+   text-align: right
   }
   
   .cp-target b {
@@ -1686,7 +1816,7 @@
    font-weight: 700
   }
   
-  .cp-meta {
+  .cp-subrow {
    flex: 1 0 100%;
    display: flex;
    align-items: center;
@@ -1697,32 +1827,97 @@
    line-height: 1.22;
    margin-top: 2.5px
   }
-  
-  .cp-meta span#cpMetaText {
+  .cp-guard-banner {
+   flex: 1 0 100%;
+   display: none;
+   align-items: center;
+   gap: 6px;
+   padding: 4px 8px;
+   margin-top: 5px;
+   border-radius: 6px;
+   font-size: 9.5px;
+   font-weight: 600;
+   line-height: 1.3;
+   background: color-mix(in srgb, var(--trim) 16%, var(--panel));
+   border: 1px solid color-mix(in srgb, var(--trim) 45%, transparent);
+   color: #ffd280;
+  }
+  .cp-guard-banner.is-active {
+   display: flex;
+  }
+  .cp-guard-banner.is-danger {
+   background: color-mix(in srgb, var(--sell) 16%, var(--panel));
+   border-color: color-mix(in srgb, var(--sell) 45%, transparent);
+   color: #ff99a8;
+  }
+  .cp-guard-banner svg {
+   width: 13px;
+   height: 13px;
+   fill: none;
+   stroke: currentColor;
+   stroke-width: 2.2;
+   stroke-linecap: round;
+   stroke-linejoin: round;
+   flex-shrink: 0;
+  }
+  .dx-warn-hub {
+   display: flex;
+   flex-direction: column;
+   gap: 4px;
+   padding: 6px 9px;
+   border-radius: 8px;
+   background: color-mix(in srgb, var(--trim) 10%, var(--bg));
+   border: 1px solid color-mix(in srgb, var(--trim) 30%, transparent);
+   margin: 4px 0;
+  }
+  .dx-warn-hub:empty {
+   display: none;
+  }
+  .dx-warn-item {
+   font-size: 9.5px;
+   line-height: 1.35;
+   color: #ffd280;
+   display: flex;
+   align-items: baseline;
+   gap: 5px;
+  }
+  .dx-warn-item.danger {
+   color: #ff99a8;
+  }
+  .cp-subrow.r-align {
+   justify-content: flex-end;
+  }
+  .cp-subrow.r-align:empty {
+   display: none;
+  }
+  .cp-bid-line {
+   font-family: var(--font-mono);
    min-width: 0;
    overflow: hidden;
    text-overflow: ellipsis;
    white-space: nowrap
   }
-  
+  .cp-bid-line b { font-weight: 700; color: var(--text) }
+  .cp-bid-line b.trim { color: var(--trim) }
   .cp-ta-btn {
    flex: none;
    display: inline-flex;
    align-items: center;
-   gap: 4px;
-   padding: 2px 7px;
+   gap: 3px;
+   padding: 1.5px 6px;
    border-radius: 999px;
    background: transparent;
    color: var(--accent);
    border: 1px solid rgba(76, 141, 255, 0.3);
-   font-size: 9.5px;
+   font-size: 9px;
    font-weight: 600;
-   touch-action: manipulation
+   touch-action: manipulation;
+   line-height: 1;
   }
   
   .cp-ta-btn svg {
-   width: 10px;
-   height: 10px;
+   width: 9px;
+   height: 9px;
    fill: none;
    stroke: currentColor;
    stroke-width: 2.2;
@@ -1868,155 +2063,109 @@
   }
   
   .coin-popup .dx-cell {
-   padding: 4px 8px
-  }
-  
-  .coin-popup .dx-liq {
-   font-size: 8.5px
-  }
-  
-  .coin-popup .dx-acts>* {
-   min-height: 28px;
-   padding: 3px 6px;
-   font-size: 10px
-  }
-  
-  .coin-popup .dx .dca-log-btn,
-  .coin-popup .dx .dca-log-clear-btn {
-   padding: 2px 10px;
-   min-height: 24px;
-   font-size: 10px
-  }
-  
-  .coin-popup .chart-toggle-row {
-   margin-top: 6px
-  }
-  
-  .cp-sheet .cp-grab {
-   margin: 5px auto 2px
-  }
-  
-  .cp-sheet .cp-header {
-   padding: 2px 10px 5px 14px
-  }
-  
-  .cp-sheet .cp-icon {
-   width: 30px;
-   height: 30px
-  }
-  
-  .cp-sheet .cp-body {
-   padding-bottom: 2px
-  }
-  
-  .dca-block {
-   background: var(--bg);
+   padding: 5px 8px;
    border: 1px solid var(--border);
-   border-radius: 8px;
-   padding: 5px 9px;
+   display: flex;
+   flex-direction: column;
+   justify-content: center;
   }
-  
-  .dca-head {
+  .dx-cell .s b { font-family: var(--font-mono); font-weight: 600; }
+  .dx-cell.dca-pill-btn {
+   width: 100%;
+   text-align: left;
+   background: var(--bg);
+   color: var(--text);
+   border: 1px solid color-mix(in srgb, var(--dca) 28%, var(--border));
+   border-radius: 8px;
+   font-weight: 400;
+   cursor: pointer;
+   transition: border-color 0.12s ease;
+  }
+  .dx-cell.dca-pill-btn:hover {
+   border-color: color-mix(in srgb, var(--dca) 60%, transparent);
+   filter: none;
+  }
+  .dx-cell.dca-pill-btn .n.muted {
+   color: var(--muted);
+   font-weight: 500;
+  }
+  .dca-pill-k {
    display: flex;
    align-items: center;
    justify-content: space-between;
-   gap: 8px;
-   flex-wrap: wrap;
-  }
-  
-  .dca-head h3 {
-   margin: 0;
-  }
-  
-  .dca-empty {
-   font-size: 9.5px;
-   color: var(--muted);
-   line-height: 1.35;
-   margin-top: 3px;
-  }
-  
-  .dca-hist {
-   display: flex;
-   flex-direction: column;
-   margin-top: 4px;
-  }
-  
-  .dca-hist-row {
-   display: flex;
-   align-items: center;
-   gap: 6px;
-   padding: 3px 0;
-   border-top: 1px solid var(--border);
-   font-family: var(--font-mono);
-   font-size: 9.5px;
-   color: var(--muted);
-   white-space: nowrap;
-  }
-  
-  .dca-hist-row .d {
-   flex: none;
-   color: var(--muted);
-  }
-  
-  .dca-hist-row b {
-   color: var(--text);
-   font-weight: 600;
-   flex: none;
-  }
-  
-  .dca-hist-row .vp {
-   flex: 1;
-   min-width: 0;
-   text-align: left;
-   font-size: 9px;
-   color: var(--muted);
-   overflow: hidden;
-   text-overflow: ellipsis;
-  }
-  
-  .dca-hist-row .vp.buy {
-   color: var(--buy);
-   font-weight: 600;
-  }
-  
-  .dca-hist-row .vp.sell {
-   color: var(--sell);
-   font-weight: 600;
-  }
-  
-  .dca-hist-btns {
-   display: flex;
-   align-items: center;
    gap: 4px;
-   flex-shrink: 0;
-   margin-left: auto;
+   width: 100%;
   }
-  
-  .dca-edit-btn,
-  .dca-del-btn {
+  .dca-pill-chev {
+   color: var(--dca);
+   font-size: 11px;
+   line-height: 1;
+   font-weight: 700;
+  }
+  .dx-cell.dx-rsi {
+   border-color: color-mix(in srgb, var(--rsi) 42%, transparent);
+   background: color-mix(in srgb, var(--rsi) 8%, var(--bg));
+  }
+  .dx-cell.dx-rsi .k {
+   color: color-mix(in srgb, var(--rsi) 72%, var(--text));
+   font-weight: 600;
+  }
+  .dx-cell.dx-rsi .n {
+   font-size: 12.5px;
+   line-height: 1.15;
+  }
+  .dx-cell.dx-rsi.is-os {
+   border-color: color-mix(in srgb, var(--buy) 55%, transparent);
+   background: color-mix(in srgb, var(--buy) 9%, var(--bg));
+  }
+  .dx-cell.dx-rsi.is-os .k { color: var(--buy); }
+  .dx-cell.dx-rsi.is-ob {
+   border-color: color-mix(in srgb, var(--sell) 55%, transparent);
+   background: color-mix(in srgb, var(--sell) 9%, var(--bg));
+  }
+  .dx-cell.dx-rsi.is-ob .k { color: var(--sell); }
+  .dca-mgr-card { margin-top: 10px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
+  .dca-mgr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dca-mgr-k { font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .dca-mgr-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+  .dca-mgr-badge.buy { color: var(--buy); background: var(--buy-dim); border-color: rgba(47, 213, 118, 0.28); }
+  .dca-mgr-badge.dca { color: var(--dca); background: rgba(34, 193, 217, 0.12); border-color: rgba(34, 193, 217, 0.3); }
+  .dca-mgr-main { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text); margin-top: 4px; line-height: 1.25; }
+  .dca-mgr-sub { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+  .dca-mgr-sub b { font-family: var(--font-mono); color: var(--text); font-weight: 600; }
+  .dca-mgr-bar { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 6px; }
+  .dca-mgr-bar .lbl { font-size: 9.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .dca-clear-link { background: transparent; border: 1px solid var(--border); padding: 2px 9px; font-size: 10.5px; font-weight: 600; color: var(--muted); border-radius: 999px; width: auto; min-height: 24px; }
+  .dca-clear-link:hover { color: var(--sell); border-color: rgba(255, 92, 114, 0.4); filter: none; }
+  .dca-mgr-list { max-height: 224px; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--border); }
+  .dca-mgr-row { display: grid; grid-template-columns: 52px auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .dca-mgr-row:last-child { border-bottom: 0; }
+  .dca-mgr-date { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+  .dca-mgr-px { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--text); }
+  .dca-mgr-vp { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); text-align: right; overflow: hidden; text-overflow: ellipsis; }
+  .dca-mgr-vp.buy { color: var(--buy); font-weight: 600; }
+  .dca-mgr-vp.sell { color: var(--sell); font-weight: 600; }
+  .dca-hist-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .dca-edit-btn, .dca-del-btn {
    flex: none;
-   width: 21px;
-   height: 21px;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 26px;
+   height: 26px;
    padding: 0;
    border-radius: 50%;
    background: transparent;
-   color: var(--muted-2);
+   color: var(--muted);
    border: 1px solid var(--border);
-   font-size: 9.5px;
+   font-size: 10.5px;
    line-height: 1;
   }
-  
-  .dca-edit-btn:hover {
-   color: var(--accent);
-   border-color: rgba(76, 141, 255, 0.35);
-  }
-  
-  .dca-hist-note {
-   font-size: 9px;
-   color: var(--muted-2);
-   margin-top: 3px;
-  }
-  
+  .dca-edit-btn:hover { color: var(--accent); border-color: rgba(76, 141, 255, 0.45); filter: none; }
+  .dca-del-btn:hover { color: var(--sell); border-color: rgba(255, 92, 114, 0.45); filter: none; }
+  .dca-mgr-empty { margin-top: 10px; padding: 14px 12px; text-align: center; background: var(--panel); border: 1px dashed var(--border); border-radius: 9px; }
+  .dca-mgr-empty b { display: block; font-size: 12.5px; color: var(--text); margin-bottom: 3px; }
+  .dca-mgr-empty span { display: block; font-size: 10.5px; color: var(--muted); line-height: 1.4; }
   @media (min-width:700px),
   (max-height:520px) and (min-width:560px) {
    .cp-overlay {
@@ -2607,7 +2756,9 @@
      <button type="button" id="clearDataBtn" class="data-clear-btn" title="Clear all data" aria-label="Clear all data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
     </div>
    </div>
-   <button type="button" id="fxRateBadge" class="fx-badge" title="Tap to calibrate your Indian exchange USDT/INR rate">USDT ₹—</button>
+   <div class="badge-group">
+    <button type="button" id="fxRateBadge" class="fx-badge" title="Tap to calibrate your Indian exchange USDT/INR rate">USDT ₹—</button>
+   </div>
   </div>
   
   <div class="toolbar" id="toolbar">
@@ -2673,6 +2824,7 @@
      <div class="cp-rank" id="cpRank" title="Market-cap rank"></div>
     </div>
     <div class="cp-navs">
+     <button type="button" id="cpVenuePill" class="cp-venue-pill" title="Tap to switch venue">Binance</button>
      <button type="button" class="cp-icon" id="cpPrev" aria-label="Previous coin"><svg viewBox="0 0 24 24" aria-hidden="true">
        <path d="M15 5l-7 7 7 7" />
       </svg></button>
@@ -2684,8 +2836,13 @@
     <button type="button" class="cp-icon" id="cpClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M6 6l12 12M18 6L6 18" />
      </svg></button>
-    <div class="cp-price"><span id="cpPx"></span><span class="cp-target" id="cpTarget"></span></div>
-    <div class="cp-meta" id="cpMeta"><span id="cpMetaText"></span><button type="button" id="cpTaRefreshBtn" class="cp-ta-btn" aria-label="Refresh TA for this coin" title="Refresh TA for this coin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span>TA</span></button></div>
+    <div class="cp-price">
+      <span class="cp-price-l" id="cpPx"></span>
+      <span class="cp-ta-tag"><span id="cpMetaText"></span><button type="button" id="cpTaRefreshBtn" class="cp-ta-btn" aria-label="Refresh TA for this coin" title="Refresh TA for this coin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span>TA</span></button></span>
+    </div>
+    <div class="cp-subrow" id="cpBidRow"><span id="cpBidLine" class="cp-bid-line"></span></div>
+    <div class="cp-subrow r-align" id="cpTargetRow"><span class="cp-target" id="cpTarget"></span></div>
+    <div id="cpGuardBanner" class="cp-guard-banner" role="alert"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4m0 4h.01"/></svg><span id="cpGuardBannerTxt"></span></div>
    </div>
    <div class="cp-body" id="coinPopupBody"></div>
   </div>
@@ -2714,6 +2871,15 @@
  
  <script>
   (async function() {
+   const showBootErr = (msg) => {
+    const cs = document.getElementById('currentStatus');
+    if (cs && cs.textContent.includes('Initializing')) {
+     cs.className = 'pill error';
+     cs.textContent = 'Error: ' + msg;
+    }
+   };
+   window.addEventListener('error', (ev) => showBootErr(ev.message || 'script error'));
+   window.addEventListener('unhandledrejection', (ev) => showBootErr(ev.reason?.message || ev.reason || 'async error'));
    let dataEpoch = 0; // bumped by "Clear all data": fetch loops that started earlier stop writing their results back
    const currentStatus = document.getElementById('currentStatus');
    const statusLine = document.getElementById('statusLine');
@@ -2741,8 +2907,13 @@
    const cpCount = document.getElementById('cpCount');
    const cpPx = document.getElementById('cpPx');
    const cpTarget = document.getElementById('cpTarget');
+   const cpGuardBanner = document.getElementById('cpGuardBanner');
+   const cpGuardBannerTxt = document.getElementById('cpGuardBannerTxt');
+   const cpFillLine = document.getElementById('cpFillLine');
    const cpMetaText = document.getElementById('cpMetaText');
+   const cpBidLine = document.getElementById('cpBidLine');
    const cpTaRefreshBtn = document.getElementById('cpTaRefreshBtn');
+   const cpVenuePill = document.getElementById('cpVenuePill');
    const cpPrev = document.getElementById('cpPrev');
    const cpNext = document.getElementById('cpNext');
    const cpClose = document.getElementById('cpClose');
@@ -2799,28 +2970,84 @@
 
    const FX_CACHE_KEY = 'shortfall_fx_cache';
    const FX_LIVE_TTL_MS = 30 * 60000;
-   // GitHub Pages JSON written by the usdt-proxy repo's workflow. If this is emptied, a URL saved earlier in this browser is used.
-   const USDT_INR_JSON_URL = 'https://usdt-inr-proxy.waseem-ah-zaki.workers.dev/usdt-inr.json';
-   const FX_AUTO_FRESH_MS = 45 * 60000; // the proxy refreshes every ~30 min, so up to 45 min old = fresh
+   const FX_AUTO_FRESH_MS = 45 * 60000; // up to 45 min old = fresh
    const FX_AUTO_STALE_MS = 2 * 3600000; // 45 min – 2 h = delayed; beyond = stale
    let fxCacheMem = null;
    let fxLiveInFlight = null;
 
    function getFxCache() {
     if (!fxCacheMem) {
-     fxCacheMem = loadJSON(FX_CACHE_KEY, { liveRate: null, liveDate: null, liveFetchedAt: 0, multiplier: 1 });
+     fxCacheMem = loadJSON(FX_CACHE_KEY, { liveRate: null, liveDate: null, liveFetchedAt: 0, multiplier: 1, activeRate: null, manualRate: null });
      if (!(fxCacheMem.multiplier > 0)) fxCacheMem.multiplier = 1;
+     if (!(fxCacheMem.activeRate > 0)) {
+      if (fxCacheMem.manual && fxCacheMem.manualRate > 0) fxCacheMem.activeRate = fxCacheMem.manualRate;
+      else if (fxCacheMem.lastAutoRate > 0 && !fxCacheMem.manual) fxCacheMem.activeRate = fxCacheMem.lastAutoRate;
+      else if (fxCacheMem.liveRate > 0) fxCacheMem.activeRate = fxCacheMem.liveRate * fxCacheMem.multiplier;
+     }
+     if (fxCacheMem.manual && !(fxCacheMem.manualRate > 0) && fxCacheMem.activeRate > 0) {
+      fxCacheMem.manualRate = fxCacheMem.activeRate;
+     }
     }
     return fxCacheMem;
    }
 
+   function getActiveUsdtInr() {
+    const c = getFxCache();
+    if (c.manual && c.manualRate > 0) return c.manualRate;
+    if (c.activeRate > 0) return c.activeRate;
+    if (c.lastAutoRate > 0) return c.lastAutoRate;
+    if (c.liveRate > 0) return c.liveRate * (c.multiplier > 0 ? c.multiplier : 1);
+    return null;
+   }
+
    function getFxMultiplier() {
-    const m = getFxCache().multiplier;
-    return (Number.isFinite(m) && m > 0) ? m : 1;
+    const c = getFxCache();
+    const eff = getActiveUsdtInr();
+    if (eff > 0 && c.liveRate > 0) return eff / c.liveRate;
+    return (Number.isFinite(c.multiplier) && c.multiplier > 0) ? c.multiplier : 1;
    }
 
    function saveFxCache() {
     if (fxCacheMem) lsSet(FX_CACHE_KEY, JSON.stringify(fxCacheMem));
+   }
+
+   function fxForCoin(id) {
+    const c = getFxCache();
+    if (c.manual && c.manualRate > 0) return c.manualRate;
+    const pref = id ? coinVenueOf(id) : null;
+    if (pref === 'csx') {
+     const r = typeof getCsxUsdtRate === 'function' ? getCsxUsdtRate() : null;
+     if (r > 0) return r;
+    } else if (pref === 'dcx') {
+     const r = typeof getDcxUsdtRate === 'function' ? getDcxUsdtRate() : null;
+     if (r > 0) return r;
+    }
+    return getActiveUsdtInr();
+   }
+
+   function setActiveUsdtInr(newRate, { manual = false, autoSource = null, dataTs = null } = {}) {
+    if (!Number.isFinite(newRate) || !(newRate > 0)) return false;
+    const c = getFxCache();
+    const oldRate = getActiveUsdtInr();
+    c.activeRate = newRate;
+    if (manual) {
+     c.manual = true;
+     c.manualRate = newRate;
+    } else {
+     c.manual = false;
+     c.manualRate = null;
+     if (autoSource) c.autoSource = autoSource;
+     c.lastAutoRate = newRate;
+     c.lastAutoAt = Date.now();
+     c.lastAutoDataTs = dataTs ?? Date.now();
+     c.lastAutoErr = null;
+    }
+    if (c.liveRate > 0) c.multiplier = newRate / c.liveRate;
+    saveFxCache();
+    updateFxBadge();
+    const changed = syncAllCoinFx(oldRate);
+    if (!changed && oldRate > 0 && Math.abs(newRate / oldRate - 1) >= 0.001) return true;
+    return changed;
    }
 
    const pegTickers = {};
@@ -2860,7 +3087,7 @@
      const avgDev = (avgImplied - 1) * 100;
      const detail = triggered.map(x => `${x.sym}/USDT`).join(', ');
      usdtPegStatus = { warned: true, impliedUsdt: avgImplied, devPct: avgDev, detail };
-     if (!wasWarned && signalsHydrated && (now - lastPegAlertAt) > 15 * 60000) {
+     if (!wasWarned && signalsHydrated && (now - lastPegAlertAt) > 10 * 60000) {
       lastPegAlertAt = now;
       triggerAlertNotice('USDT Peg Shift', `USDT ~${avgImplied.toFixed(3)} (${avgDev >= 0 ? '+' : ''}${avgDev.toFixed(2)}% vs ${detail}) — check exchange USDT/INR.`);
      }
@@ -2894,31 +3121,33 @@
    function updateFxBadge() {
     const badge = document.getElementById('fxRateBadge');
     if (!badge) return;
-    const bank = fxRateForDate(null);
-    const mult = getFxMultiplier();
-    if (!(bank > 0)) {
+    const eff = getActiveUsdtInr();
+    if (!(eff > 0)) {
      badge.textContent = 'USDT ₹—';
      badge.classList.remove('calibrated', 'peg-warn');
      return;
     }
-    const eff = bank * mult;
+    const mult = getFxMultiplier();
     const isCal = Math.abs(mult - 1) >= 0.0005;
+    const csxR = typeof getCsxUsdtRate === 'function' ? getCsxUsdtRate() : null;
+    const dcxR = typeof getDcxUsdtRate === 'function' ? getDcxUsdtRate() : null;
+    const fxTag = getFxCache().manual ? ' · manual' : (fxAutoStatus().state === 'stale' ? ' · stale' : '');
+
     if (usdtPegStatus.warned) {
-     badge.textContent = `⚠ USDT ~${usdtPegStatus.impliedUsdt.toFixed(3)} · ₹${eff.toFixed(2)}`;
+     badge.textContent = `⚠ USDT ~${usdtPegStatus.impliedUsdt.toFixed(3)} · ₹${eff.toFixed(2)}`.replace('~$', '~');
      badge.classList.add('peg-warn');
      badge.classList.remove('calibrated');
-     badge.title = `USDT shifted ${usdtPegStatus.devPct >= 0 ? '+' : ''}${usdtPegStatus.devPct.toFixed(2)}% vs ${usdtPegStatus.detail} — check your Indian exchange USDT/INR and tap to recalibrate.`;
+     badge.title = `USDT peg shifted ${usdtPegStatus.devPct >= 0 ? '+' : ''}${usdtPegStatus.devPct.toFixed(2)}% vs ${usdtPegStatus.detail} — tap to inspect rates.`;
     } else {
-     const fxTag = getFxCache().manual ? ' · manual' : (fxAutoStatus().state === 'stale' ? ' · stale' : '');
-     badge.textContent = (isCal ? `USDT ₹${eff.toFixed(2)} · ×${mult.toFixed(3)}` : `USDT ₹${bank.toFixed(2)}`) + fxTag;
+     badge.textContent = `USDT ₹${eff.toFixed(2)}${fxTag}`;
      badge.classList.remove('peg-warn');
      badge.classList.toggle('calibrated', isCal);
-     badge.title = 'Tap for USDT/INR rate source and freshness';
+     badge.title = `Active USDT/INR: ₹${eff.toFixed(2)} | CSX: ${csxR ? `₹${csxR.toFixed(2)}` : 'offline'} | DCX: ${dcxR ? `₹${dcxR.toFixed(2)}` : 'offline'}. Tap for details.`;
     }
    }
 
    function triggerAlertNotice(title, body) {
-    setActivityStatus(`${title}: ${body}`, 'warn');
+    statusCenter.notify(`${title}: ${body}`, 'warn', { priority: 'high', isSignalAlert: true });
    }
 
    function checkSignalTransitions(ids) {
@@ -2947,7 +3176,7 @@
      triggerAlertNotice(`${hits.length} signals`, summary);
     }
    }
-   
+
    async function fetchWithTimeout(url, timeoutMs = 6000, headers) {
     if (navigator.onLine === false) throw new Error('OFFLINE');
     const controller = new AbortController();
@@ -2963,23 +3192,21 @@
 
    async function ensureUsdInrRate({ force = false } = {}) {
     const c = getFxCache();
-    // Bank forex is only an anchor: price = Binance USDT price × anchor × multiplier. While the exchange JSON sync is healthy
-    // (or a manual rate is set) the anchor stays frozen, so the USDT/INR rate in use never drifts on its own.
-    const anchored = c.liveRate > 0 && (c.manual || ['fresh', 'delayed'].includes(fxAutoStatus().state));
-    if (!force && c.liveRate > 0 && (anchored || (Date.now() - (c.liveFetchedAt || 0)) < FX_LIVE_TTL_MS)) {
+    if (!force && c.liveRate > 0 && (Date.now() - (c.liveFetchedAt || 0)) < FX_LIVE_TTL_MS) {
      updateFxBadge();
      return c.liveRate;
     }
     if (fxLiveInFlight) return fxLiveInFlight;
-    // Every cached INR value (prices, candles, TA closes) uses ONE rate, so when the anchor moves they are rescaled together.
     const apply = (rate, date) => {
-     const old = c.liveRate;
      c.liveRate = rate;
      c.liveDate = date || new Date().toISOString().slice(0, 10);
      c.liveFetchedAt = Date.now();
+     if (!(c.activeRate > 0) && !c.manual) {
+      c.activeRate = rate;
+     }
+     if (c.activeRate > 0) c.multiplier = c.activeRate / rate;
      saveFxCache();
      updateFxBadge();
-     if (old > 0 && Math.abs(rate / old - 1) >= 1e-9) rescaleCachesByMultiplierRatio(rate / old);
      return rate;
     };
     fxLiveInFlight = (async () => {
@@ -2999,17 +3226,9 @@
     try { return await fxLiveInFlight; } finally { fxLiveInFlight = null; }
    }
 
-/* AUTO_EXCHANGE_USDT_PATCH_START */
    let lastAutoCalibrateAt = 0;
    let autoCalibrateInFlight = null;
 
-   function getUsdtJsonUrl() {
-    let u = (USDT_INR_JSON_URL || getFxCache().customProxyUrl || '').trim();
-    if (u && !u.endsWith('.json')) u = u.replace(/\/+$/, '') + '/usdt-inr.json';
-    return u;
-   }
-
-   // Optional update time written by the JSON itself (ISO string, epoch seconds or epoch ms).
    function parseDataTs(j) {
     const raw = j?.updatedAt ?? j?.updated_at ?? j?.updated ?? j?.timestamp ?? j?.ts ?? j?.time;
     if (raw == null) return null;
@@ -3019,19 +3238,22 @@
     return (t > 1e12 && t <= Date.now() + 5 * 60000) ? t : null;
    }
 
-   async function fetchIndianExchangeUsdtRate() {
-    const url = getUsdtJsonUrl();
-    if (!url) throw new Error('No JSON URL set');
-    const j = await fetchWithTimeout(url + (url.includes('?') ? '&' : '?') + '_=' + Date.now(), 7000);
-    const p = Number(j?.usdtInr);
-    if (!(p > 0 && isFinite(p))) throw new Error('"usdtInr" missing or invalid in JSON');
-    return { price: p, source: j.source || 'GitHub Pages', dataTs: parseDataTs(j) };
+   async function fetchIndianExchangeUsdtRate({ force = false } = {}) {
+    const rows = await fetchDcxTickers({ force });
+    const usdt = parseCoinDCXUsdtFromTickers(rows);
+    if (!usdt) {
+     throw new Error('USDTINR price missing or invalid in CoinDCX ticker');
+    }
+    return {
+     price: usdt.price,
+     source: 'CoinDCX ticker',
+     dataTs: usdt.dataTs
+    };
    }
 
-   // Freshness is judged on the source's own update time when the JSON has one, else on when we last fetched it.
    function fxAutoStatus() {
     const c = getFxCache();
-    if (!getUsdtJsonUrl()) return { state: 'off' };
+    if (!VENUE_WORKER) return { state: 'off' };
     if (!c.lastAutoAt) return { state: 'never' };
     const basis = c.lastAutoDataTs || c.lastAutoAt;
     const age = Date.now() - basis;
@@ -3043,62 +3265,141 @@
    }
 
    function fxCardHTML() {
-    const c = getFxCache(), bank = fxRateForDate(null) || 0, mult = getFxMultiplier(), url = getUsdtJsonUrl(), st = fxAutoStatus();
-    const when = ts => `${fxAgo(Date.now() - ts)} <span class="fx-sub">· ${formatDateTime(ts)}</span>`;
-    let host = '';
-    try { const u = new URL(url); host = u.host + u.pathname; } catch (e) {}
-    const pill = c.manual ? ['Manual', 'var(--accent)'] :
-     ({ fresh: ['Fresh', 'var(--buy)'], delayed: ['Delayed', 'var(--trim)'], stale: ['Stale', 'var(--sell)'], never: ['Not synced', 'var(--trim)'], off: ['Bank forex', 'var(--muted)'] })[st.state];
-    const row = (k, v, cls = '') => `<div class="fx-row"><span class="fx-k">${k}</span><span class="fx-v ${cls}">${v}</span></div>`;
-    const rows = [row('Mode', c.manual ? 'Manual rate — auto-sync paused' : url ? 'Auto-sync, about every 5 min' : 'Bank forex only (no source set)')];
-    if (url) rows.push(row('Source', `${escHtml(c.autoSource || '—')} <span class="fx-sub">· ${/^https?:\/\//i.test(url) ? `<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">${escHtml(host)}</a>` : escHtml(host)}</span>`));
-    if (url && c.lastAutoAt) {
-     if (c.lastAutoDataTs) rows.push(row('Data updated', when(c.lastAutoDataTs)));
-     rows.push(row('Last synced', when(c.lastAutoAt)));
-     rows.push(row('Source rate', `₹${Number(c.lastAutoRate).toFixed(2)}`));
-     if (!c.lastAutoDataTs) rows.push(row('Freshness', 'from last fetch (JSON has no update time)', 'fx-sub'));
-    }
-    if (url && c.lastAutoErr) rows.push(row('Last attempt', `failed ${fxAgo(Date.now() - (c.lastAutoTryAt || Date.now()))} — ${escHtml(c.lastAutoErr)}`, 'fx-bad'));
-    rows.push(row('Anchor USD/INR', `₹${bank.toFixed(2)}`));
-    rows.push(row('Multiplier', `×${mult.toFixed(4)} (${mult >= 1 ? '+' : ''}${((mult - 1) * 100).toFixed(2)}% vs bank)`));
-    if (usdtPegStatus.warned) rows.push(row('USDT peg', `⚠ ~${usdtPegStatus.impliedUsdt.toFixed(3)} (${usdtPegStatus.devPct >= 0 ? '+' : ''}${usdtPegStatus.devPct.toFixed(2)}%) vs ${escHtml(usdtPegStatus.detail)}`, 'fx-bad'));
-    return `<div class="fx-head"><div><div class="fx-big">₹${(bank * mult).toFixed(2)}</div><div class="fx-sub">USDT/INR rate in use</div></div><span class="fx-pill" style="--c:${pill[1]}">${pill[0]}</span></div>${rows.join('')}`;
+    const c = getFxCache(), bank = fxRateForDate(null);
+    const tickerUrl = VENUE_WORKER ? `${VENUE_WORKER}/coindcx-ticker` : '';
+    const eff = getActiveUsdtInr();
+    const csxR = typeof getCsxUsdtRate === 'function' ? getCsxUsdtRate() : null;
+    const dcxR = typeof getDcxUsdtRate === 'function' ? getDcxUsdtRate() : null;
+    const st = fxAutoStatus();
+    const isManual = !!c.manual;
+
+    const pill = isManual
+     ? ['Manual', 'var(--accent)']
+     : ({ fresh: ['Auto', 'var(--buy)'], delayed: ['Delayed', 'var(--trim)'], stale: ['Stale', 'var(--sell)'], never: ['Not synced', 'var(--trim)'], off: ['Bank only', 'var(--muted)'] })[st.state] || ['Auto', 'var(--buy)'];
+
+    const sourceNames = {
+     'CSX & DCX live average': 'Average of CoinSwitch & CoinDCX',
+     'CoinSwitch live stream': 'CoinSwitch rate',
+     'CoinDCX ticker': 'CoinDCX rate',
+     'CoinDCX order book': 'CoinDCX rate'
+    };
+    const modeLabel = isManual
+     ? 'Manual override'
+     : (sourceNames[c.autoSource] || (c.lastAutoRate > 0 ? 'Saved exchange rate' : 'Bank forex fallback'));
+
+    const csxBook = inrBooks?.csx?.get('USDT');
+    const csxTime = csxBook?.at ? fxAgo(Date.now() - csxBook.at) : 'live';
+    const csxStatus = csxR
+     ? `<span style="color:var(--buy)">Live Mid · ${csxTime}</span>`
+     : (venueErr?.csx ? `<span style="color:var(--sell)">${escHtml(venueErr.csx)}</span>` : `<span style="color:var(--muted)">${basesForVenue('csx').size ? 'Connecting…' : 'Idle (no CSX coin)'}</span>`);
+
+    const dcxTime = dcxLatestUsdt?.fetchedAt ? fxAgo(Date.now() - dcxLatestUsdt.fetchedAt) : 'live';
+    const dcxLink = tickerUrl ? ` <a href="${escHtml(tickerUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none">↗</a>` : '';
+    const dcxStatus = dcxR
+     ? `<span style="color:var(--buy)">Ticker Last · ${dcxTime}</span>${dcxLink}`
+     : (c.lastAutoRate
+        ? `<span style="color:var(--accent)">Saved · ${c.lastAutoAt ? fxAgo(Date.now() - c.lastAutoAt) : 'synced'}</span>${dcxLink}`
+        : (venueErr?.dcx ? `<span style="color:var(--sell)">${escHtml(venueErr.dcx)}</span>` : '<span style="color:var(--muted)">Offline</span>'));
+
+    const fmtSyncClock = (ts) => {
+     if (!ts) return '';
+     const clock = istDateStr(ts) === istDateStr(Date.now()) ? formatTime(ts) : formatDateTime(ts);
+     return `Synced ${fxAgo(Date.now() - ts)} · ${clock}`;
+    };
+    const syncPart = c.lastAutoAt ? ` · ${fmtSyncClock(c.lastAutoAt)}` : '';
+    const pctVsBank = (bank > 0 && eff > 0) ? ((eff / bank - 1) * 100) : null;
+    const bankPart = pctVsBank != null
+     ? `${pctVsBank >= 0 ? '+' : ''}${pctVsBank.toFixed(2)}% vs bank ₹${bank.toFixed(2)}`
+     : 'Bank USD/INR unavailable';
+
+    const errorHtml = c.lastAutoErr
+     ? `<div class="dx-warn" style="margin-top:6px;font-size:10px;color:var(--sell)">⚠ Sync error (${c.lastAutoTryAt ? fxAgo(Date.now() - c.lastAutoTryAt) : 'recent'}): ${escHtml(c.lastAutoErr)}</div>`
+     : '';
+
+    const pegWarnHtml = usdtPegStatus.warned
+     ? `<div class="dx-warn" style="margin-top:6px;font-size:9.5px">⚠ USDT peg shifted ${usdtPegStatus.devPct >= 0 ? '+' : ''}${usdtPegStatus.devPct.toFixed(2)}% vs ${escHtml(usdtPegStatus.detail)}</div>`
+     : '';
+
+    return `
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+      <div class="fx-card" style="padding:8px 10px;text-align:center">
+       <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;font-weight:700">CoinSwitch</div>
+       <div style="font-size:16px;font-weight:700;font-family:var(--font-mono);margin-top:2px">${csxR ? `₹${csxR.toFixed(2)}` : '—'}</div>
+       <div style="font-size:9px;margin-top:2px">${csxStatus}</div>
+      </div>
+      <div class="fx-card" style="padding:8px 10px;text-align:center">
+       <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;font-weight:700">CoinDCX</div>
+       <div style="font-size:16px;font-weight:700;font-family:var(--font-mono);margin-top:2px">${dcxR ? `₹${dcxR.toFixed(2)}` : (c.lastAutoRate ? `₹${Number(c.lastAutoRate).toFixed(2)}` : '—')}</div>
+       <div style="font-size:9px;margin-top:2px">${dcxStatus}</div>
+      </div>
+     </div>
+     <div class="fx-card" style="padding:10px 12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+       <div>
+        <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;font-weight:700">USDT → INR Conversion</div>
+        <div style="font-size:18px;font-weight:700;font-family:var(--font-mono);margin-top:2px">${eff > 0 ? `1 USDT = ₹${eff.toFixed(2)}` : 'Unavailable'}</div>
+       </div>
+       <span class="fx-pill" style="--c:${pill[1]}">${pill[0]}</span>
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin-top:5px;line-height:1.45">
+       <div style="color:var(--text)">Binance venue: ${modeLabel} · CSX/DCX use own rate</div>
+       <div style="margin-top:2px">${bankPart}${syncPart}</div>
+      </div>
+      ${errorHtml}
+      ${pegWarnHtml}
+     </div>
+    `;
    }
 
-   async function autoCalibrateUsdtRate({ force = false, silent = false } = {}) {
+   async function autoCalibrateUsdtRate({ force = false, silent = false, bypassThrottle = false } = {}) {
     const now = Date.now();
     const c = getFxCache();
-    if (!getUsdtJsonUrl()) return false;
     if (c.manual && !force) return false;
-    if (!force && now - lastAutoCalibrateAt < 5 * 60000) return false;
+    if (!force && !bypassThrottle && now - lastAutoCalibrateAt < 60000) return false;
     if (autoCalibrateInFlight) return autoCalibrateInFlight;
     lastAutoCalibrateAt = now;
     autoCalibrateInFlight = (async () => {
      try {
-      const bank = (await ensureUsdInrRate()) || fxRateForDate(null);
-      if (!(bank > 0)) throw new Error('Bank USD/INR unavailable');
-      const reading = await fetchIndianExchangeUsdtRate();
-      if (!(reading.price / bank >= 0.85 && reading.price / bank <= 1.5)) throw new Error(`rate ₹${reading.price.toFixed(2)} is implausible vs bank ₹${bank.toFixed(2)} — ignored`);
-      const oldMult = getFxMultiplier();
-      const newMult = reading.price / bank;
-      c.manual = false;
-      c.autoSource = reading.source;
-      c.lastAutoRate = reading.price;
-      c.lastAutoAt = Date.now();
-      c.lastAutoDataTs = reading.dataTs;
-      c.lastAutoErr = null;
-      if (Math.abs(newMult - oldMult) >= 0.001) {
-       const ratio = newMult / oldMult;
-       c.multiplier = newMult;
-       saveFxCache();
-       updateFxBadge();
-       rescaleCachesByMultiplierRatio(ratio);
-       if (!silent) setActivityStatus(`USDT auto-synced: ₹${reading.price.toFixed(2)} (${reading.source})`, 'ok');
-       return true;
+      ensureUsdInrRate().catch(() => {}); // refresh bank reference without blocking exchange rate sync
+      const csxR = typeof getCsxUsdtRate === 'function' ? getCsxUsdtRate() : null;
+      let dcxR = !force && typeof getDcxUsdtRate === 'function' ? getDcxUsdtRate() : null;
+      let dcxTs = null;
+      if (!(dcxR > 0)) {
+       try {
+        const reading = await fetchIndianExchangeUsdtRate({ force });
+        dcxR = reading.price;
+        dcxTs = reading.dataTs;
+       } catch (e) {
+        if (!(csxR > 0)) throw e;
+       }
       }
-      saveFxCache();
-      updateFxBadge();
-      return false;
+      let targetPrice = null;
+      let targetSource = 'CoinDCX ticker';
+      let targetTs = null;
+      if (csxR > 0 && dcxR > 0) {
+       targetPrice = (csxR + dcxR) / 2;
+       targetSource = 'CSX & DCX live average';
+       targetTs = Date.now();
+      } else if (csxR > 0) {
+       targetPrice = csxR;
+       targetSource = 'CoinSwitch live stream';
+       targetTs = Date.now();
+      } else if (dcxR > 0) {
+       targetPrice = dcxR;
+       targetSource = 'CoinDCX ticker';
+       targetTs = dcxTs ?? dcxLatestUsdt?.dataTs ?? Date.now();
+      } else {
+       throw new Error('No valid USDT/INR rate available');
+      }
+      const bank = fxRateForDate(null);
+      const minBound = bank > 0 ? bank * 0.85 : 50;
+      const maxBound = bank > 0 ? bank * 1.50 : 300;
+      if (!Number.isFinite(targetPrice) || targetPrice <= 0 || targetPrice < minBound || targetPrice > maxBound) {
+       throw new Error(bank > 0 ? `rate ₹${Number(targetPrice).toFixed(2)} implausible vs bank ₹${bank.toFixed(2)}` : `rate ₹${Number(targetPrice).toFixed(2)} outside bounds`);
+      }
+      const rescaled = setActiveUsdtInr(targetPrice, { manual: false, autoSource: targetSource, dataTs: targetTs });
+      if (rescaled && !silent) setActivityStatus(`USDT auto-synced: ₹${targetPrice.toFixed(2)} (${targetSource})`, 'ok');
+      return rescaled;
      } catch (e) {
       c.lastAutoErr = e.name === 'AbortError' ? 'timed out' : (e.message || 'fetch failed');
       c.lastAutoTryAt = Date.now();
@@ -3109,10 +3410,17 @@
     })();
     return autoCalibrateInFlight;
    }
-   /* AUTO_EXCHANGE_USDT_PATCH_END */
 
-   // One rate for every date: old candles, ATH and ATL are Binance USDT values converted at today's rate,
-   // so percentages, RSI and EMAs are pure-USDT and never pick up bank-forex drift.
+   async function ensureActiveUsdtInr() {
+    const cur = getActiveUsdtInr();
+    if (cur > 0) return cur;
+    await Promise.allSettled([
+     autoCalibrateUsdtRate({ silent: true }),
+     ensureUsdInrRate()
+    ]);
+    return getActiveUsdtInr();
+   }
+
    function fxRateForDate() {
     const r = getFxCache().liveRate;
     return r > 0 ? r : null;
@@ -3122,84 +3430,168 @@
     return fxRateForDate();
    }
 
-   function effectiveFxRateForTs(ts) {
-    const base = fxRateForTs(ts);
-    return base > 0 ? base * getFxMultiplier() : null;
+   function effectiveFxRateForTs() {
+    return getActiveUsdtInr();
+   }
+
+   function rescaleSingleCoinCaches(id, newFx, fallbackOldFx = null) {
+    if (!(newFx > 0)) return { px: false, md: false, dc: false, ta: false };
+    const scaleVal = (v, r) => (v != null && isFinite(v)) ? v * r : v;
+    const out = { px: false, md: false, dc: false, ta: false };
+
+    const m = marketDataCache[id];
+    const oldMdFx = (m && !m.notFound && m._fx > 0) ? m._fx : fallbackOldFx;
+    if (oldMdFx > 0 && Math.abs(newFx / oldMdFx - 1) >= 1e-6) {
+     const r = newFx / oldMdFx;
+     if (pricesCache[id] != null && isFinite(pricesCache[id])) {
+      pricesCache[id] = scaleVal(pricesCache[id], r);
+      out.px = true;
+     }
+     if (m && !m.notFound) {
+      m.current_price = scaleVal(m.current_price, r);
+      m.bidInr = scaleVal(m.bidInr, r);
+      m.low_24h = scaleVal(m.low_24h, r);
+      m.high_24h = scaleVal(m.high_24h, r);
+      m.ath = scaleVal(m.ath, r);
+      m.atl = scaleVal(m.atl, r);
+      m.total_volume = scaleVal(m.total_volume, r);
+      m.bidDepthInr = scaleVal(m.bidDepthInr, r);
+      m.askDepthInr = scaleVal(m.askDepthInr, r);
+      m._fx = newFx;
+      out.md = true;
+     }
+    } else if (m && !m.notFound && !(m._fx > 0)) {
+     m._fx = newFx;
+    }
+
+    const d = dayCandleCache[id];
+    if (d && !d.invalid) {
+     const oldDFx = d._fx > 0 ? d._fx : fallbackOldFx;
+     if (oldDFx > 0 && Math.abs(newFx / oldDFx - 1) >= 1e-6) {
+      const r = newFx / oldDFx;
+      d.open = scaleVal(d.open, r);
+      d.high = scaleVal(d.high, r);
+      d.low = scaleVal(d.low, r);
+      d._fx = newFx;
+      out.dc = true;
+     } else if (!(d._fx > 0)) {
+      d._fx = newFx;
+     }
+    }
+
+    const t = taCache[id];
+    if (t) {
+     const oldTFx = t._fx > 0 ? t._fx : fallbackOldFx;
+     if (oldTFx > 0 && Math.abs(newFx / oldTFx - 1) >= 1e-6) {
+      const r = newFx / oldTFx;
+      t.emaLong = scaleVal(t.emaLong, r);
+      t.rollingLow = scaleVal(t.rollingLow, r);
+      t.rollingHigh = scaleVal(t.rollingHigh, r);
+      if (Array.isArray(t.closes)) t.closes = t.closes.map(v => scaleVal(v, r));
+      if (Array.isArray(t.highs)) t.highs = t.highs.map(v => scaleVal(v, r));
+      if (Array.isArray(t.lows)) t.lows = t.lows.map(v => scaleVal(v, r));
+      if (t.year) { t.year.high = scaleVal(t.year.high, r); t.year.low = scaleVal(t.year.low, r); }
+      if (t.win180Ext) { t.win180Ext.high = scaleVal(t.win180Ext.high, r); t.win180Ext.low = scaleVal(t.win180Ext.low, r); }
+      t._fx = newFx;
+      out.ta = true;
+     } else if (!(t._fx > 0)) {
+      t._fx = newFx;
+     }
+    }
+
+    return out;
+   }
+
+   function syncCoinFx(id, fallbackOldFx = null) {
+    const targetFx = fxForCoin(id);
+    if (!(targetFx > 0)) return false;
+    const oldFx = fallbackOldFx || getActiveUsdtInr();
+    const res = rescaleSingleCoinCaches(id, targetFx, oldFx);
+    if (res.px) savePrices();
+    if (res.md) saveMarketData();
+    if (res.dc) saveDayCandles();
+    if (res.ta) saveTaData();
+    const any = res.px || res.md || res.dc || res.ta;
+    if (any) {
+     recomputeHoldingSignals();
+     updatePricesInTable();
+    }
+    return any;
+   }
+
+   function syncAllCoinFx(fallbackOldFx = null) {
+    const oldFx = fallbackOldFx || getActiveUsdtInr();
+    const allIds = new Set([
+     ...saved.map(s => s.id),
+     ...Object.keys(pricesCache),
+     ...Object.keys(marketDataCache),
+     ...Object.keys(dayCandleCache),
+     ...Object.keys(taCache)
+    ]);
+    let pxC = false, mdC = false, dcC = false, taC = false;
+    for (const id of allIds) {
+     const targetFx = fxForCoin(id);
+     if (!(targetFx > 0)) continue;
+     const r = rescaleSingleCoinCaches(id, targetFx, oldFx);
+     if (r.px) pxC = true;
+     if (r.md) mdC = true;
+     if (r.dc) dcC = true;
+     if (r.ta) taC = true;
+    }
+    if (pxC) savePrices();
+    if (mdC) saveMarketData();
+    if (dcC) saveDayCandles();
+    if (taC) saveTaData();
+    const any = pxC || mdC || dcC || taC;
+    if (any) {
+     recomputeHoldingSignals();
+     updatePricesInTable();
+    }
+    return any;
    }
 
    function rescaleCachesByMultiplierRatio(ratio) {
     if (!(ratio > 0) || Math.abs(ratio - 1) < 1e-9) return;
-    const scaleVal = (v) => (v != null && isFinite(v)) ? v * ratio : v;
-    Object.keys(pricesCache).forEach(id => { pricesCache[id] = scaleVal(pricesCache[id]); });
-    Object.keys(marketDataCache).forEach(id => {
-     const m = marketDataCache[id];
-     if (!m || m.notFound) return;
-     m.current_price = scaleVal(m.current_price);
-     m.low_24h = scaleVal(m.low_24h);
-     m.high_24h = scaleVal(m.high_24h);
-     m.ath = scaleVal(m.ath);
-     m.atl = scaleVal(m.atl);
-     m.total_volume = scaleVal(m.total_volume);
-     m.bidDepthInr = scaleVal(m.bidDepthInr);
-     m.askDepthInr = scaleVal(m.askDepthInr);
-    });
-    Object.keys(dayCandleCache).forEach(id => {
-     const d = dayCandleCache[id];
-     if (!d || d.invalid) return;
-     d.open = scaleVal(d.open);
-     d.high = scaleVal(d.high);
-     d.low = scaleVal(d.low);
-    });
-    Object.keys(taCache).forEach(id => {
-     const t = taCache[id];
-     if (!t) return;
-     t.emaLong = scaleVal(t.emaLong);
-     t.rollingLow = scaleVal(t.rollingLow);
-     t.rollingHigh = scaleVal(t.rollingHigh);
-     if (Array.isArray(t.closes)) t.closes = t.closes.map(scaleVal);
-     if (Array.isArray(t.highs)) t.highs = t.highs.map(scaleVal);
-     if (Array.isArray(t.lows)) t.lows = t.lows.map(scaleVal);
-     if (t.year) { t.year.high = scaleVal(t.year.high); t.year.low = scaleVal(t.year.low); }
-     if (t.win180Ext) { t.win180Ext.high = scaleVal(t.win180Ext.high); t.win180Ext.low = scaleVal(t.win180Ext.low); }
-    });
-    savePrices();
-    saveMarketData();
-    saveDayCandles();
-    saveTaData();
-    recomputeHoldingSignals();
-    updatePricesInTable();
-    applyCurrentSort();
+    const curAvg = getActiveUsdtInr();
+    syncAllCoinFx(curAvg > 0 ? curAvg / ratio : null);
    }
 
    async function openFxCalibrationDialog() {
-    const bank = (await ensureUsdInrRate()) || fxRateForDate(null);
-    const bankNow = () => fxRateForDate() || bank; // the anchor can change while the dialog is open (Sync now)
-    if (!(bank > 0)) { setActivityStatus('Live bank USD/INR rate unavailable right now.', 'warn'); return; }
-    const url = getUsdtJsonUrl();
-    const syncLabel = () => getFxCache().manual ? '⟳ Resume auto-sync' : '⟳ Sync now';
+    ensureUsdInrRate().catch(() => {});
+    const bankNow = () => fxRateForDate(null);
+    if (!getFxCache().manual && typeof getCsxUsdtRate === 'function' && getCsxUsdtRate() > 0 && typeof getDcxUsdtRate === 'function' && getDcxUsdtRate() > 0 && getFxCache().autoSource !== 'CSX & DCX live average') {
+     await autoCalibrateUsdtRate({ bypassThrottle: true, silent: true });
+    }
+    const syncLabel = () => getFxCache().manual ? '⟳ Resume Auto' : '⟳ Sync now';
+    const effInit = getActiveUsdtInr();
+    const bankInit = bankNow();
+    const initVal = (getFxCache().manual && effInit > 0) ? effInit.toFixed(2) : '';
+    const phVal = effInit > 0 ? ('e.g. ' + effInit.toFixed(2)) : 'e.g. 100.50';
     const bodyHtml = `
-     <div class="fx-card" id="fxCard">${fxCardHTML()}</div>
-     <div class="dlg-chips" style="margin-top:8px">${url ? `<button type="button" class="dlg-chip" id="dlgFxSync">${syncLabel()}</button>` : ''}<button type="button" class="dlg-chip" id="dlgFxReset">Fill bank forex ₹${bank.toFixed(2)}</button></div>
+     <div id="fxCard">${fxCardHTML()}</div>
+     <div class="dlg-chips" style="margin-top:8px"><button type="button" class="dlg-chip" id="dlgFxSync">${syncLabel()}</button></div>
      <div class="dlg-field" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">
-      <label class="dlg-label" for="dlgFxRate">Manual rate (pauses auto-sync)</label>
-      <div class="dlg-input" id="dlgFxRateWrap"><span class="dlg-prefix">₹</span><input id="dlgFxRate" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${(bank * getFxMultiplier()).toFixed(2)}" aria-describedby="dlgFxHint dlgFxErr"></div>
+      <label class="dlg-label" for="dlgFxRate">Override manually (optional)</label>
+      <div class="dlg-input" id="dlgFxRateWrap"><span class="dlg-prefix">₹</span><input id="dlgFxRate" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="${phVal}" value="${initVal}" aria-describedby="dlgFxHint dlgFxErr"></div>
+      <div class="dlg-chips" style="margin-top:6px"${bankInit > 0 ? '' : ' hidden'}><button type="button" class="dlg-chip" id="dlgFxReset">Use bank (₹${bankInit > 0 ? bankInit.toFixed(2) : '—'})</button></div>
       <div class="dlg-hint" id="dlgFxHint"></div>
       <div class="dlg-err" id="dlgFxErr" role="alert"></div>
      </div>
-     <p class="dlg-note">Prices use <code>USDT price × bank USD/INR × multiplier</code>. Freshness: fresh ≤ 45 min, delayed ≤ 2 h, stale beyond. Targets and DCA logs are untouched.</p>`;
+     <p class="dlg-note">Applies to Binance INR prices &amp; charts only. Targets and DCA logs stay in INR.</p>`;
     const entered = await openDialog({
      title: 'USDT / INR rate',
      bodyHtml,
-     okLabel: 'Save manual rate',
+     okLabel: 'Apply manual',
      onReady: () => {
       const inp = dlgEl('dlgFxRate'), hint = dlgEl('dlgFxHint');
       const syncBtn = dlgEl('dlgFxSync'), resetBtn = dlgEl('dlgFxReset');
       const updateHint = () => {
        const raw = inp.value.replace(/[₹,\s]/g, '');
        const v = /^(\d+\.?\d*|\.\d+)$/.test(raw) ? Number(raw) : NaN;
-       if (!(v > 0)) { hint.textContent = ''; return; }
-       const m = v / bankNow();
-       hint.textContent = Math.abs(m - 1) < 0.0005 ? 'Matches bank forex (×1.000)' : `Multiplier ×${m.toFixed(4)} (${m >= 1 ? '+' : ''}${((m - 1) * 100).toFixed(2)}% vs bank forex)`;
+       const b = bankNow();
+       if (!(v > 0) || !(b > 0)) { hint.textContent = ''; return; }
+       const m = v / b;
+       hint.textContent = Math.abs(m - 1) < 0.0005 ? 'Matches bank forex (no premium)' : `${m >= 1 ? '+' : ''}${((m - 1) * 100).toFixed(2)}% vs bank forex`;
       };
       inp.addEventListener('input', () => { dlgSetError('dlgFxRate', ''); updateHint(); });
       updateHint();
@@ -3209,19 +3601,32 @@
        await autoCalibrateUsdtRate({ force: true });
        const card = dlgEl('fxCard');
        if (card) card.innerHTML = fxCardHTML();
-       inp.value = (bankNow() * getFxMultiplier()).toFixed(2);
+       inp.value = '';
+       const effNow = getActiveUsdtInr();
+       inp.placeholder = effNow > 0 ? ('e.g. ' + effNow.toFixed(2)) : 'e.g. 100.50';
        updateHint();
        syncBtn.textContent = syncLabel();
        syncBtn.disabled = false;
       });
-      resetBtn.addEventListener('click', () => { inp.value = bankNow().toFixed(2); dlgSetError('dlgFxRate', ''); updateHint(); });
+      if (resetBtn) resetBtn.addEventListener('click', () => {
+       const b = bankNow();
+       if (!(b > 0)) return;
+       inp.value = b.toFixed(2);
+       dlgSetError('dlgFxRate', '');
+       updateHint();
+      });
      },
      validate: () => {
       const inp = dlgEl('dlgFxRate');
       const raw = (inp?.value || '').replace(/[₹,\s]/g, '');
+      if (!raw) {
+       dlgSetError('dlgFxRate', 'Enter a custom rate to override, or tap Cancel');
+       inp?.focus({ preventScroll: true });
+       return { ok: false };
+      }
       const v = /^(\d+\.?\d*|\.\d+)$/.test(raw) ? Number(raw) : NaN;
       if (!(v > 0) || !isFinite(v)) {
-       dlgSetError('dlgFxRate', 'Enter a valid positive INR rate, e.g. 104.50');
+       dlgSetError('dlgFxRate', 'Enter a valid positive INR rate, e.g. 100.65');
        inp?.focus({ preventScroll: true });
        return { ok: false };
       }
@@ -3229,17 +3634,10 @@
      }
     });
     if (!(entered > 0)) return;
-    const oldMult = getFxMultiplier();
-    if (Math.abs(entered - bankNow() * oldMult) < 0.005) return; // unchanged — keep auto-sync running
-    const bankAtSave = bankNow();
-    const newMult = Math.abs(entered - bankAtSave) < 0.01 ? 1 : (entered / bankAtSave);
-    const c = getFxCache();
-    c.multiplier = newMult;
-    c.manual = true;
-    saveFxCache();
-    updateFxBadge();
-    rescaleCachesByMultiplierRatio(newMult / oldMult);
-    setActivityStatus(newMult === 1 ? `Manual: bank forex ₹${bank.toFixed(2)} — auto-sync paused.` : `Manual USDT/INR ₹${entered.toFixed(2)} (×${newMult.toFixed(3)}) — auto-sync paused.`, 'ok');
+    setActiveUsdtInr(entered, { manual: true });
+    const b = bankNow();
+    const isParity = b > 0 && Math.abs(entered - b) < 0.01;
+    setActivityStatus(isParity ? `Manual: bank forex ₹${b.toFixed(2)} — auto-sync paused.` : `Manual USDT/INR ₹${entered.toFixed(2)} — auto-sync paused.`, 'ok');
    }
 
    function rebuildSymbolIndexGlobal() {
@@ -3250,125 +3648,63 @@
     });
    }
 
-   const ATH_CACHE_KEY = 'binance_ath_cache';
-   const ATH_TTL_MS = 7 * 24 * 60 * 60000;
-   const ATH_REFRESH_TOL = 5e-4;
-   let athCacheMem = null;
-   let athBatchInFlight = false;
+   function resolveAthAtlForId(id, baseSym, binUsdt, curInr, usdInr, prevMd) {
+    const mk = mcapMarketOf(baseSym);
+    const effFx = fxForCoin(id) || usdInr;
+    const yr = taCache[id]?.year;
 
-   function getAthCache() {
-    if (!athCacheMem) athCacheMem = loadJSON(ATH_CACHE_KEY, {});
-    return athCacheMem;
-   }
-
-   function saveAthCache() {
-    if (athCacheMem) lsSet(ATH_CACHE_KEY, JSON.stringify(athCacheMem));
-   }
-
-   async function fetchBinanceAthAtl(id) {
-    const { res: wRes } = await binanceFetch(`/api/v3/klines?symbol=${encodeURIComponent(id)}&interval=1w&limit=1000`, { timeoutMs: 10000 });
-    const wk = await wRes.json();
-    if (!Array.isArray(wk) || !wk.length) return null;
-    let maxK = wk[0], minK = wk[0];
-    for (const k of wk) {
-     if (Number(k[2]) > Number(maxK[2])) maxK = k;
-     if (Number(k[3]) < Number(minK[3])) minK = k;
+    let bestAth = (mk?.ath > 0 && effFx > 0) ? mk.ath * effFx : (prevMd && !prevMd.notFound && prevMd.ath > 0 ? prevMd.ath : null);
+    let bestAthDate = (mk?.ath > 0) ? mk.athDate : (prevMd && !prevMd.notFound ? prevMd.ath_date : null);
+    if (yr?.high > 0 && (bestAth == null || yr.high > bestAth)) {
+     bestAth = yr.high;
+     bestAthDate = yr.highDaysAgo != null ? new Date(Date.now() - yr.highDaysAgo * 86400000).toISOString().slice(0, 10) : bestAthDate;
     }
-    const [dHigh, dLow] = await Promise.all([
-     binanceFetch(`/api/v3/klines?symbol=${encodeURIComponent(id)}&interval=1d&startTime=${maxK[0]}&endTime=${maxK[6]}&limit=10`, { timeoutMs: 8000 }).then(r => r.res.json()),
-     binanceFetch(`/api/v3/klines?symbol=${encodeURIComponent(id)}&interval=1d&startTime=${minK[0]}&endTime=${minK[6]}&limit=10`, { timeoutMs: 8000 }).then(r => r.res.json())
-    ]);
-    let exactHigh = maxK, exactLow = minK;
-    if (Array.isArray(dHigh)) for (const k of dHigh) if (Number(k[2]) >= Number(exactHigh[2])) exactHigh = k;
-    if (Array.isArray(dLow)) for (const k of dLow) if (Number(k[3]) <= Number(exactLow[3])) exactLow = k;
+    if (curInr != null && curInr > 0 && (bestAth == null || curInr > bestAth)) {
+     bestAth = curInr;
+     bestAthDate = new Date().toISOString();
+    }
+    const athPct = (bestAth > 0 && curInr != null) ? ((curInr - bestAth) / bestAth) * 100 : null;
+
+    let bestAtl = (mk?.atl > 0 && effFx > 0) ? mk.atl * effFx : (prevMd && !prevMd.notFound && prevMd.atl > 0 ? prevMd.atl : null);
+    let bestAtlDate = (mk?.atl > 0) ? mk.atlDate : (prevMd && !prevMd.notFound ? prevMd.atl_date : null);
+    if (yr?.low > 0 && (bestAtl == null || yr.low < bestAtl)) {
+     bestAtl = yr.low;
+     bestAtlDate = yr.lowDaysAgo != null ? new Date(Date.now() - yr.lowDaysAgo * 86400000).toISOString().slice(0, 10) : bestAtlDate;
+    }
+    if (curInr != null && curInr > 0 && (bestAtl == null || curInr < bestAtl)) {
+     bestAtl = curInr;
+     bestAtlDate = new Date().toISOString();
+    }
+
     return {
-     binAthUsd: Number(exactHigh[2]),
-     binAthDate: new Date(exactHigh[0]).toISOString().slice(0, 10),
-     binAtlUsd: Number(exactLow[3]),
-     binAtlDate: new Date(exactLow[0]).toISOString().slice(0, 10),
-     binListDate: new Date(wk[0][0]).toISOString().slice(0, 10),
-     fetchedAt: Date.now()
+     ath: bestAth,
+     ath_date: bestAthDate,
+     ath_change_percentage: athPct,
+     atl: bestAtl,
+     atl_date: bestAtlDate,
+     list_date: prevMd?.list_date ?? null
     };
    }
 
-   function resolveAthAtlForId(id, baseSym, binUsdt, curInr, usdInr, prevMd) {
-    const athCache = getAthCache();
-    const entry = athCache[id] || null;
-    const mult = getFxMultiplier();
-    let bestAth = null;
-    let bestAthDate = null;
-    if (entry && entry.binAthUsd > 0) {
-     const fxB = (fxRateForDate() || usdInr) * mult;
-     if (fxB > 0) { bestAth = entry.binAthUsd * fxB; bestAthDate = entry.binAthDate; }
-    }
-    if (bestAth == null && prevMd && !prevMd.notFound && prevMd.ath > 0) {
-     bestAth = prevMd.ath; bestAthDate = prevMd.ath_date;
-    }
-    if (bestAth != null && curInr != null && curInr > bestAth) {
-     bestAth = curInr; bestAthDate = new Date().toISOString();
-    }
-    const athPct = (bestAth > 0 && curInr != null) ? ((curInr - bestAth) / bestAth) * 100 : null;
-    let bestAtl = null;
-    let bestAtlDate = null;
-    if (entry && entry.binAtlUsd > 0) {
-     const fxL = (fxRateForDate() || usdInr) * mult;
-     if (fxL > 0) { bestAtl = entry.binAtlUsd * fxL; bestAtlDate = entry.binAtlDate; }
-    }
-    if (bestAtl == null && prevMd && !prevMd.notFound && prevMd.atl > 0) {
-     bestAtl = prevMd.atl; bestAtlDate = prevMd.atl_date;
-    }
-    if (bestAtl != null && curInr != null && curInr > 0 && curInr < bestAtl) {
-     bestAtl = curInr; bestAtlDate = new Date().toISOString();
-    }
-    return { ath: bestAth, ath_date: bestAthDate, ath_change_percentage: athPct, atl: bestAtl, atl_date: bestAtlDate, list_date: entry?.binListDate ?? prevMd?.list_date ?? null };
-   }
-   
-   async function ensureAthAtlForIds(ids) {
-    if (athBatchInFlight || !Array.isArray(ids) || !ids.length) return;
-    const athCache = getAthCache();
-    const usdInr = getFxCache().liveRate || null;
-    const need = ids.filter(id => {
-     const e = athCache[id];
-     if (!e || !e.fetchedAt || (Date.now() - e.fetchedAt) > ATH_TTL_MS) return true;
-     return false;
-    });
-    if (!need.length) return;
-    athBatchInFlight = true;
+   function refreshAthAtlFromMcap() {
     let changed = false;
-    const epoch = dataEpoch;
-    try {
-     for (const id of need) {
-      try {
-       let e = athCache[id];
-       if (!e || !e.fetchedAt || (Date.now() - e.fetchedAt) > ATH_TTL_MS) {
-        e = await fetchBinanceAthAtl(id);
-        if (epoch !== dataEpoch) break; // data was cleared while this request was in flight
-        if (e) { athCache[id] = e; saveAthCache(); }
-       }
-       const baseSym = id.replace(/USDT$/, '');
-       const curInr = pricesCache[id] ?? marketDataCache[id]?.current_price ?? null;
-       const binUsdt = (curInr > 0 && usdInr > 0) ? curInr / (usdInr * getFxMultiplier()) : null;
-       const prevMd = marketDataCache[id];
-       if (prevMd && !prevMd.notFound) {
-        const res = resolveAthAtlForId(id, baseSym, binUsdt, curInr, usdInr, prevMd);
-        marketDataCache[id] = { ...prevMd, ...res };
-        changed = true;
-       }
-      } catch (err) {
-       if ((err.message || '').includes('429') || (err.message || '').includes('418')) break;
-      }
-      await new Promise(r => setTimeout(r, 100));
+    for (const item of saved) {
+     const prevMd = marketDataCache[item.id];
+     if (!prevMd || prevMd.notFound) continue;
+     const curInr = pricesCache[item.id] ?? prevMd.current_price ?? null;
+     const res = resolveAthAtlForId(item.id, item.symbol, null, curInr, fxForCoin(item.id), prevMd);
+     if (res.ath !== prevMd.ath || res.atl !== prevMd.atl || res.ath_date !== prevMd.ath_date || res.atl_date !== prevMd.atl_date) {
+      marketDataCache[item.id] = { ...prevMd, ...res };
+      changed = true;
      }
-     if (changed && epoch === dataEpoch) {
-      saveMarketData();
-      recomputeHoldingSignals();
-      updatePricesInTable();
-     }
-    } finally {
-     athBatchInFlight = false;
+    }
+    if (changed) {
+     saveMarketData();
+     recomputeHoldingSignals();
+     updatePricesInTable();
     }
    }
-   
+
    const PRICE_REFRESH_INTERVAL = 25000;
    const STALE_PRICE_MS = 35000;
    const API_RECHECK_INTERVAL = 5000;
@@ -3392,7 +3728,7 @@
    const VOL_MEDIAN_DAYS = 30;
    // CoinGecko per-coin liquidity (global volume, any venue). Turnover = volume ÷ market cap per day, so it scales with the coin's size;
    // the ratio compares the last 7 days with the coin's own prior ~80-day median. Defaults — tune from the checklist values.
-   const CG_TURNOVER_THIN = 0.002, CG_TURNOVER_DEAD = 0.0005, CG_FADING_RATIO = 0.35, CG_COLLAPSE_RATIO = 0.10;
+   const CG_TURNOVER_THIN = 0.002, CG_TURNOVER_DEAD = 0.0005, CG_FADING_RATIO = 0.35, CG_COLLAPSE_RATIO = 0.10, CG_FADING_CEIL_USD = 5000000;
    const VOL_EXIT_DAYS = 3; // volume-based EXIT needs this many consecutive closed days of dead volume (plus today)
    const ABSOLUTE_DEAD_VOLUME = 100000;
    const SPREAD_RISK_PCT = 1.5;
@@ -3501,7 +3837,7 @@
    // were originally calibrated against — clamped so an illiquid/outlier reading can't blow them out.
    const VOL_SCALE_REF_PCT = 3;
    const VOL_SCALE_MIN = 0.6;
-   const VOL_SCALE_MAX = 1.8;
+   const VOL_SCALE_MAX = 1.4;
    const ATH_TIER_ABS_FLOOR_PCT = -95; // beyond this a coin's likely dead/delisted, not "still watching"
    const ATH_TIER_ABS_CEIL_PCT = -12; // watch tier shouldn't fire this close to ATH even for a very calm coin
    const REF_LOW_RSI_MARGIN = 0;
@@ -3594,23 +3930,86 @@
    // Market-cap rank (CoinGecko top DISCOVER_TOP_N by mcap, stablecoins removed). One loader serves both the
    // Discover universe and the expanded-row rank. Cached 6h; rank is the true CoinGecko rank, so removing a
    // stablecoin leaves a gap instead of shifting the other ranks.
-   const MCAP_CACHE_KEY = 'mcap_rank_cache_v4';
+   const MCAP_CACHE_KEY = 'mcap_rank_cache_v6';
    // Optional free CoinGecko Demo key: kept only in this browser's storage (never in the page source) and sent only to CoinGecko.
    // With it the calls are faster and rarely rate-limited; without it everything still works, just paced more slowly.
    const CG_KEY_STORE = 'cg_demo_key';
    const cgKey = () => { try { return (localStorage.getItem(CG_KEY_STORE) || '').trim(); } catch (e) { return ''; } };
-   const cgGet = url => fetchWithTimeout(url, 10000, cgKey() ? { 'x-cg-demo-api-key': cgKey() } : undefined);
-   const MCAP_TTL_MS = 6 * 3600000;
+   let cgCooldownUntil = 0; // after a 429 every CoinGecko call waits, instead of the loaders hammering it in parallel
+   const cgGet = async url => {
+    if (navigator.onLine === false) throw new Error('OFFLINE');
+    if (Date.now() < cgCooldownUntil) throw new Error('COOLDOWN');
+cgCountCall();
+try { return await fetchWithTimeout(url, 10000, cgKey() ? { 'x-cg-demo-api-key': cgKey() } : undefined); }
+    catch (e) { if (/HTTP_ERROR:(429|418)/.test(String(e?.message))) cgCooldownUntil = Date.now() + 60000; throw e; }
+   };
+
+   // ── Network health: the one place any fetch failure is turned into a clear message ──
+   // Every feed reports here. A failure is logged to the status line once (not on every retry), kept in a per-source table that the
+   // "Recent activity" dialog shows with a retry button, and a "back" message is logged when the feed recovers.
+   const NET_LABEL = { 'cg-markets': 'CoinGecko market list', 'cg-history': 'CoinGecko history', dcx: 'CoinDCX (Worker)', csx: 'CoinSwitch live book' };
+   const NET_HINT = { 'cg-markets': 'using the last saved copy', 'cg-history': 'will retry next load', dcx: 'CoinDCX checks paused', csx: 'CoinSwitch checks paused' };
+   const netHealth = {};
+   const describeFetchError = e => {
+    const msg = String(e?.message || e || ''), code = (/HTTP_ERROR:(\d+)/.exec(msg) || [])[1];
+    if (msg === 'OFFLINE' || navigator.onLine === false) return 'offline';
+    if (msg === 'COOLDOWN') return 'rate-limited, pausing';
+    if (code === '429' || code === '418') return `rate-limited (${code})`;
+    if (code === '403') return 'blocked (403)';
+    if (code === '404') return 'not found (404)';
+    if (code && +code >= 500) return `server error (${code})`;
+    if (code) return `HTTP ${code}`;
+    if (e?.name === 'AbortError') return 'timeout';
+    if (e?.name === 'SyntaxError') return 'bad reply (not JSON)';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'network or CORS';
+    return msg.slice(0, 40) || 'error';
+   };
+   function netOk(src) {
+    const was = netHealth[src];
+    netHealth[src] = { state: 'ok', at: Date.now() };
+    if (was?.state === 'fail') setActivityStatus(`${NET_LABEL[src]} is back.`, 'ok');
+   }
+   function netFail(src, e) { // returns the short reason so the feature can show it next to its own data
+    const reason = typeof e === 'string' ? e : describeFetchError(e), was = netHealth[src];
+    netHealth[src] = { state: 'fail', reason, at: Date.now(), since: was?.state === 'fail' ? was.since : Date.now() };
+    const quiet = reason.split(' · ').every(r => /offline|rate-limited, pausing/.test(r)); // the price pill covers offline; a cooldown isn't a new failure
+    if (!quiet && (was?.state !== 'fail' || was.reason !== reason)) setActivityStatus(`${NET_LABEL[src]}: ${reason} — ${NET_HINT[src]}.`, 'warn');
+    return reason;
+   }
+   function netSourcesHTML() {
+    const t = ms => new Date(ms).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+    const rows = Object.keys(NET_LABEL).filter(k => netHealth[k]).map(k => {
+     const h = netHealth[k];
+     return `<div class="sl-log-row ${h.state === 'fail' ? 'error' : 'ok'}"><span class="sl-log-dot"></span><span class="sl-log-t">${t(h.at)}</span><span class="sl-log-m">${escHtml(NET_LABEL[k])}: ${h.state === 'fail' ? escHtml(h.reason) + ' since ' + t(h.since) : 'working'}</span></div>`;
+    });
+    return `<div class="dlg-msg" style="margin:12px 0 6px">Data feeds</div>`
+     + (rows.length ? `<div class="sl-log-list">${rows.join('')}</div>` : '<p class="dlg-msg">No feed problems reported this session.</p>')
+     + `<p class="dlg-msg">CoinGecko calls this month on this device: <b>${cgUsage?.n ?? 0}</b> (Demo plan cap 10,000 a month, shared with your other devices and the bot).</p>`
+     + `<div class="dlg-chips"><button type="button" class="dlg-chip" id="dlgRetryNetBtn">Retry feeds now</button></div>`;
+   }
+   function netRetryAll() {
+    cgCooldownUntil = 0;
+    dcxBackoffUntil = 0;
+    loadMcapRanks().then(() => { refreshAthAtlFromMcap(); return loadCgLiquidity(); }).then(changed => { if (changed) { recomputeHoldingSignals(); updatePricesInTable(); } }).catch(() => {});
+    venueResume();
+    autoCalibrateUsdtRate({ silent: true });
+   }
+   function initNetHealth() { window.addEventListener('online', () => { setActivityStatus('Back online — refreshing data feeds…', 'info'); netRetryAll(); }); }
+   // The one shape kept from a CoinGecko markets row: liquidity (vol, mcap), supply and dilution (circ, total, max, fdv) and ATH (USD).
+   const cgMarketRow = r => ({ id: r?.id, rk: Number(r?.market_cap_rank) || null, vol: Number(r?.total_volume), mcap: Number(r?.market_cap),
+    circ: Number(r?.circulating_supply), total: Number(r?.total_supply), max: Number(r?.max_supply), fdv: Number(r?.fully_diluted_valuation),
+    ath: Number(r?.ath), athDate: r?.ath_date || null, atl: Number(r?.atl), atlDate: r?.atl_date || null });
+   const MCAP_TTL_MS = 24 * 3600000; // the 250-row list is the heaviest CoinGecko call; ranks, supply and ATH don't need to be fresher than a day
    const MCAP_FETCH_N = 250; // one CoinGecko call returns up to 250, so ranks beyond the Discover top 100 cost nothing extra
    let mcapRankMap = null; // Map<BASE, rank>; null = not loaded (fetch failed and no cache)
-   let mcapMarketMap = null; // Map<BASE, {id, vol, mcap}> from the same CoinGecko call: coin id, global 24h volume and market cap (USD)
+   let mcapMarketMap = null; // Map<BASE, row> from the same CoinGecko call (see cgMarketRow): id, rank, volume, market cap, supply, FDV, ATH
    let mcapLoadInFlight = null;
    const mcapMarketOf = base => mcapMarketMap ? (mcapMarketMap.get(String(base || '').toUpperCase()) ?? null) : null;
    const mcapRankOf = base => mcapRankMap ? (mcapRankMap.get(String(base || '').toUpperCase()) ?? null) : null;
    function loadMcapRanks() {
     if (mcapLoadInFlight) return mcapLoadInFlight;
     mcapLoadInFlight = (async () => {
-     for (const k of ['mcap_rank_cache_v2', 'mcap_rank_cache_v3']) { try { localStorage.removeItem(k); } catch (e) {} }
+     for (const k of ['mcap_rank_cache_v2', 'mcap_rank_cache_v3', 'mcap_rank_cache_v4', 'mcap_rank_cache_v5']) { try { localStorage.removeItem(k); } catch (e) {} }
      const cached = loadJSON(MCAP_CACHE_KEY, { at: 0, ranks: [], mk: [], tried: [] });
      const fresh = cached.ranks.length && (Date.now() - (cached.at || 0)) < MCAP_TTL_MS;
      let ranks = fresh ? cached.ranks : null;
@@ -3631,11 +4030,13 @@
         if (!base || !(rank > 0) || rank > MCAP_FETCH_N || seen.has(base) || STABLECOIN_BASES.has(base) || base === 'USDT') continue;
         seen.add(base); // sorted by mcap, so the first entry per symbol is the largest
         ranks.push([base, rank]);
-        mk.push([base, { id: r.id, vol: Number(r.total_volume), mcap: Number(r.market_cap) }]);
+        mk.push([base, cgMarketRow(r)]);
        }
        at = Date.now();
-      } catch (e) {
-       ranks = cached.ranks.length ? cached.ranks : null; // stale cache beats nothing
+netOk('cg-markets');
+} catch (e) {
+netFail('cg-markets', e);
+ranks = cached.ranks.length ? cached.ranks : null; // stale cache beats nothing
        mk = cached.mk || [];
       }
      }
@@ -3651,12 +4052,12 @@
         const best = {};
         for (const r of rows) { // a symbol can belong to several coins: keep the one with the largest mcap (lowest rank)
          const b = String(r?.symbol || '').toUpperCase(), rk = Number(r?.market_cap_rank);
-         if (b && rk > 0 && !(best[b]?.rk <= rk)) best[b] = { rk, id: r?.id, vol: Number(r?.total_volume), mcap: Number(r?.market_cap) };
+         if (b && rk > 0 && !(best[b]?.rk <= rk)) best[b] = { rk, row: cgMarketRow(r) };
         }
-        for (const b of chunk) { if (best[b]) { mcapRankMap.set(b, best[b].rk); mcapMarketMap.set(b, { id: best[b].id, vol: best[b].vol, mcap: best[b].mcap }); } else tried.add(b); }
-       } catch (e) { break; }
-      }
-      lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRankMap], mk: [...mcapMarketMap], tried: [...tried] }));
+        for (const b of chunk) { if (best[b]) { mcapRankMap.set(b, best[b].rk); mcapMarketMap.set(b, best[b].row); } else tried.add(b); }
+       } catch (e) { netFail('cg-markets', e); break; }
+}
+lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRankMap], mk: [...mcapMarketMap], tried: [...tried] }));
      }
      return mcapRankMap;
     })().finally(() => { mcapLoadInFlight = null; });
@@ -3665,7 +4066,7 @@
    
    const EMA_TREND_LONG = 200;
    
-   const TA_LOGIC_VERSION = 27; // 27: one 90d volatility window for tiers/near-band/DCA gap;  24: stricter last-DCA gap gate (10–20%, scaled at 4× average daily move) shared by holdings signals and diagnostics; 23: holdings gate + Discover share pickRefWindow (qualified window, else closest-to-oversold); 22: add/swing gates use an RSI-qualified low/high (90→180→365d); earlier: ACCUMULATE RSI tightened (10th pct, ceiling 35) + last closed-day RSI must be oversold; overbought band 80-92 (97th pct)
+   const TA_LOGIC_VERSION = 28; // 27: one 90d volatility window for tiers/near-band/DCA gap;  24: stricter last-DCA gap gate (10–20%, scaled at 4× average daily move) shared by holdings signals and diagnostics; 23: holdings gate + Discover share pickRefWindow (qualified window, else closest-to-oversold); 22: add/swing gates use an RSI-qualified low/high (90→180→365d); earlier: ACCUMULATE RSI tightened (10th pct, ceiling 35) + last closed-day RSI must be oversold; overbought band 80-92 (97th pct)
    const TA_FETCH_VERSION = 9; // Binance 1d klines: daily closes + exact intraday wicks in historical INR + last closed days' volume (9)
    
    // Corrupt or missing storage must never stop the page from starting: fall back to an empty value instead of throwing.
@@ -3681,7 +4082,7 @@
    // are re-fetched automatically (prices, TA, market data...), retry once, and otherwise tell the user.
    const lsSetCritical = (key, val) => {
     try { localStorage.setItem(key, val); return true; } catch (e) {}
-    for (const k of ['binance_day_candle', 'binance_market_data', 'binance_prices', 'binance_holding_signals', 'binance_ta_data', 'binance_coin_list', 'mcap_rank_cache_v4', 'cg_liq_hist_v1']) {
+    for (const k of ['binance_day_candle', 'binance_market_data', 'binance_prices', 'binance_holding_signals', 'binance_ta_data', 'binance_coin_list', 'mcap_rank_cache_v6', 'cg_liq_hist_v1']) {
      try { localStorage.removeItem(k); } catch (e) {}
     }
     try { localStorage.setItem(key, val); return true; } catch (e) {}
@@ -3698,8 +4099,17 @@
    // Per-coin liquidity from CoinGecko's 91-day daily history: the last-7-day median volume against the coin's own prior median
    // (is it deteriorating?) and turnover = volume ÷ market cap (is there a market at all, whatever the coin's size?).
    // Cached 24h per held coin and fetched one at a time; a rate limit just stops the batch until the next load.
-   const CG_HIST_KEY = 'cg_liq_hist_v1', CG_HIST_TTL_MS = 24 * 3600000, CG_HIST_GAP_MS = 4000, CG_HIST_GAP_KEY_MS = 2200; // keyless ~15 calls/min; a Demo key allows 30
+   const CG_HIST_KEY = 'cg_liq_hist_v1', CG_HIST_TTL_MS = 24 * 3600000, CG_TRUST_TTL_MS = 7 * 24 * 3600000, CG_HIST_GAP_MS = 4000, CG_HIST_GAP_KEY_MS = 2200; // keyless ~15 calls/min; a Demo key allows 30
    let cgHist = loadJSON(CG_HIST_KEY, {});
+   // CoinGecko calls made from this device this month. The Demo plan's 10,000/month cap is shared with your other devices and the bot.
+   const CG_USAGE_KEY = 'cg_usage_v1';
+   let cgUsage = loadJSON(CG_USAGE_KEY, null);
+   function cgCountCall() {
+    const m = new Date().toISOString().slice(0, 7);
+    if (cgUsage?.m !== m) cgUsage = { m, n: 0 };
+    cgUsage.n++;
+    lsSet(CG_USAGE_KEY, JSON.stringify(cgUsage));
+   }
    { const c = loadJSON(MCAP_CACHE_KEY, null); if (c?.mk?.length) mcapMarketMap = new Map(c.mk); } // last known figures, so the first paint isn't blind
    const medianOf = a => { const x = [...a].sort((p, q) => p - q); return x[Math.floor(x.length / 2)]; };
    function cgLiquidityOf(base) {
@@ -3711,27 +4121,501 @@
      mcap = h.m || mcap;
     }
     if (recent == null || !(recent >= 0)) return null;
-    return { turnover: mcap > 0 ? recent / mcap : null, rel: baseline > 0 ? recent / baseline : null };
+    return { turnover: mcap > 0 ? recent / mcap : null, rel: baseline > 0 ? recent / baseline : null, recentUsd: recent, trust: h?.tr ?? null };
    }
+   const fmtUsd = n => !(n > 0) ? '—' : n >= 1e12 ? `$${(n / 1e12).toFixed(2)}T` : n >= 1e9 ? `$${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(0)}M` : `$${Math.round(n).toLocaleString('en-US')}`;
+   const cgPause = () => new Promise(r => setTimeout(r, cgKey() ? CG_HIST_GAP_KEY_MS : CG_HIST_GAP_MS));
+
+   // Share of a coin's reported 24h volume (top 100 tickers by volume) that sits on CoinGecko "green" venues and is neither stale nor
+   // flagged anomalous. Info only: it shows how much of the turnover figure is believable; it does not change any signal.
+   function cgSupplyOf(base, priceInr, targetInr, rate) {
+    const mk = mcapMarketOf(base);
+    if (!mk) return null;
+    const cap = mk.max > 0 ? mk.max : (mk.total > 0 ? mk.total : null);
+    const circPct = cap && mk.circ > 0 ? mk.circ / cap : null;
+    const mult = priceInr > 0 && targetInr > 0 ? targetInr / priceInr : null;
+    const curMcap = mk.mcap > 0 ? mk.mcap : null;
+    const impliedMcap = curMcap && mult ? curMcap * mult : null;
+    let rank = null, btcMcap = null, top11Mcap = null;
+    if (mcapMarketMap) {
+     const top = [...mcapMarketMap.values()].filter(v => v.rk > 0 && v.rk <= MCAP_FETCH_N && v.mcap > 0).sort((a, b) => a.rk - b.rk);
+     if (top.length) {
+      btcMcap = top[0].mcap;
+      const nonTop10 = top.find(v => v.rk > 10);
+      if (nonTop10) top11Mcap = nonTop10.mcap;
+      if (impliedMcap && impliedMcap >= Math.min(...top.map(v => v.mcap))) {
+       rank = 1 + top.filter(v => v.mcap > impliedMcap).length;
+      }
+     }
+    }
+    const athInr = (rate > 0 && mk.ath > 0) ? mk.ath * rate : null;
+    const tgtVsAth = targetInr > 0 && athInr > 0 ? targetInr / athInr : null;
+    return {
+     circPct,
+     capIsMax: mk.max > 0,
+     curMcap,
+     curRank: mk.rk || null,
+     mult,
+     impliedMcap,
+     rank,
+     btcMcap,
+     top11Mcap,
+     athInr,
+     tgtVsAth
+    };
+   }
+
+   function evalTargetRealism(item, cmp, tgt, fxNow) {
+    if (!item || !(tgt > 0) || !(cmp > 0)) return null;
+    const sup = cgSupplyOf(item.symbol, cmp, tgt, fxNow);
+    if (!sup || !sup.impliedMcap || !sup.curMcap || !sup.mult) return { sup, hasMcap: false, isNo: false };
+    let maxMult = (sup.curRank != null && sup.curRank <= 20) ? 4 : 10;
+    if (sup.btcMcap > 0 && sup.curRank !== 1) maxMult = Math.min(maxMult, sup.btcMcap / sup.curMcap);
+    if (sup.top11Mcap > 0 && (sup.curRank == null || sup.curRank > 20)) maxMult = Math.min(maxMult, sup.top11Mcap / sup.curMcap);
+    if (sup.athInr > 0) maxMult = Math.min(maxMult, Math.max(5, (1.5 * sup.athInr) / cmp));
+    maxMult = Math.max(1, maxMult);
+    const isNo = sup.mult > maxMult;
+    return { sup, hasMcap: true, isNo, maxMult, maxPx: cmp * maxMult, maxMcap: sup.curMcap * maxMult };
+   }
+
+   function targetWarnTag(item, tNum) {
+    const cmp = pricesCache[item.id] ?? marketDataCache[item.id]?.current_price ?? null;
+    const fx = typeof fxForCoin === 'function' ? (fxForCoin(item.id) || 0) : (typeof getActiveUsdtInr === 'function' ? (getActiveUsdtInr() || 0) : 0);
+    const ev = evalTargetRealism(item, cmp, tNum, fx);
+    if (!ev || !ev.hasMcap || !ev.isNo) return '';
+    return '<span style="color:var(--trim);margin-left:4px;font-weight:700" title="Target realistic: No (see details below)">⚠</span>';
+   }
+
    async function loadCgLiquidity() {
     await loadMcapRanks();
     const held = new Set(saved.map(x => String(x.symbol || '').toUpperCase()));
     let changed = false;
     for (const k of Object.keys(cgHist)) if (!held.has(k)) { delete cgHist[k]; changed = true; }
     for (const b of held) {
-     const id = mcapMarketOf(b)?.id;
-     if (!id || (Date.now() - (cgHist[b]?.at || 0)) < CG_HIST_TTL_MS) continue;
+     const id = mcapMarketOf(b)?.id, h = cgHist[b];
+     const stale = (Date.now() - (h?.at || 0)) >= CG_HIST_TTL_MS;
+     if (!id || !stale) continue;
      try {
       const j = await cgGet(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=91&interval=daily`);
-      const col = k => (j?.[k] || []).map(q => Number(q?.[1])).filter(Number.isFinite).slice(0, -1); // drop today's partial day
+      const col = k => (j?.[k] || []).map(q => Number(q?.[1])).filter(Number.isFinite).slice(0, -1);
       const v = col('total_volumes'), m = col('market_caps');
       cgHist[b] = { at: Date.now(), v: v.length >= 14 ? v.slice(-90).map(Math.round) : [], m: Math.round(m[m.length - 1] || 0) };
       changed = true;
-     } catch (e) { break; }
-     await new Promise(r => setTimeout(r, cgKey() ? CG_HIST_GAP_KEY_MS : CG_HIST_GAP_MS));
+     } catch (e) { netFail('cg-history', e); break; }
+     netOk('cg-history');
+     await cgPause();
     }
     if (changed) lsSet(CG_HIST_KEY, JSON.stringify(cgHist));
     return changed;
+   }
+
+   const wait = ms => new Promise(r => setTimeout(r, ms));
+
+   // ── INR execution venues: CoinSwitch PRO and CoinDCX ─────────────────────────────────────────────────────────────────
+   // Binance stays the source for prices and all technical analysis (an empty INR book can't make valid candles). These two Indian INR
+   // order books are the "can I actually trade it" layer: what a typical order really fills at, spread, depth, and guards against
+   // market-buying or swing-selling into a local book that is empty or far from fair value. Live data only; nothing here is saved.
+   const INR_ORDER_SIZE = 1000;          // ₹ walked through the book: a typical order, so a dust order at the top can't set the price
+   const INR_GUARD_PCT = 5;              // a usable INR price this far from Binance fair value holds a buy / swing-sell signal
+   const INR_WIDE_SPREAD_PCT = 5, INR_THIN_BID_DEPTH = 5000; // popup warning thresholds
+   const VENUE_WORKER = 'https://usdt-inr-proxy.waseem-ah-zaki.workers.dev'; // Cloudflare Worker: CoinDCX proxy
+   const CSX_SOCKET = { url: 'wss://ws.coinswitch.co/coinswitchx', path: '/pro/realtime-rates-socket/spot/coinswitchx', lib: 'https://cdn.socket.io/4.7.5/socket.io.min.js' };
+   const VENUES = { csx: 'CoinSwitch', dcx: 'CoinDCX' };
+   const VENUE_FRESH_MS = { csx: 3 * 60000, dcx: 5 * 60000 };
+   // Per-coin venue is 'csx' | 'dcx' | null (null = Binance for that coin).
+   const COIN_VENUE_OK = new Set(['csx', 'dcx']);
+   const inrBooks = { csx: new Map(), dcx: new Map() }; // BASE -> { at, listed, ...bookStats }
+   const venueErr = { csx: null, dcx: null };
+   const basesForVenue = v => new Set(saved.filter(x => x.venue === v && x.symbol).map(x => String(x.symbol).toUpperCase()));
+   function coinVenueOf(id) {
+    const v = portfolioMap[id]?.venue;
+    return COIN_VENUE_OK.has(v) ? v : null;
+   }
+   function setCoinVenue(id, venue) {
+    const item = portfolioMap[id] || saved.find(s => s.id === id);
+    if (!item) return false;
+    const next = COIN_VENUE_OK.has(venue) ? venue : null;
+    if (item.venue === next) return false;
+    item.venue = next;
+    save();
+    buildPortfolioMap();
+    return true;
+   }
+   function cycleCoinVenue(id) {
+    if (!id) return;
+    const cur = coinVenueOf(id);
+    const order = [null, 'csx', 'dcx'];
+    const curIdx = order.indexOf(cur);
+    const next = order[(curIdx + 1) % order.length];
+    if (setCoinVenue(id, next)) {
+      syncCoinFx(id);
+      if (next === 'dcx') { refreshInrVenues(true); setTimeout(dcxSweep, 100); }
+      if (next === 'csx') setTimeout(csxSweep, 100);
+      if (!basesForVenue('csx').size && !csx.pinned) csxPause();
+      recomputeHoldingSignals();
+      applyCurrentSort();
+      updatePricesInTable({ refreshPopupBody: true });
+      const item = portfolioMap[id];
+      const tr = tableBody.querySelector(`tr[data-id="${id}"]`);
+      if (tr && item) expandRowCore(tr, item, true);
+      const label = next ? VENUES[next] : 'Binance';
+      setActivityStatus(`${item?.symbol || id}: holding venue → ${label}`, 'ok');
+    }
+   }
+
+   // One order book -> one set of numbers, whichever venue it came from. Accepts [[price, qty]...] or {"price": "qty"} maps.
+   function normalizeBook(raw) {
+    const side = x => (Array.isArray(x) ? x.map(r => [Number(r?.[0] ?? r?.price), Number(r?.[1] ?? r?.quantity ?? r?.qty)])
+     : Object.entries(x || {}).map(([p, q]) => [Number(p), Number(q)])).filter(([p, q]) => p > 0 && q > 0);
+    return { bids: side(raw?.bids).sort((a, b) => b[0] - a[0]), asks: side(raw?.asks).sort((a, b) => a[0] - b[0]) };
+   }
+   function walkBook(levels, sizeInr) { // volume-weighted fill price for an order worth sizeInr
+    let inr = 0, qty = 0;
+    for (const [p, q] of levels) {
+     const take = Math.min(q, (sizeInr - inr) / p);
+     inr += take * p; qty += take;
+     if (inr >= sizeInr - 1e-9) break;
+    }
+    return qty > 0 ? { vwap: inr / qty, full: inr >= sizeInr - 1e-6 } : { vwap: null, full: false };
+   }
+   function bookStats(raw, size = INR_ORDER_SIZE) {
+    const { bids, asks } = normalizeBook(raw), bb = bids[0], ba = asks[0];
+    const sell = walkBook(bids, size), buy = walkBook(asks, size), total = lv => lv.reduce((t, [p, q]) => t + p * q, 0);
+    const mid = bb && ba ? (bb[0] + ba[0]) / 2 : null;
+    return {
+     bestBid: bb?.[0] ?? null, bestBidQty: bb?.[1] ?? null, bestBidInr: bb ? bb[0] * bb[1] : null,
+     bestAsk: ba?.[0] ?? null, bestAskQty: ba?.[1] ?? null, bestAskInr: ba ? ba[0] * ba[1] : null,
+     usableBid: sell.vwap, usableBidFull: sell.full, usableAsk: buy.vwap, usableAskFull: buy.full,
+     totalBidInr: total(bids), totalAskInr: total(asks),
+     rawSpreadPct: mid ? (ba[0] - bb[0]) / mid * 100 : null,
+     uiSpreadPct: bb && ba ? (ba[0] - bb[0]) / ba[0] * 100 : null
+    };
+   }
+
+   // Fresh data per venue for one coin. listed:false means the venue definitely doesn't list it in INR.
+   function venueView(base) {
+    const b = String(base || '').toUpperCase(), now = Date.now();
+    const pick = k => { const x = inrBooks[k].get(b); return x && x.listed !== false && now - x.at < VENUE_FRESH_MS[k] ? x : null; };
+    return { csx: pick('csx'), dcx: pick('dcx') };
+   }
+   const sellPx = x => x ? (x.usableBid ?? x.bestBid) : null; // top of book when the venue's depth hasn't been fetched yet
+   const buyPx = x => x ? (x.usableAsk ?? x.bestAsk) : null;
+   const bestOf = (v, f, pick) => { const xs = [f(v.csx), f(v.dcx)].filter(Number.isFinite); return xs.length ? pick(...xs) : null; };
+
+   // Venue-specific live USDT/INR rates from their native order books:
+   function getCsxUsdtRate() {
+    const x = inrBooks.csx.get('USDT');
+    if (!x || !x.listed || Date.now() - x.at > VENUE_FRESH_MS.csx) return null;
+    if (x.bestBid > 0 && x.bestAsk > 0) return (x.bestBid + x.bestAsk) / 2;
+    return x.bestBid ?? x.bestAsk ?? null;
+   }
+   function getDcxUsdtRate() {
+    if (!dcxLatestUsdt || !(dcxLatestUsdt.price > 0) || Date.now() - dcxLatestUsdt.fetchedAt > VENUE_FRESH_MS.dcx) return null;
+    return dcxLatestUsdt.price;
+   }
+   function getVenueUsdtRate(pref) {
+    if (pref === 'csx') return getCsxUsdtRate();
+    if (pref === 'dcx') return getDcxUsdtRate();
+    return null;
+   }
+
+   // Transparent fallback: returns chosen venue's bid when live & deep, or Binance fair bid backup when offline/stale/unlisted.
+   function targetBidInfo(id) {
+    const pref = coinVenueOf(id);
+    const md = marketDataCache[id];
+    const effRate = getActiveUsdtInr() || 0;
+    const binUsdtBid = (md?.bidInr > 0 && effRate > 0) ? (md.bidInr / effRate) : (pricesCache[id] > 0 && effRate > 0 ? pricesCache[id] / effRate : null);
+    const vUsdt = getVenueUsdtRate(pref);
+    const binBid = (vUsdt > 0 && binUsdtBid > 0) ? (binUsdtBid * vUsdt) : ((md?.bidInr > 0 ? md.bidInr : pricesCache[id]) ?? null);
+    if (!pref) return { price: binBid, fallback: false, venue: 'binance', state: 'ok', book: null };
+    const base = String(id).replace(/USDT$/, '');
+    const book = venueView(base)[pref];
+    const gone = inrBooks[pref]?.get(base)?.listed === false;
+    if (gone) return { price: binBid, fallback: true, venue: pref, state: 'unlisted', book: null };
+    if (!book) return { price: binBid, fallback: true, venue: pref, state: 'offline', book: null };
+    const vBid = sellPx(book);
+    if (vBid == null) return { price: binBid, fallback: true, venue: pref, state: 'offline', book };
+    const thin = !!(book.depth && !book.usableBidFull);
+    return { price: vBid, fallback: false, venue: pref, state: thin ? 'thin' : 'ok', book };
+   }
+   function targetBidPrice(id) {
+    return targetBidInfo(id).price;
+   }
+   function targetBookThin(id) {
+    const info = targetBidInfo(id);
+    return (info.venue !== 'binance' && !info.fallback && info.state === 'thin') ? info.book : null;
+   }
+
+   // Execution checks for the coin's assigned Indian book (not "best of both").
+   function venueSellCheck(id, fair) {
+    const pref = coinVenueOf(id);
+    if (!pref || !(fair > 0)) return null;
+    const effRate = getActiveUsdtInr() || 0;
+    const md = marketDataCache[id];
+    const binUsdt = md?.binUsdt || (fair > 0 && effRate > 0 ? fair / effRate : null);
+    const vUsdt = getVenueUsdtRate(pref);
+    const venueFair = (vUsdt > 0 && binUsdt > 0) ? (binUsdt * vUsdt) : fair;
+    const base = String(id).replace(/USDT$/, '');
+    const book = venueView(base)[pref];
+    const gone = inrBooks[pref]?.get(base)?.listed === false;
+    if (gone) return { pref, book: null, ok: true, fallback: true, unlisted: true, thin: false, overDisc: false, bid: null, diffPct: null, venueFair, msg: `${VENUES[pref]} does not list in INR — using Binance backup` };
+    if (!book) return { pref, book: null, ok: true, fallback: true, unlisted: false, thin: false, overDisc: false, bid: null, diffPct: null, venueFair, msg: `${VENUES[pref]} book offline — using Binance backup` };
+    const bid = sellPx(book);
+    const diffPct = bid != null ? (bid - venueFair) / venueFair * 100 : null;
+    const under = bid != null ? (1 - bid / venueFair) * 100 : null;
+    const thin = !!(book.depth && !book.usableBidFull);
+    const overDisc = under != null && under > INR_GUARD_PCT;
+    const ok = !thin && !overDisc;
+    let msg = null;
+    if (thin) msg = `${VENUES[pref]} total bid depth is only ${formatINR(book.totalBidInr, 0)} (< ₹${INR_ORDER_SIZE}) — too thin to sell into`;
+    else if (overDisc) msg = `${VENUES[pref]} bid for about ₹${INR_ORDER_SIZE} is only ~${formatINR(bid, pricePrecisionFor(bid))}, ${under.toFixed(1)}% below ${VENUES[pref]} fair value (${formatINR(venueFair, pricePrecisionFor(venueFair))}) — selling here now would be into a weak book`;
+    return { pref, book, ok, fallback: false, unlisted: false, thin, overDisc, bid, diffPct, venueFair, msg };
+   }
+   function venueBuyCheck(id, fair) {
+    const pref = coinVenueOf(id);
+    if (!pref || !(fair > 0)) return null;
+    const effRate = getActiveUsdtInr() || 0;
+    const md = marketDataCache[id];
+    const binUsdt = md?.binUsdt || (fair > 0 && effRate > 0 ? fair / effRate : null);
+    const vUsdt = getVenueUsdtRate(pref);
+    const venueFair = (vUsdt > 0 && binUsdt > 0) ? (binUsdt * vUsdt) : fair;
+    const base = String(id).replace(/USDT$/, '');
+    const book = venueView(base)[pref];
+    const gone = inrBooks[pref]?.get(base)?.listed === false;
+    if (gone) return { pref, fallback: true, venueFair, msg: `${VENUES[pref]} does not list in INR — local ask unverified. Place a limit bid near fair value.` };
+    if (!book) return { pref, fallback: true, venueFair, msg: `${VENUES[pref]} book offline — local ask unverified. Place a limit bid near fair value.` };
+    const ask = buyPx(book);
+    const over = ask != null ? (ask / venueFair - 1) * 100 : null;
+    if (over != null && over > INR_GUARD_PCT) {
+     return {
+      pref, book, ask, over, fallback: false, venueFair,
+      msg: `${VENUES[pref]} ask for about ₹${INR_ORDER_SIZE} is ~${formatINR(ask, pricePrecisionFor(ask))} (+${over.toFixed(1)}% above ${VENUES[pref]} fair value ${formatINR(venueFair, pricePrecisionFor(venueFair))}) — place a limit bid near fair value instead of market buying.`
+     };
+    }
+    return null;
+   }
+
+   // ── CoinDCX: public REST through the Worker ──
+   const DCX_MARKETS_KEY = 'dcx_markets_v1', DCX_MARKETS_TTL_MS = 6 * 3600000;
+   let dcxMarkets = loadJSON(DCX_MARKETS_KEY, null), dcxLastTickerAt = 0, dcxBackoffUntil = 0, dcxLastTickerRows = null, dcxLatestUsdt = null, dcxTickerInFlight = null, dcxBookBusy = new Set(), dcxSweeping = false, dcxTimer = null;
+   const workerGet = path => navigator.onLine === false ? Promise.reject(new Error('OFFLINE')) : fetchWithTimeout(`${VENUE_WORKER}${path}`, 10000);
+   async function dcxLoadMarkets() {
+    if (dcxMarkets?.at && Date.now() - dcxMarkets.at < DCX_MARKETS_TTL_MS) return;
+    const rows = await workerGet('/coindcx-markets'), map = {};
+    for (const m of Array.isArray(rows) ? rows : []) if (m?.base_currency_short_name === 'INR' && m.status === 'active' && m.pair) map[String(m.target_currency_short_name).toUpperCase()] = m.pair;
+    if (!Object.keys(map).length) throw new Error('empty market list');
+    dcxMarkets = { at: Date.now(), map };
+    lsSet(DCX_MARKETS_KEY, JSON.stringify(dcxMarkets));
+   }
+   function parseCoinDCXUsdtFromTickers(rows) {
+    if (!Array.isArray(rows)) return null;
+    const pair = rows.find(t => t?.market === 'USDTINR');
+    if (!pair) return null;
+    const price = Number(pair.last_price);
+    if (!Number.isFinite(price) || price <= 0) return null;
+    return { price, dataTs: parseDataTs(pair) };
+   }
+   function applyDcxTickerRows(rows) {
+    if (!Array.isArray(rows)) return;
+    const now = Date.now(), held = basesForVenue('dcx'), seen = new Set();
+    for (const t of rows) {
+     const m = String(t?.market || '');
+     if (!m.endsWith('INR')) continue;
+     const base = m.slice(0, -3).toUpperCase();
+     if (!held.has(base) && base !== 'USDT') continue;
+     seen.add(base);
+     const bid = Number(t.bid), ask = Number(t.ask), last = Number(t.last_price), prev = inrBooks.dcx.get(base), vol24Inr = Number(t.volume);
+     const validBid = Number.isFinite(bid) && bid > 0 ? bid : null;
+     const validAsk = Number.isFinite(ask) && ask > 0 ? ask : null;
+     const validLast = Number.isFinite(last) && last > 0 ? last : null;
+     if (base === 'USDT' && validBid == null && validAsk == null && validLast == null) continue;
+     inrBooks.dcx.set(base, (prev?.depth && now - prev.atBook < 90000) ? { ...prev, at: now, vol24Inr, ...(validLast != null ? { lastPrice: validLast } : {}) } : {
+      at: now, listed: true, depth: false, vol24Inr, bestBid: validBid, bestAsk: validAsk, lastPrice: validLast,
+      uiSpreadPct: validBid && validAsk ? (validAsk - validBid) / validAsk * 100 : null });
+    }
+    if (dcxMarkets?.map) {
+     for (const base of held) if (!seen.has(base) && !dcxMarkets.map[base]) inrBooks.dcx.set(base, { at: now, listed: false });
+    }
+    const usdt = parseCoinDCXUsdtFromTickers(rows);
+    if (usdt) {
+     const prevDcx = dcxLatestUsdt?.price;
+     dcxLatestUsdt = { ...usdt, fetchedAt: now };
+     if (prevDcx > 0 && Math.abs(usdt.price / prevDcx - 1) >= 0.001) syncAllCoinFx();
+    }
+   }
+   async function fetchDcxTickers({ force = false } = {}) {
+    if (dcxTickerInFlight) return dcxTickerInFlight;
+    const age = Date.now() - dcxLastTickerAt;
+    if (!force && dcxLastTickerRows && age >= 0 && age < 20000) {
+     applyDcxTickerRows(dcxLastTickerRows);
+     return dcxLastTickerRows;
+    }
+    dcxTickerInFlight = (async () => {
+     const rows = await workerGet('/coindcx-ticker');
+     if (!Array.isArray(rows)) throw new Error('Unexpected CoinDCX ticker response');
+     dcxLastTickerRows = rows;
+     dcxLastTickerAt = Date.now();
+     dcxBackoffUntil = 0;
+     applyDcxTickerRows(rows);
+     venueErr.dcx = null;
+     netOk('dcx');
+     return rows;
+    })().finally(() => { dcxTickerInFlight = null; });
+    return dcxTickerInFlight;
+   }
+   async function dcxRefreshTickers(force = false) {
+    const held = basesForVenue('dcx');
+    if (!held.size) return false;
+    const age = Date.now() - dcxLastTickerAt;
+    const recentlyFetched = dcxLastTickerRows && age >= 0 && age < 10000;
+    if (!force && (Date.now() < dcxBackoffUntil || (dcxLastTickerRows && age >= 0 && age < 20000))) return false;
+    await dcxLoadMarkets();
+    await fetchDcxTickers({ force: force && !recentlyFetched });
+    return true;
+   }
+   async function dcxFetchBook(base) { // true when it changed what the popup should show
+    const b = String(base).toUpperCase(), now = Date.now();
+    if (dcxBookBusy.has(b)) return false;
+    if (!dcxMarkets) {
+     try { await dcxLoadMarkets(); } catch (e) { venueErr.dcx = netFail('dcx', e); return true; }
+    }
+    const pair = dcxMarkets?.map?.[b];
+    if (!pair) {
+     inrBooks.dcx.set(b, { at: now, atBook: now, listed: false });
+     return true;
+    }
+    dcxBookBusy.add(b);
+    try {
+     const prev = inrBooks.dcx.get(b);
+     inrBooks.dcx.set(b, { vol24Inr: prev?.vol24Inr ?? null, ...bookStats(await workerGet(`/coindcx-book?pair=${encodeURIComponent(pair)}`)), at: now, atBook: now, listed: true, depth: true });
+     venueErr.dcx = null; netOk('dcx');
+} catch (e) {
+if (/HTTP_ERROR:422/.test(String(e?.message))) inrBooks.dcx.set(b, { at: now, atBook: now, listed: false }); // no INR book for this pair
+     else { venueErr.dcx = netFail('dcx', e); inrBooks.dcx.set(b, { ...(inrBooks.dcx.get(b) || {}), atBook: now }); } // back off 30s before retrying
+    } finally { dcxBookBusy.delete(b); }
+    return true;
+   }
+   async function dcxSweep() {
+    const targets = basesForVenue('dcx');
+    if (!targets.size || dcxSweeping || document.hidden) return;
+    dcxSweeping = true;
+    try {
+     let changed = false;
+     for (const b of targets) {
+      if (document.hidden) break;
+      const prev = inrBooks.dcx.get(b);
+      if (prev?.atBook && Date.now() - prev.atBook < 25000) continue;
+      if (await dcxFetchBook(b)) changed = true;
+      await wait(250);
+     }
+     if (changed) venueRefreshSoon();
+    } finally { dcxSweeping = false; }
+   }
+
+   // ── CoinSwitch PRO: Socket.IO order books straight from the browser (no key) ──
+   const csx = { sock: null, loading: null, ok: false, subs: new Set(), pinned: null, waiters: new Map(), sweeping: false, timer: null };
+   const csxSub = (b, on) => { if (csx.sock?.connected) csx.sock.emit('FETCH_ORDER_BOOK_CS_PRO', { event: on ? 'subscribe' : 'unsubscribe', pair: `${b},INR` }); };
+   function csxOnBook(msg) {
+    try {
+     const base = String(msg?.s || '').split(',')[0].toUpperCase();
+     if (!base) return;
+     inrBooks.csx.set(base, { ...bookStats(msg), at: Date.now(), listed: true, depth: true, vol24Inr: null });
+     csx.waiters.get(base)?.();
+     if (base === 'USDT') {
+      if (!getFxCache().manual && getFxCache().autoSource !== 'CSX & DCX live average') {
+       autoCalibrateUsdtRate({ bypassThrottle: true, silent: true });
+      }
+      syncAllCoinFx();
+     }
+     if (base === csx.pinned) venueRefreshSoon();
+    } catch (e) { console.warn('csxOnBook', e); }
+   }
+   async function csxConnect() {
+    if (csx.sock) return csx.sock;
+    if (!window.io) await (csx.loading ??= new Promise((res, rej) => { const el = document.createElement('script'); el.src = CSX_SOCKET.lib; el.onload = res; el.onerror = () => { csx.loading = null; rej(new Error('socket.io library blocked')); }; document.head.appendChild(el); }));
+    const sock = window.io(CSX_SOCKET.url, { path: CSX_SOCKET.path, transports: ['websocket'], reconnection: true });
+    sock.on('FETCH_ORDER_BOOK_CS_PRO', csxOnBook);
+    sock.on('connect', () => { csx.ok = true; venueErr.csx = null; netOk('csx'); csxSub('USDT', true); for (const b of csx.subs) csxSub(b, true); });
+    sock.on('disconnect', reason => { csx.ok = false; if (reason !== 'io client disconnect') venueErr.csx = netFail('csx', new Error('disconnected: ' + reason)); });
+    sock.on('connect_error', e => { csx.ok = false; venueErr.csx = netFail('csx', e); });
+    return (csx.sock = sock);
+   }
+   function csxPause() { try { csx.sock?.disconnect(); } catch (e) {} csx.sock = null; csx.ok = false; }
+   function csxPin(base) { // the open popup's coin streams continuously
+    const b = base ? String(base).toUpperCase() : null;
+    if (csx.pinned === b) return;
+    if (csx.pinned) { csx.subs.delete(csx.pinned); csxSub(csx.pinned, false); }
+    csx.pinned = b;
+    if (b) csxConnect().then(() => { csx.subs.add(b); csxSub(b, true); }).catch(e => { venueErr.csx = netFail('csx', e); });
+   }
+   async function csxSweep() { // every CoinSwitch-assigned coin: subscribe, take one snapshot, unsubscribe
+    const targets = basesForVenue('csx');
+    if (!targets.size) { if (!csx.pinned) csxPause(); return; }
+    if (csx.sweeping || document.hidden) return;
+    csx.sweeping = true;
+    try {
+     await csxConnect();
+     csxSub('USDT', true);
+     for (const b of targets) {
+      if (b === csx.pinned || b === 'USDT' || document.hidden) continue;
+      csx.subs.add(b); csxSub(b, true);
+      await Promise.race([new Promise(r => csx.waiters.set(b, r)), wait(4000)]);
+      csx.waiters.delete(b); csx.subs.delete(b); csxSub(b, false);
+     }
+     venueRefreshSoon();
+    } catch (e) { venueErr.csx = netFail('csx', e); } finally { csx.sweeping = false; }
+   }
+
+   // ── refresh, lifecycle ──
+   let venueRefreshAt = 0;
+   function venueRefreshSoon() { // INR data changes signals and the popup; re-judge at most every 2s
+    if (Date.now() - venueRefreshAt < 2000) return;
+    venueRefreshAt = Date.now();
+    try { updateFxBadge(); } catch (e) {}
+    try { recomputeHoldingSignals(); } catch (e) { console.warn('venueRefreshSoon signals', e); }
+    try { updatePricesInTable(); } catch (e) { console.warn('venueRefreshSoon table', e); }
+   }
+   async function refreshInrVenues(force = false) {
+    try { if (await dcxRefreshTickers(force)) { venueErr.dcx = null; netOk('dcx'); } } catch (e) { venueErr.dcx = netFail('dcx', e); dcxBackoffUntil = Date.now() + 60000; } // after a failure the next try is ~60s away
+    venueRefreshAt = 0; venueRefreshSoon();
+   }
+   function venueOnPopup(id, base) { // called whenever a coin's popup renders: cheap and idempotent
+    const pref = coinVenueOf(id);
+    csxPin(pref === 'csx' ? base : null);
+    if (pref === 'dcx') {
+     const x = inrBooks.dcx.get(String(base).toUpperCase());
+     if (!x?.atBook || Date.now() - x.atBook > 30000) dcxFetchBook(base).then(changed => { if (changed) venueRefreshSoon(); });
+    }
+   }
+   function venueResume() { if (csx.pinned) { const b = csx.pinned; csx.pinned = null; csxPin(b); } csxSweep(); refreshInrVenues(true); dcxSweep(); }
+   function venueForget(symbol) { const b = String(symbol || '').toUpperCase(); inrBooks.csx.delete(b); inrBooks.dcx.delete(b); csx.subs.delete(b); csxSub(b, false); }
+   function venueReset() {
+    inrBooks.csx.clear(); inrBooks.dcx.clear(); csx.subs.clear(); csxPause(); clearInterval(dcxTimer); dcxTimer = null; dcxMarkets = null;
+    dcxLastTickerAt = 0; dcxBackoffUntil = 0; dcxLastTickerRows = null; dcxLatestUsdt = null; dcxTickerInFlight = null;
+   }
+   function venueStart() { refreshInrVenues(true); setTimeout(csxSweep, 3000); setTimeout(dcxSweep, 1500); clearInterval(csx.timer); csx.timer = setInterval(csxSweep, 30000); clearInterval(dcxTimer); dcxTimer = setInterval(dcxSweep, 30000); }
+
+   // Popup: assign this coin to CoinSwitch or CoinDCX (or Binance only), then show only the chosen venue's live quotes.
+   function venuePickerHTML(id) {
+    const pref = coinVenueOf(id);
+    return `<span class="venue-picker-lbl">Venue</span><div class="venue-picker-btns">`
+     + ['binance', 'csx', 'dcx'].map(k => {
+        const on = (k === 'binance' && !pref) || k === pref;
+        const label = k === 'binance' ? 'Binance' : VENUES[k];
+        return `<button type="button" class="dlg-chip venue-set-btn${on ? ' on' : ''}" data-venue-set="${k}" data-id="${escHtml(id)}" style="min-height:20px;padding:1px 7px;font-size:9.5px">${label}</button>`;
+      }).join('')
+     + `</div>`;
+   }
+   function venueMetricsHTML(id, base) {
+    const b = String(base || '').toUpperCase(), v = venueView(b);
+    const pref = coinVenueOf(id);
+    if (!pref) return '';
+    const x = v[pref];
+    if (!x) return '';
+    const isThin = (x.uiSpreadPct ?? 0) >= INR_WIDE_SPREAD_PCT || (x.depth && x.totalBidInr < INR_THIN_BID_DEPTH);
+    const subFill = x.depth && !x.usableBidFull;
+    if (!isThin) return '';
+    return `<div class="dx-warn">⚠ ${VENUES[pref]} INR book is thin (spread ≥${INR_WIDE_SPREAD_PCT}% or bids under ${formatINR(INR_THIN_BID_DEPTH, 0, true)}).${subFill ? ` Under ₹${INR_ORDER_SIZE} total bids — TRIM &amp; SWING TRIM are held back.` : ''}</div>`;
    }
    let dcaLogCache = loadJSON('binance_dca_log', {});
    const DCA_HISTORY_MAX = 50; // log entries kept per coin (the newest-dated one is the gap-check anchor)
@@ -3872,7 +4756,9 @@
     }
     function dwellMs(item) {
      if (queue.length > 0) return MIN_DWELL_MS;
-     return (item.type === 'warn' || item.type === 'error') ? ACTIVITY_TIMEOUT_ALERT : ACTIVITY_TIMEOUT;
+     if (item && (item.priority === 'high' || item.isSignalAlert)) return 9000;
+     if (item && item.type === 'warn' && item.isTransient) return 4500;
+     return (item && (item.type === 'warn' || item.type === 'error')) ? 8000 : ACTIVITY_TIMEOUT;
     }
     function showNext() {
      if (eventTimer) { clearTimeout(eventTimer); eventTimer = null; }
@@ -3902,8 +4788,8 @@
      history.unshift({ time, text, type });
      if (history.length > MAX_LOG) history.length = MAX_LOG;
     }
-    function notify(text, type = 'info', { progress = false } = {}) {
-     const isProg = progress || /^Updating TA \(\d+\/\d+/.test(text);
+    function notify(text, type = 'info', opts = {}) {
+     const isProg = opts.progress || /^Updating TA \(\d+\/\d+/.test(text);
      const time = formatLogTime();
      if (isProg) {
       if (active && (PRIO[active.type] || 0) >= 1) return;
@@ -3924,7 +4810,7 @@
      }
      const tail = queue[queue.length - 1];
      if (tail && tail.text === text && tail.type === type) return;
-     const item = { text, type, time };
+     const item = { text, type, time, priority: opts.priority, isSignalAlert: opts.isSignalAlert };
      if (!active || active.progress) {
       queue.unshift(item);
       showNext();
@@ -4007,11 +4893,11 @@
    const updateScheduledStatus = () => statusCenter.refreshAmbient();
    function openStatusLogDialog() {
     const renderList = () => {
-     const items = statusCenter.getHistory();
-     if (!items.length) return '<p class="dlg-msg">No activity logged yet in this session.</p>';
+const items = statusCenter.getHistory();
+if (!items.length) return '<p class="dlg-msg">No activity logged yet in this session.</p>' + netSourcesHTML();
      return '<div class="dlg-chips" style="margin-top:0"><button type="button" class="dlg-chip" id="dlgClearLogBtn">Clear log</button></div><div class="sl-log-list">' +
       items.map(it => `<div class="sl-log-row ${escHtml(it.type)}"><span class="sl-log-dot"></span><span class="sl-log-t">${escHtml(it.time)}</span><span class="sl-log-m">${escHtml(it.text)}</span></div>`).join('') +
-      '</div>';
+      '</div>' + netSourcesHTML();
     };
     openDialog({
      title: 'Recent activity',
@@ -4023,12 +4909,16 @@
       if (clr) clr.addEventListener('click', () => {
        statusCenter.clearHistory();
        dlgBody.innerHTML = renderList();
-      });
-      dlgOk.focus({ preventScroll: true });
-     }
-    });
-   }
-   statusLine.addEventListener('click', openStatusLogDialog);
+const r2 = dlgEl('dlgRetryNetBtn');
+if (r2) r2.addEventListener('click', () => { r2.disabled = true; r2.textContent = 'Retrying…'; netRetryAll(); });
+});
+      const retry = dlgEl('dlgRetryNetBtn');
+if (retry) retry.addEventListener('click', () => { retry.disabled = true; retry.textContent = 'Retrying…'; netRetryAll(); });
+dlgOk.focus({ preventScroll: true });
+}
+});
+}
+statusLine.addEventListener('click', openStatusLogDialog);
    
    
    function calcEMASeries(values, period) {
@@ -4177,8 +5067,9 @@
    
    async function fetchDayCandle(id) {
     try {
-     const usdInr = await ensureUsdInrRate();
-     if (!(usdInr > 0)) return undefined;
+     const baseRate = await ensureActiveUsdtInr();
+     const effRate = (baseRate > 0) ? (fxForCoin(id) || baseRate) : null;
+     if (!(effRate > 0)) return undefined;
      const { res } = await binanceFetch(`/api/v3/klines?symbol=${encodeURIComponent(id)}&interval=1d&limit=1`, { timeoutMs: 8000 });
      const ks = await res.json();
      if (!Array.isArray(ks) || !ks.length) return undefined;
@@ -4188,7 +5079,6 @@
      if (!k || k.length < 5 || utcDayKey(k[0]) !== todayKey) {
       return { dayKey: todayKey, invalid: true, fetchedAt: now };
      }
-     const effRate = usdInr * getFxMultiplier();
      const open = Number(k[1]) * effRate;
      const high = Number(k[2]) * effRate;
      const low = Number(k[3]) * effRate;
@@ -4198,6 +5088,7 @@
       open,
       high: isFinite(high) ? high : null,
       low: isFinite(low) ? low : null,
+      _fx: effRate,
       lastTs: k[6] || now,
       fetchedAt: now
      };
@@ -4259,7 +5150,9 @@
 async function fetchTaHistory(id) {
     fetchTaHistory.lastErr = null;
     try {
-     await ensureUsdInrRate();
+     const baseRate = await ensureActiveUsdtInr();
+     const fxNow = (baseRate > 0) ? (fxForCoin(id) || baseRate) : null;
+     if (!(fxNow > 0)) { fetchTaHistory.lastErr = 'FX rate unavailable'; return null; }
      await paceHeavyCall();
      const { res } = await binanceFetch(`/api/v3/klines?symbol=${encodeURIComponent(id)}&interval=1d&limit=${TA_HISTORY_DAYS + 1}`, { timeoutMs: 10000 });
      const ks = await res.json();
@@ -4273,8 +5166,9 @@ async function fetchTaHistory(id) {
      const highs = [];
      const lows = [];
      const volsUsd = [];
+     out._fx = fxNow;
      for (const k of usable) {
-      const fx = effectiveFxRateForTs(k[0]);
+      const fx = fxNow;
       if (!(fx > 0)) { fetchTaHistory.lastErr = 'FX rate unavailable'; return null; }
       out.push(Number(k[4]) * fx);
       highs.push(Number(k[2]) * fx);
@@ -4363,6 +5257,7 @@ async function fetchTaHistory(id) {
        if (cached.year) recomputedTa.year = cached.year;
        if (cached.win180Ext) recomputedTa.win180Ext = cached.win180Ext;
        recomputedTa.closesEndTs = cached.closesEndTs;
+       if (cached._fx > 0) recomputedTa._fx = cached._fx;
        recomputedTa.volMedUsd = cached.volMedUsd ?? null;
        recomputedTa.volLastUsd = cached.volLastUsd ?? null;
        recomputedTa.timestamp = cached.timestamp;
@@ -4438,16 +5333,12 @@ const stale = ids.filter(id => {
       const ta = computeTaFromCloses(closes);
       if (ta && auditTa(ta)) {
        ta.closesEndTs = closes.lastTs;
+       if (closes._fx > 0) ta._fx = closes._fx;
        applyRangeExtremes(ta, closes);
        delete ta.wickIncomplete;
        taCache[id] = ta;
        updated++;
-       const athE = getAthCache()[id], mdA = marketDataCache[id];
-       if (athE && mdA && ta.year && ((mdA.atl > 0 && ta.year.low < mdA.atl * (1 - ATH_REFRESH_TOL)) || (mdA.ath > 0 && ta.year.high > mdA.ath * (1 + ATH_REFRESH_TOL)))) {
-        athE.fetchedAt = 0;
-        saveAthCache();
-        ensureAthAtlForIds([id]);
-       }
+       refreshAthAtlFromMcap();
        saveTaData();
        lastTaTime = Date.now();
        lsSet('binance_ta_time', lastTaTime);
@@ -4588,8 +5479,9 @@ const stale = ids.filter(id => {
      emaFastShort > emaFastLong ? 'Bullish' : emaFastShort < emaFastLong ? 'Bearish' : 'Mixed';
     
     // Liquidity: CoinGecko (per coin) decides volume-based AT RISK; Binance supplies the order book and EXIT's dead-volume confirmation.
-    const effRateNow = (getFxCache().liveRate || 0) * getFxMultiplier();
-    const liq = liquidityVerdict(volume, ta, cgLiquidityOf(item.symbol), effRateNow);
+    const effRateNow = fxForCoin(item.id) || 0;
+    const cg = cgLiquidityOf(item.symbol);
+    const liq = liquidityVerdict(volume, ta, cg, effRateNow);
     const volRel = liq.volRel;
     const negligibleVolume = liq.negligible;
     const baseDeadLiquidity = liq.dead;
@@ -4845,6 +5737,7 @@ const stale = ids.filter(id => {
     const swingWindow = gateHighWindow;
     const emaStretchPct = (liveEmaLong != null && liveEmaLong > 0 && cur != null) ? (cur - liveEmaLong) / liveEmaLong * 100 : null;
     const surge30dPct = calcReturnPct(liveCloses, 30);
+    const preSwing = { signal, colorKey, strength, reason };
     if (swingHigh != null && cur != null && signal !== 'EXIT' && signal !== 'ACCUMULATE' && signal !== 'TRIM') {
      const belowHighPct = (swingHigh - cur) / swingHigh * 100;
      const nearHighThresholdPct = ta?.nearLowThresholdPct ?? DCA_DIP_NEAR_PCT;
@@ -4855,7 +5748,8 @@ const stale = ids.filter(id => {
      const rsiOverbought = rsiLiveOverbought && rsiClosedOverbought;
      const emaStretched = emaStretchPct != null && emaStretchPct >= SWING_TRIM_EMA_STRETCH_PCT;
      const surgeStretched = surge30dPct != null && surge30dPct >= SWING_TRIM_SURGE_30D_PCT;
-     const parabolicStretched = emaStretched || surgeStretched;
+     const aboveEmaFloor = emaStretchPct == null || emaStretchPct >= 0;
+     const parabolicStretched = aboveEmaFloor && (emaStretched || surgeStretched);
      const windowLabel = swingWindow;
      if (nearHigh && rsiOverbought && parabolicStretched) {
       signal = 'SWING TRIM';
@@ -4870,7 +5764,9 @@ const stale = ids.filter(id => {
      } else if (nearHigh && rsiLiveOverbought && !rsiClosedOverbought) {
       reason = `${belowHighPct.toFixed(2)}% below its ${windowLabel}d high and live RSI ${liveRsi.toFixed(2)} is overbought (≥${rsiOverboughtThreshold.toFixed(2)}), but the last daily close (RSI ${ta?.rsi == null ? '—' : ta.rsi.toFixed(2)}) hasn't confirmed it yet — waiting for a daily close.`;
      } else if (nearHigh && rsiOverbought && !parabolicStretched) {
-      reason = `${belowHighPct.toFixed(2)}% below its ${windowLabel}d high with extreme RSI (${liveRsi.toFixed(2)}), but not parabolic enough yet (needs ≥+${SWING_TRIM_EMA_STRETCH_PCT.toFixed(2)}% above EMA-200 or ≥+${SWING_TRIM_SURGE_30D_PCT.toFixed(2)}% in 30d) — holding to avoid trimming early.`;
+      reason = !aboveEmaFloor && surgeStretched
+       ? `${belowHighPct.toFixed(2)}% below its ${windowLabel}d high with extreme RSI (${liveRsi.toFixed(2)}) and +${surge30dPct.toFixed(2)}% in 30d, but still ${Math.abs(emaStretchPct).toFixed(2)}% below EMA-200 — holding to avoid trimming a downtrend bounce.`
+       : `${belowHighPct.toFixed(2)}% below its ${windowLabel}d high with extreme RSI (${liveRsi.toFixed(2)}), but not parabolic enough yet (needs above EMA-200 and ≥+${SWING_TRIM_EMA_STRETCH_PCT.toFixed(2)}% EMA or ≥+${SWING_TRIM_SURGE_30D_PCT.toFixed(2)}% 30d) — holding to avoid trimming early.`;
      } else if (lean === 'swing' && ((addReasonShown && signal === 'WAIT') || (athPct != null && athPct > athTiers.watch))) {
       const lead = `${belowHighPct.toFixed(1)}% below its ${windowLabel}d high`;
       reason = nearHigh ?
@@ -4881,12 +5777,40 @@ const stale = ids.filter(id => {
      }
     }
     
-    const nearTarget = item.target && cur != null ? (cur >= item.target * (1 - TARGET_PROXIMITY_PCT / 100)) : false;
-    if (nearTarget && signal !== 'EXIT') {
+    // Execution checks: SWING TRIM holds back if the local sell book is thin (< ₹2,000) or >5% below fair value;
+    // ACCUMULATE stays visible so global dips aren't hidden, and warns if the local ask is >5% above fair value.
+    const itemVenue = COIN_VENUE_OK.has(item.venue) ? item.venue : null;
+    if (signal === 'SWING TRIM') {
+     const sc = venueSellCheck(item.id, cur);
+     if (sc && !sc.ok) {
+      ({ signal, colorKey, strength } = preSwing);
+      reason = `${preSwing.reason} (Swing trim held back: ${sc.msg}.)`;
+     } else if (sc && sc.fallback) {
+      reason = `${reason} ⚠ (${sc.msg} — verify exchange book before selling!)`;
+     }
+    }
+    if (signal === 'ACCUMULATE') {
+     const bc = venueBuyCheck(item.id, cur);
+     if (bc) reason = `${reason} ⚠ ${bc.msg}`;
+    }
+    const tInfo = targetBidInfo(item.id);
+    const execPx = tInfo.price;
+    const nearTarget = item.target && execPx != null ? (execPx >= item.target * (1 - TARGET_PROXIMITY_PCT / 100)) : false;
+    if (nearTarget && tInfo.state === 'thin' && signal !== 'EXIT') {
+     const vName = VENUES[itemVenue] || 'Venue';
+     reason = `${reason} (${vName} bid reached target zone, but total bid depth is only ${formatINR(tInfo.book?.totalBidInr, 0)} (< ₹${INR_ORDER_SIZE}) — too thin to trigger TRIM.)`;
+    } else if (nearTarget && signal !== 'EXIT') {
      signal = 'TRIM';
      colorKey = 'trim';
-     strength = cur >= item.target ? 80 : 70;
-     reason = `Price is at or within ${TARGET_PROXIMITY_PCT.toFixed(2)}% of your target (₹${item.target}) — worth considering a trim regardless of what the underlying discount signal says.`;
+     strength = execPx >= item.target ? 80 : 70;
+     if (tInfo.fallback) {
+      strength = Math.max(65, strength - 5);
+      const vState = tInfo.state === 'unlisted' ? 'unlisted in INR' : 'offline';
+      reason = `Bid reached target zone based on Binance backup (${VENUES[itemVenue]} is ${vState}). Check your exchange order book before selling!`;
+     } else {
+      const venueNote = ` (Using ${itemVenue ? VENUES[itemVenue] : 'Binance'} bid.)`;
+      reason = `Bid is at or within ${TARGET_PROXIMITY_PCT.toFixed(2)}% of your target (₹${item.target}) — worth considering a trim regardless of what the underlying discount signal says.${venueNote}`;
+     }
     }
     
     return {
@@ -4916,6 +5840,7 @@ const stale = ids.filter(id => {
      volDeadDays: liq.deadDays,
      cgTurnover: liq.turnover,
      cgRel: liq.rel,
+     cgTrust: cg?.trust ?? null,
      spreadPct,
      spreadTicks,
      spreadDead,
@@ -5052,20 +5977,22 @@ const stale = ids.filter(id => {
     const deadDays = days ? days.filter(isDeadDay).length : null;
     const deadStreak = days != null && days.length >= VOL_EXIT_DAYS && deadDays === days.length;
     const turnover = cg?.turnover ?? null, rel = cg?.rel ?? null;
+    const cgBelowCeil = cg?.recentUsd == null || cg.recentUsd < CG_FADING_CEIL_USD;
+    const cgFading = rel != null && rel < CG_FADING_RATIO && cgBelowCeil;
     const haveCg = turnover != null || rel != null;
-    const cgDead = (turnover != null && turnover < CG_TURNOVER_DEAD) || (rel != null && rel < CG_COLLAPSE_RATIO);
+    const cgDead = (turnover != null && turnover < CG_TURNOVER_DEAD) || (rel != null && rel < CG_COLLAPSE_RATIO && cgBelowCeil);
     return {
      volMedInr, volRel, noData, negligible, deadNow, deadDays, deadStreak, haveCg, turnover, rel, cgDead,
-     risk: (turnover != null && turnover < CG_TURNOVER_THIN) || (rel != null && rel < CG_FADING_RATIO),
+     risk: (turnover != null && turnover < CG_TURNOVER_THIN) || cgFading,
      dead: deadNow && deadStreak && !(haveCg && !cgDead),
-     volOk: !(rel != null && rel < CG_FADING_RATIO),
+     volOk: !cgFading,
      microOk: !(turnover != null && turnover < CG_TURNOVER_THIN)
     };
    }
    
    function normalizeBinanceTicker(t, usdInr, prevMd, fromWs = false) {
     const binUsdt = t.lastPrice != null ? Number(t.lastPrice) : null;
-    const effRate = usdInr * getFxMultiplier();
+    const effRate = usdInr;
     const cur = binUsdt != null ? binUsdt * effRate : null;
     const low24h = t.lowPrice != null ? Number(t.lowPrice) * effRate : null;
     const high24h = t.highPrice != null ? Number(t.highPrice) * effRate : null;
@@ -5081,6 +6008,8 @@ const stale = ids.filter(id => {
      usdInr,
      base
     );
+    let bidInr = base.bidInr ?? null;
+    let askInr = base.askInr ?? null;
     let spreadPct = base.spreadPct ?? null;
     let spreadTicks = base.spreadTicks ?? null;
     let deadBook = base.deadBook ?? false;
@@ -5090,10 +6019,13 @@ const stale = ids.filter(id => {
      const bid = Number(t.bidPrice), ask = Number(t.askPrice);
      if (!(bid > 0) || !(ask > 0) || ask < bid) {
       deadBook = true;
+      bidInr = null;
       spreadPct = null;
       spreadTicks = null;
      } else {
       deadBook = false;
+      bidInr = bid * effRate;
+      askInr = ask * effRate;
       const mid = (bid + ask) / 2;
       spreadPct = mid > 0 ? ((ask - bid) / mid) * 100 : null;
       const tick = getTickSize(t.symbol);
@@ -5118,6 +6050,10 @@ const stale = ids.filter(id => {
     }
     return {
      ...base,
+     binUsdt: isFinite(binUsdt) ? binUsdt : (base.binUsdt ?? null),
+     bidInr,
+     askInr: isFinite(askInr) ? askInr : (base.askInr ?? null),
+     bidInr,
      spreadPct,
      spreadTicks,
      deadBook,
@@ -5136,6 +6072,7 @@ const stale = ids.filter(id => {
      atl,
      atl_date: atlDate,
      list_date: listDate,
+     _fx: effRate > 0 ? effRate : (base._fx ?? null),
      notFound: false,
      timestamp: Date.now()
     };
@@ -5147,7 +6084,7 @@ const stale = ids.filter(id => {
     tickers.forEach(t => {
      if (!t || !t.symbol) return;
      foundIds.add(t.symbol);
-     const normalized = normalizeBinanceTicker(t, usdInr, marketDataCache[t.symbol]);
+     const normalized = normalizeBinanceTicker(t, fxForCoin(t.symbol) || usdInr, marketDataCache[t.symbol]);
      if (normalized.current_price != null) {
       pricesCache[t.symbol] = normalized.current_price;
       updated++;
@@ -5208,9 +6145,9 @@ const stale = ids.filter(id => {
     const validIds = ids.filter(Boolean);
     if (!validIds.length) return true;
     
-    const usdInr = await ensureUsdInrRate();
+    const usdInr = await ensureActiveUsdtInr();
     if (!(usdInr > 0)) {
-     statusCenter.setConnection('error', { pill: 'FX error', log: 'FX rate unavailable — using cached prices & TA.' });
+     statusCenter.setConnection('error', { pill: 'FX error', log: 'USDT/INR rate unavailable — using cached prices & TA.' });
      return false;
     }
     
@@ -5226,7 +6163,7 @@ const stale = ids.filter(id => {
     
     saveMarketData();
     if (updated > 0) {
-     ensureAthAtlForIds(validIds);
+     refreshAthAtlFromMcap();
      lastPriceTime = Date.now();
      lsSet('binance_prices_time', lastPriceTime);
      savePrices();
@@ -5266,7 +6203,8 @@ const stale = ids.filter(id => {
       applyCurrentSort();
       startRealtimeSync();
       fetchTaForPortfolio([...new Set([...ids, MACRO_COIN_ID])]);
-     } else {
+       refreshInrVenues();
+      } else {
       updatePricesInTable();
       scheduleApiRecheck();
      }
@@ -5359,7 +6297,7 @@ const stale = ids.filter(id => {
     if (!d || !d.s || d.c == null) return;
     if (PEG_CANDIDATES.includes(d.s)) updatePegTicker(d.s, Number(d.c));
     if (!portfolioMap[d.s]) return;
-    const usdInr = getFxCache().liveRate || fxRateForDate(null);
+    const usdInr = fxForCoin(d.s);
     if (!(usdInr > 0)) return;
     const normalized = normalizeBinanceTicker({
      symbol: d.s,
@@ -5465,8 +6403,10 @@ const stale = ids.filter(id => {
     if (document.hidden) {
      persistWsCaches();
      closePortfolioWebSocket();
+     csxPause();
      return;
     }
+    venueResume();
     const age = Date.now() - lastPriceTime;
     if (statusCenter.isDown() || !refreshPriceTimer || age >= 10000) {
      if (recheckTimer) { clearTimeout(recheckTimer); recheckTimer = null; }
@@ -5562,6 +6502,7 @@ const stale = ids.filter(id => {
     delete taCache[id];
     delete dcaLogCache[id];
     delete dayCandleCache[id];
+    venueForget(symbol);
     saveDayCandles();
     savePrices();
     saveMarketData();
@@ -5654,6 +6595,215 @@ const stale = ids.filter(id => {
     applyCurrentSort();
    }
    
+   async function openDcaManagerDialog(id, symbol) {
+    const today = istDateStr(Date.now()), yest = istDateStr(Date.now() - 864e5);
+    const fmtDate = (ds) => {
+     if (!ds) return '—';
+     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ds);
+     if (!m) return escHtml(String(ds));
+     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+     const yr = Number(m[1]), mo = months[Number(m[2]) - 1], dy = Number(m[3]);
+     if (!mo) return escHtml(String(ds));
+     return yr === new Date().getUTCFullYear() ? `${dy} ${mo}` : `${dy} ${mo} '${String(yr).slice(-2)}`;
+    };
+    const curPx = () => pricesCache[id] ?? marketDataCache[id]?.current_price ?? null;
+    const actionsEl = dlgCard.querySelector('.dlg-actions');
+    let editTarget = null, confirmAction = null, backBtn = null;
+
+    const setFooter = (mode, okText, isDanger = false) => {
+     if (backBtn) { backBtn.remove(); backBtn = null; }
+     if (mode === 'list') {
+      dlgCancel.textContent = 'Done';
+      dlgCancel.hidden = false;
+     } else {
+      dlgCancel.hidden = true;
+      backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'dlg-btn dlg-cancel';
+      backBtn.textContent = 'Back';
+      backBtn.addEventListener('click', () => renderList());
+      actionsEl.insertBefore(backBtn, dlgOk);
+     }
+     dlgOk.textContent = okText;
+     dlgOk.classList.toggle('danger', !!isDanger);
+    };
+
+    const renderList = () => {
+     const cur = curPx();
+     const hist = dcaHistoryOf(id);
+     const rowsHtml = hist.map((h, i) => {
+      const hp = Number(h.price);
+      const prevH = hist[i + 1];
+      const prevP = prevH ? Number(prevH.price) : null;
+      const vsPrevPct = (prevP > 0 && hp > 0) ? (hp - prevP) / prevP * 100 : null;
+      const vsPrevTxt = vsPrevPct == null ? 'First' : `${vsPrevPct >= 0 ? '+' : '−'}${Math.abs(vsPrevPct).toFixed(1)}% prev`;
+      const vsPrevCls = vsPrevPct == null ? '' : (vsPrevPct < 0 ? ' buy' : (vsPrevPct > 0 ? ' sell' : ''));
+      return `<div class="dca-mgr-row"><span class="dca-mgr-date">${fmtDate(h.dateStr)}</span><span class="dca-mgr-px">${formatINR(hp, pricePrecisionFor(hp))}</span><span class="dca-mgr-vp${vsPrevCls}">${vsPrevTxt}</span><div class="dca-hist-btns"><button type="button" class="dca-edit-btn" data-pop-act="edit" data-ts="${h.timestamp ?? ''}" data-idx="${i}" aria-label="Edit">✎</button><button type="button" class="dca-del-btn" data-pop-act="del" data-ts="${h.timestamp ?? ''}" data-idx="${i}" aria-label="Delete">✕</button></div></div>`;
+     }).join('');
+
+     dlgTitle.textContent = 'My DCA';
+     dlgSub.textContent = `${symbol}${cur != null ? ' · Now ' + formatINR(cur, pricePrecisionFor(cur)) : ''}`;
+     dlgSub.hidden = false;
+     dlgBody.innerHTML = hist.length
+      ? `<div class="dca-mgr-bar">
+          <span class="lbl">History (${hist.length})</span>
+          <button type="button" class="dca-clear-link" data-pop-act="clear">Clear all</button>
+         </div>
+         <div class="dca-mgr-list">${rowsHtml}</div>`
+      : `<div class="dca-mgr-empty">
+          <b>No DCA buys logged yet</b>
+          <span>Log each purchase so ADD signals wait for a meaningful step down from your last buy.</span>
+         </div>`;
+
+     setFooter('list', '+ Log DCA', false);
+     dlgValidate = () => {
+      renderForm(null);
+      return { ok: false };
+     };
+    };
+
+    const renderForm = (entry = null, idx = -1, ts = NaN) => {
+     editTarget = entry ? { idx, ts } : null;
+     const cur = curPx();
+     const hist = dcaHistoryOf(id);
+     const refEntry = entry ? (hist[idx + 1] || (idx > 0 ? hist[0] : null)) : (hist[0] || null);
+     const refLabel = entry ? (hist[idx + 1] ? 'prev DCA' : 'latest DCA') : 'last DCA';
+     const initPrice = entry && entry.price > 0 ? Number(entry.price) : ((cur != null && cur > 0) ? Number(cur.toFixed(pricePrecisionFor(cur))) : null);
+     const initDate = (entry && entry.dateStr) ? entry.dateStr : today;
+     dlgCtx = {
+      cur: (cur != null && cur > 0) ? Number(cur.toFixed(pricePrecisionFor(cur))) : null,
+      lastPrice: (refEntry && refEntry.price > 0) ? Number(refEntry.price) : null,
+      refLabel,
+      today,
+      yest
+     };
+     dlgTitle.textContent = entry ? 'Edit DCA entry' : 'Log DCA entry';
+     dlgBody.innerHTML = `
+      <div class="dlg-field">
+        <label class="dlg-label" for="dlgPrice">Price paid per coin</label>
+        <div class="dlg-input" id="dlgPriceWrap"><span class="dlg-prefix">₹</span><input id="dlgPrice" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" value="${initPrice != null ? initPrice : ''}" aria-describedby="dlgPriceHint dlgPriceErr"></div>
+        <div class="dlg-hint" id="dlgPriceHint"></div>
+        <div class="dlg-err" id="dlgPriceErr" role="alert"></div>
+        ${dlgCtx.cur != null ? `<div class="dlg-chips"><button type="button" class="dlg-chip" data-act="cur">Use current ${formatINR(dlgCtx.cur, pricePrecisionFor(dlgCtx.cur))}</button></div>` : ''}
+      </div>
+      <div class="dlg-field">
+        <label class="dlg-label" for="dlgDate">Date of this DCA</label>
+        <div class="dlg-input" id="dlgDateWrap"><input id="dlgDate" type="date" value="${initDate}" max="${today}" min="2009-01-03" enterkeyhint="done" aria-describedby="dlgDateErr"></div>
+        <div class="dlg-chips"><button type="button" class="dlg-chip${initDate === today ? ' on' : ''}" data-act="today">Today</button><button type="button" class="dlg-chip${initDate === yest ? ' on' : ''}" data-act="yest">Yesterday</button></div>
+        <div class="dlg-err" id="dlgDateErr" role="alert"></div>
+      </div>
+      <p class="dlg-note">Missed an earlier buy? Set its date — the newest-dated entry anchors the next-add gap check.</p>`;
+     setFooter('form', entry ? 'Save changes' : 'Save entry', false);
+     const pEl = dlgEl('dlgPrice');
+     dlgPriceHint();
+     if (pEl) { pEl.focus({ preventScroll: true }); pEl.select(); }
+     dlgValidate = () => {
+      const priceEl = dlgEl('dlgPrice'), dateEl = dlgEl('dlgDate');
+      const raw = priceEl.value.replace(/[₹,\s]/g, '');
+      const price = /^(\d+\.?\d*|\.\d+)$/.test(raw) ? Number(raw) : NaN;
+      const d = dateEl.value;
+      let firstBad = null;
+      if (!(price > 0) || !isFinite(price)) {
+       dlgSetError('dlgPrice', raw ? 'Enter a valid price, e.g. 299.50' : 'Enter the price you paid');
+       firstBad = priceEl;
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+       dlgSetError('dlgDate', 'Pick the date of this buy');
+       firstBad = firstBad || dateEl;
+      } else if (d > today) {
+       dlgSetError('dlgDate', 'The date can\u2019t be in the future');
+       firstBad = firstBad || dateEl;
+      } else if (d < '2009-01-03') {
+       dlgSetError('dlgDate', 'That date is too far back');
+       firstBad = firstBad || dateEl;
+      }
+      if (firstBad) { firstBad.focus({ preventScroll: true }); return { ok: false }; }
+      const curHist = dcaHistoryOf(id);
+      const next = editTarget
+       ? curHist.map((h, i) => ((Number.isFinite(editTarget.ts) && h.timestamp != null) ? h.timestamp === editTarget.ts : i === editTarget.idx) ? { ...h, price, dateStr: d } : h)
+       : curHist.concat({ price, dateStr: d, timestamp: Date.now() });
+      setDcaHistory(id, next);
+      saveDcaLog();
+      recomputeHoldingSignals();
+      applyCurrentSort();
+      renderList();
+      return { ok: false };
+     };
+    };
+
+    const renderConfirm = (titleText, msgText, okText, runFn) => {
+     confirmAction = runFn;
+     dlgTitle.textContent = titleText;
+     dlgBody.innerHTML = `<p class="dlg-msg">${escHtml(msgText)}</p>`;
+     setFooter('confirm', okText, true);
+     dlgValidate = () => {
+      if (confirmAction) confirmAction();
+      renderList();
+      return { ok: false };
+     };
+    };
+
+    const onBodyClick = (e) => {
+     const b = e.target.closest('[data-pop-act]');
+     if (!b) return;
+     const act = b.dataset.popAct;
+     if (act === 'edit') {
+      const idx = Number(b.dataset.idx);
+      const ts = b.dataset.ts !== '' ? Number(b.dataset.ts) : NaN;
+      const hist = dcaHistoryOf(id);
+      const matchIdx = hist.findIndex((h, i) => (Number.isFinite(ts) && h.timestamp != null) ? h.timestamp === ts : i === idx);
+      if (matchIdx !== -1) renderForm(hist[matchIdx], matchIdx, ts);
+     } else if (act === 'del') {
+      const idx = Number(b.dataset.idx);
+      const ts = b.dataset.ts !== '' ? Number(b.dataset.ts) : NaN;
+      const hist = dcaHistoryOf(id);
+      const matchIdx = hist.findIndex((h, i) => (Number.isFinite(ts) && h.timestamp != null) ? h.timestamp === ts : i === idx);
+      if (matchIdx === -1) return;
+      const entry = hist[matchIdx];
+      renderConfirm(
+       `Delete ${symbol} entry?`,
+       `${formatINR(entry.price, pricePrecisionFor(entry.price))} on ${fmtDate(entry.dateStr)} will be removed from the log.`,
+       'Delete',
+       () => {
+        const next = dcaHistoryOf(id).filter((h, i) => !((Number.isFinite(ts) && h.timestamp != null) ? h.timestamp === ts : i === matchIdx));
+        setDcaHistory(id, next);
+        saveDcaLog();
+        recomputeHoldingSignals();
+        applyCurrentSort();
+       }
+      );
+     } else if (act === 'clear') {
+      renderConfirm(
+       `Clear ${symbol} DCA log?`,
+       'This removes all saved DCA entries used to judge whether a future add is meaningfully cheaper.',
+       'Clear all',
+       () => {
+        delete dcaLogCache[id];
+        saveDcaLog();
+        recomputeHoldingSignals();
+        applyCurrentSort();
+       }
+      );
+     }
+    };
+
+    dlgBody.addEventListener('click', onBodyClick);
+    try {
+     await openDialog({
+      title: 'My DCA',
+      sub: symbol,
+      okLabel: '+ Log DCA',
+      onReady: () => { renderList(); dlgCancel.focus({ preventScroll: true }); }
+     });
+    } finally {
+     dlgBody.removeEventListener('click', onBodyClick);
+     if (backBtn) { backBtn.remove(); backBtn = null; }
+     dlgCancel.textContent = 'Cancel';
+     dlgCancel.hidden = false;
+     dlgOk.classList.remove('danger');
+    }
+   }
+
    let tvScriptPromise = null;
    
    function loadTradingViewScript() {
@@ -5724,6 +6874,35 @@ const stale = ids.filter(id => {
      `<span class="price-change-24h ${chg.pct >= 0 ? 'gain-pos' : 'gain-neg'}" title="Rolling 24h change (same as exchanges)">${formatPct(chg.pct)}</span>` :
      `<span class="price-change-24h chg-roll" title="24h figure unavailable - showing today's UTC candle move">${formatPct(chg.pct)} <em>today</em></span>`;
     return `<span class="px-main">${dotHtml}<span>${formatINR(cur, pricePrecisionFor(cur), compact)}</span>${staleTag}</span>${chgHtml}`;
+   }
+
+   function coinCellHTML(id, item) {
+    const pref = coinVenueOf(id);
+    const nameHtml = `<div class="coin-name">${escHtml(item.symbol)}</div>`;
+    if (!pref) return nameHtml;
+    const info = targetBidInfo(id);
+    const tag = pref === 'csx' ? 'CSX' : 'DCX';
+    let sub = tag;
+    let isWarn = false;
+    let title = `To target uses ${VENUES[pref]} bid (${formatINR(info.price, pricePrecisionFor(info.price))})`;
+    if (info.state === 'unlisted') {
+     sub = `${tag} · unlisted`;
+     isWarn = true;
+     title = `Not listed in INR on ${VENUES[pref]} — To target uses Binance fair bid backup (${formatINR(info.price, pricePrecisionFor(info.price))})`;
+    } else if (info.fallback) {
+     sub = `${tag} · offline`;
+     isWarn = true;
+     title = `${VENUES[pref]} quote offline/stale — To target uses Binance fair bid backup (${formatINR(info.price, pricePrecisionFor(info.price))})`;
+    } else if (info.state === 'thin') {
+     sub = `${tag} · thin`;
+     isWarn = true;
+     title = `${VENUES[pref]} total bids only ${formatINR(info.book?.totalBidInr, 0)} (< ₹${INR_ORDER_SIZE}) — too thin to trigger TRIM`;
+    }
+    return `${nameHtml}<span class="coin-venue-sub${isWarn ? ' thin' : ''}" title="${escHtml(title)}">${sub}</span>`;
+   }
+
+   function gainCellHTML(id, item, bidPx, gain) {
+    return formatPctShort(gain);
    }
    
    function targetCellHTML(item) {
@@ -5959,6 +7138,7 @@ const stale = ids.filter(id => {
    }
    
    function closeCoinPopup() {
+    csxPin(null);
     expandedRowId = null;
     tableBody.querySelectorAll('tr.main-row.open').forEach(r => r.classList.remove('open'));
     if (!coinPopupOpen) return;
@@ -5980,6 +7160,86 @@ const stale = ids.filter(id => {
     popupCloseTimer = setTimeout(() => { if (!coinPopupOpen) popupBody.innerHTML = ''; }, 320);
    }
    
+   function updateCpBidAndFillLines(id) {
+    const fmtP = p => (p == null || !isFinite(p)) ? '—' : formatINR(p, pricePrecisionFor(p));
+    const pref = coinVenueOf(id);
+    const curPx = pricesCache[id] ?? marketDataCache[id]?.current_price ?? null;
+    
+    // 1. Bid line rendering
+    if (cpBidLine) {
+     if (pref) {
+      const base = String(id).replace(/USDT$/, '');
+      const x = venueView(base)[pref];
+      const gone = inrBooks[pref]?.get(base)?.listed === false;
+      if (gone) {
+       cpBidLine.innerHTML = `<span style="color:var(--trim)">Not listed in INR</span>`;
+      } else if (!x) {
+       cpBidLine.innerHTML = `<span>${venueErr[pref] ? 'Offline' : 'Connecting…'}</span>`;
+      } else {
+       const wide = x.uiSpreadPct >= INR_WIDE_SPREAD_PCT;
+       const sprText = x.uiSpreadPct != null ? `<b class="${wide ? 'trim' : ''}">${x.uiSpreadPct.toFixed(2)}%</b>` : '—';
+       let depthParts = [];
+       if (x.totalBidInr != null && x.totalBidInr > 0) depthParts.push(`Bids <b>${formatINR(x.totalBidInr, 0, true)}</b>`);
+       if (x.totalAskInr != null && x.totalAskInr > 0) depthParts.push(`Asks <b>${formatINR(x.totalAskInr, 0, true)}</b>`);
+       const depthHtml = depthParts.length ? ` · <span>${depthParts.join(' · ')}</span>` : '';
+       cpBidLine.innerHTML = `<span>Bid/Ask <b>${fmtP(x.bestBid)}</b> / <b>${fmtP(x.bestAsk)}</b> (Spread ${sprText})</span>${depthHtml}`;
+      }
+     } else {
+      const md = marketDataCache[id];
+      if (md?.deadBook) {
+       cpBidLine.innerHTML = '<span style="color:var(--sell)">No active order book</span>';
+      } else if (md?.bidInr != null) {
+       const askVal = md.askInr ?? (md.spreadPct != null && md.bidInr ? md.bidInr * (1 + md.spreadPct / 100) : null);
+       const warn = md.spreadPct >= SPREAD_RISK_PCT && (md.spreadTicks == null || md.spreadTicks > SPREAD_MIN_TICKS);
+       const sprText = md.spreadPct != null ? `<b class="${warn ? 'trim' : ''}">${md.spreadPct.toFixed(2)}%</b>` : '—';
+       const pxText = askVal != null ? `Bid/Ask <b>${fmtP(md.bidInr)}</b> / <b>${fmtP(askVal)}</b>` : `Bid <b>${fmtP(md.bidInr)}</b>`;
+       let depthParts = [];
+       if (md.bidDepthInr != null && md.bidDepthInr > 0) depthParts.push(`Bids <b>${formatINR(md.bidDepthInr, 0, true)}</b>`);
+       if (md.askDepthInr != null && md.askDepthInr > 0) depthParts.push(`Asks <b>${formatINR(md.askDepthInr, 0, true)}</b>`);
+       const depthHtml = depthParts.length ? ` · <span>${depthParts.join(' · ')}</span>` : '';
+       cpBidLine.innerHTML = `<span>${pxText} (Spread ${sprText})</span>${depthHtml}`;
+      } else {
+       cpBidLine.textContent = '';
+      }
+     }
+    }
+
+    // 2. Refresh unified target line
+    const curItem = portfolioMap[id];
+    if (curItem && cpTarget && typeof renderUnifiedTarget === 'function') {
+     cpTarget.innerHTML = renderUnifiedTarget(curItem);
+    }
+
+    // 3. Tier 1: Action-Blocking Execution Guard Banner
+    if (cpGuardBanner && cpGuardBannerTxt) {
+     let guardMsg = null;
+     let isDanger = false;
+     if (pref && curPx > 0) {
+      const sc = venueSellCheck(id, curPx);
+      const bc = venueBuyCheck(id, curPx);
+      if (sc && !sc.ok) {
+       if (sc.thin) {
+        guardMsg = `Thin Book: ${VENUES[pref]} bid depth under ₹${INR_ORDER_SIZE} — market sell blocked`;
+        isDanger = true;
+       } else if (sc.overDisc) {
+        const under = (1 - (sc.bid / sc.venueFair)) * 100;
+        guardMsg = `Weak Bid: ${VENUES[pref]} fill is -${under.toFixed(1)}% below fair value — avoid market selling`;
+        isDanger = true;
+       }
+      } else if (bc && bc.over != null && bc.over > INR_GUARD_PCT) {
+       guardMsg = `Ask Premium: ${VENUES[pref]} ask is +${bc.over.toFixed(1)}% above fair value — use limit orders`;
+      }
+     }
+     if (guardMsg) {
+      cpGuardBannerTxt.textContent = guardMsg;
+      cpGuardBanner.className = 'cp-guard-banner is-active' + (isDanger ? ' is-danger' : '');
+     } else {
+      cpGuardBanner.className = 'cp-guard-banner';
+      cpGuardBannerTxt.textContent = '';
+     }
+    }
+   }
+
    function formatCpMeta(id) {
     const taObj = taCache[id];
     const endTs = holdingSignalCache[id]?.closesEndTs ?? taObj?.closesEndTs ?? null;
@@ -5991,6 +7251,23 @@ const stale = ids.filter(id => {
     return `TA (${closeDate} close) · ${sameDay ? formatTime(updTs) : formatDateTime(updTs)}`;
    }
    
+   function renderUnifiedTarget(item) {
+     const tNum = (item?.target != null && item.target !== '' && !isNaN(Number(item.target))) ? Number(item.target) : null;
+     if (tNum == null) return 'Target not set';
+     const pref = coinVenueOf(item.id);
+     const tInfo = targetBidInfo(item.id);
+     const toTgt = pctToTarget(tInfo.price, tNum);
+     const base = String(item.id).replace(/USDT$/, '');
+     const v = pref ? venueView(base)[pref] : null;
+     let fillStr = '';
+     if (v && v.depth && v.usableBid != null) {
+      const isWeak = v.bestBid && v.usableBid < v.bestBid * 0.95;
+      const fmtFill = formatINR(v.usableBid, pricePrecisionFor(v.usableBid));
+      fillStr = ` · 1k fill <b class="${isWeak ? 'trim' : ''}">${fmtFill}</b>`;
+     }
+     const pctStr = toTgt == null ? '' : ` <span class="${toTgt >= 0 ? 'up' : 'dn'}">(${formatPctShort(toTgt)})</span>`;
+     return `Target <b>${formatINR(tNum, Number.isInteger(tNum) ? 0 : pricePrecisionFor(tNum))}</b>${pctStr}${fillStr}`;
+    }
    function presentCoinPopup(item, html, vc) {
     const sameCoin = coinPopupOpen && popupShownId === item.id;
     openCoinPopupShell();
@@ -6005,14 +7282,13 @@ const stale = ids.filter(id => {
     cpCount.textContent = (rows.length > 1 && idx >= 0) ? `${idx + 1}/${rows.length}` : '';
     cpPrev.disabled = cpNext.disabled = rows.length < 2;
     cpPx.innerHTML = priceCellHTML(item.id, pricesCache[item.id] ?? null, { compact: false });
-    const tNum = (item.target != null && item.target !== '' && !isNaN(Number(item.target))) ? Number(item.target) : null;
-    if (tNum == null) {
-     cpTarget.innerHTML = 'Target not set';
-    } else {
-     const toTgt = pctToTarget(pricesCache[item.id] ?? null, tNum); // same figure as the table's "To target" column
-     cpTarget.innerHTML = `Target <b>${formatINR(tNum, Number.isInteger(tNum) ? 0 : pricePrecisionFor(tNum))}</b> <span class="${toTgt == null ? '' : toTgt >= 0 ? 'up' : 'dn'}">${formatPctShort(toTgt)}</span>`;
-    }
+    cpTarget.innerHTML = renderUnifiedTarget(item);
+    const cpVenueRow = document.getElementById('cpVenueRow');
+    if (cpVenueRow) cpVenueRow.innerHTML = venuePickerHTML(item.id);
+    const pref = coinVenueOf(item.id);
+    if (cpVenuePill) cpVenuePill.textContent = pref ? VENUES[pref] : 'Binance';
     if (cpMetaText) cpMetaText.textContent = formatCpMeta(item.id);
+    updateCpBidAndFillLines(item.id);
     if (cpTaRefreshBtn) cpTaRefreshBtn.classList.toggle('spinning', taFetchInFlight);
     popupSheet.style.setProperty('--vc', vc);
     const popHealth = healthOf(item.id);
@@ -6033,6 +7309,10 @@ const stale = ids.filter(id => {
    
    // close: ✕ button, tap on the dimmed backdrop (only if the press also STARTED on it), Escape key
    cpClose.addEventListener('click', () => closeCoinPopup());
+   cpVenuePill?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (expandedRowId) cycleCoinVenue(expandedRowId);
+   });
    popupOverlay.addEventListener('pointerdown', (e) => { popupBackdropDown = (e.target === popupOverlay); });
    popupOverlay.addEventListener('click', (e) => {
     const closeIt = popupBackdropDown && e.target === popupOverlay;
@@ -6077,6 +7357,28 @@ const stale = ids.filter(id => {
    cpPrev.addEventListener('click', () => navigateExpandedRow(-1, popupBody.querySelector('.detail-box')));
    cpNext.addEventListener('click', () => navigateExpandedRow(1, popupBody.querySelector('.detail-box')));
    
+   function handleVenueBtnClick(btn) {
+    const { id } = btn.dataset;
+    const next = btn.dataset.venueSet === 'binance' ? null : btn.dataset.venueSet;
+    if (setCoinVenue(id, next)) {
+      syncCoinFx(id);
+      if (next === 'dcx') { refreshInrVenues(true); setTimeout(dcxSweep, 100); }
+      if (next === 'csx') setTimeout(csxSweep, 100);
+      if (!basesForVenue('csx').size && !csx.pinned) csxPause();
+      recomputeHoldingSignals();
+      applyCurrentSort();
+      updatePricesInTable({ refreshPopupBody: true });
+      const item = portfolioMap[id];
+      const tr = tableBody.querySelector(`tr[data-id="${id}"]`);
+      if (tr && item) expandRowCore(tr, item, true);
+      const label = next ? VENUES[next] : 'Binance';
+      setActivityStatus(`${item?.symbol || id}: holding venue → ${label}`, 'ok');
+    }
+   }
+   document.getElementById('coinPopup')?.querySelector('.cp-header')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.venue-set-btn');
+    if (btn) handleVenueBtnClick(btn);
+   });
    // every in-popup action goes through this one delegated listener
    popupBody.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
@@ -6088,10 +7390,14 @@ const stale = ids.filter(id => {
      const c = document.getElementById(`chart-container-${id}`);
      if (c && c.style.display === 'block') c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
+    else if (btn.classList.contains('dca-pill-btn')) openDcaManagerDialog(id, symbol);
     else if (btn.classList.contains('dca-log-btn')) logDcaLevel(id, symbol);
     else if (btn.classList.contains('dca-log-clear-btn')) clearDcaLevel(id, symbol);
     else if (btn.classList.contains('dca-edit-btn')) editDcaEntry(id, symbol, btn.dataset.ts !== '' ? Number(btn.dataset.ts) : NaN, Number(btn.dataset.idx));
     else if (btn.classList.contains('dca-del-btn')) removeDcaEntry(id, symbol, btn.dataset.ts !== '' ? Number(btn.dataset.ts) : NaN, Number(btn.dataset.idx));
+    else if (btn.classList.contains('venue-set-btn')) {
+     handleVenueBtnClick(btn);
+    }
    });
    
    // ===== In-app dialog: DCA entry form + confirmations (replaces prompt()/confirm()/alert()) ===========
@@ -6473,7 +7779,8 @@ const stale = ids.filter(id => {
     
     saved.forEach(item => {
      const cur = pricesCache[item.id] ?? null;
-     const gain = pctToTarget(cur, item.target);
+     const bidPx = targetBidPrice(item.id);
+     const gain = pctToTarget(bidPx, item.target);
      const { html: signalHtml } = signalCellHTML(item.id);
      
      const health = healthOf(item.id);
@@ -6481,12 +7788,10 @@ const stale = ids.filter(id => {
      tr.className = (!health.fresh && !health.pending) ? 'main-row row-unhealthy' : 'main-row';
      tr.dataset.id = item.id;
      tr.innerHTML = `
-      <td data-col="coin">
-        <div class="coin-name">${escHtml(item.symbol)}</div>
-      </td>
+      <td data-col="coin">${coinCellHTML(item.id, item)}</td>
       <td class="numeric price-cell" data-id="${escHtml(item.id)}">${priceCellHTML(item.id, cur)}</td>
       <td class="numeric target-cell" data-id="${escHtml(item.id)}">${targetCellHTML(item)}</td>
-      <td class="numeric gain-cell ${gain == null ? 'gain-na' : gain >= 0 ? 'gain-pos' : 'gain-neg'}">${formatPctShort(gain)}</td>
+      <td class="numeric gain-cell ${gain == null ? 'gain-na' : gain >= 0 ? 'gain-pos' : 'gain-neg'}">${gainCellHTML(item.id, item, bidPx, gain)}</td>
       <td class="center signal-cell">${signalHtml}</td>
     `;
      
@@ -6512,9 +7817,12 @@ const stale = ids.filter(id => {
      const item = portfolioMap[id];
      if (!item) return;
      const cur = pricesCache[id] ?? null;
-     const gain = pctToTarget(cur, item.target);
+     const bidPx = targetBidPrice(id);
+     const gain = pctToTarget(bidPx, item.target);
      const row = priceCell.closest('tr.main-row');
      if (!row) return;
+     const coinCell = row.querySelector('td[data-col="coin"]');
+     if (coinCell) coinCell.innerHTML = coinCellHTML(id, item);
      const health = healthOf(id);
      row.classList.toggle('row-unhealthy', !health.fresh && !health.pending);
      
@@ -6522,7 +7830,7 @@ const stale = ids.filter(id => {
      
      const gainCell = row.querySelector('.gain-cell');
      if (gainCell) {
-      gainCell.textContent = formatPctShort(gain);
+      gainCell.innerHTML = gainCellHTML(id, item, bidPx, gain);
       gainCell.className = `numeric gain-cell ${gain == null ? 'gain-na' : gain >= 0 ? 'gain-pos' : 'gain-neg'}`;
       row.dataset.gain = gain ?? 0;
      }
@@ -6544,17 +7852,14 @@ else if (expandedRowId) {
       if (tr && item) expandRowCore(tr, item, true);
      } else if (item && coinPopupOpen) {
       cpPx.innerHTML = priceCellHTML(item.id, pricesCache[item.id] ?? null, { compact: false });
-      if (cpMetaText) cpMetaText.textContent = formatCpMeta(item.id);
+      const pref = coinVenueOf(item.id);
+    if (cpVenuePill) cpVenuePill.textContent = pref ? VENUES[pref] : 'Binance';
+    if (cpMetaText) cpMetaText.textContent = formatCpMeta(item.id);
+    updateCpBidAndFillLines(item.id);
     if (cpTaRefreshBtn) cpTaRefreshBtn.classList.toggle('spinning', taFetchInFlight);
       const popHealth = healthOf(item.id);
       popupSheet.classList.toggle('cp-unhealthy', !popHealth.fresh && !popHealth.pending);
-      const tNum = (item.target != null && item.target !== '' && !isNaN(Number(item.target))) ? Number(item.target) : null;
-      if (tNum == null) {
-       cpTarget.innerHTML = 'Target not set';
-      } else {
-       const toTgt = pctToTarget(pricesCache[item.id] ?? null, tNum);
-       cpTarget.innerHTML = `Target <b>${formatINR(tNum, Number.isInteger(tNum) ? 0 : pricePrecisionFor(tNum))}</b> <span class="${toTgt == null ? '' : toTgt >= 0 ? 'up' : 'dn'}">${formatPctShort(toTgt)}</span>`;
-      }
+      cpTarget.innerHTML = renderUnifiedTarget(item);
      }
     }   }
    
@@ -6622,8 +7927,11 @@ else if (expandedRowId) {
     const gapPct = dcaGap.gapPct;
     const gapOk = dcaGap.cleared;
     const toNextPct = (cmp != null && cmp > 0 && dcaGap.nextDcaPrice != null) ? (dcaGap.nextDcaPrice - cmp) / cmp * 100 : null;
-    const nearTarget = tgt != null && cmp != null ? cmp >= tgt * (1 - TARGET_PROXIMITY_PCT / 100) : false;
-    const effRate = (getFxCache().liveRate || 0) * getFxMultiplier();
+    const tgtBid = targetBidPrice(item.id);
+    const tgtPref = coinVenueOf(item.id);
+    const tgtThin = targetBookThin(item.id);
+    const nearTarget = tgt != null && tgtBid != null ? tgtBid >= tgt * (1 - TARGET_PROXIMITY_PCT / 100) : false;
+    const effRate = getActiveUsdtInr() || 0;
     // Gate 1 = the volume-vs-norm rule; Gate 2 = the absolute volume floor — both read from the signal's shared liquidity verdict.
     const volOk = ta.volOk !== false, microOk = ta.microOk !== false;
     const athWatch = ta.athTiers?.watch ?? DCA_WATCH_PCT;
@@ -6635,9 +7943,28 @@ else if (expandedRowId) {
     // One helper for every gate: price vs the level, as % of the level (same basis as the gate test and the range bars)
     const awayTxt = (lvl, d = 2) => (lvl == null || !(lvl > 0) || cmp == null) ? '—' : `${Math.abs((cmp - lvl) / lvl * 100).toFixed(d)}% ${cmp >= lvl ? 'above' : 'below'}`;
     const DOT = ' • ';
-    const targetGate = () => tgt == null ? '' : gate(nearTarget ? 'ok' : 'no', 'Your target',
-     cmp == null ? '—' : awayTxt(tgt),
-     `${DOT}target ${fmt(tgt)}`, `needs ≥${fmt(tgt * (1 - TARGET_PROXIMITY_PCT / 100))} (≤${TARGET_PROXIMITY_PCT.toFixed(2)}%)`);
+    const awayBidTxt = (lvl, d = 2) => (lvl == null || !(lvl > 0) || tgtBid == null) ? '—' : `${Math.abs((tgtBid - lvl) / lvl * 100).toFixed(d)}% ${tgtBid >= lvl ? 'above' : 'below'}`;
+    const targetGate = () => {
+     if (tgt == null) return '';
+     const tInfo = targetBidInfo(item.id);
+     const bBid = tInfo.price;
+     const isOk = nearTarget && (tInfo.state !== 'thin');
+     const st = bBid == null ? 'na' : isOk ? 'ok' : 'no';
+     let lbl = 'Your target (Binance bid)';
+     let subNote = `needs ≥${fmt(tgt * (1 - TARGET_PROXIMITY_PCT / 100))} (≤${TARGET_PROXIMITY_PCT.toFixed(2)}%)`;
+     if (tgtPref) {
+      if (tInfo.fallback) {
+       lbl = `Your target (Binance backup · ${VENUES[tgtPref]} ${tInfo.state === 'unlisted' ? 'unlisted' : 'offline'})`;
+       subNote = `backup bid ${fmt(bBid)} · needs ≥${fmt(tgt * (1 - TARGET_PROXIMITY_PCT / 100))}`;
+      } else if (tInfo.state === 'thin' && nearTarget) {
+       lbl = `Your target (${VENUES[tgtPref]} bid)`;
+       subNote = `held: total bids ${formatINR(tInfo.book?.totalBidInr, 0)} (< ₹${INR_ORDER_SIZE} fill)`;
+      } else {
+       lbl = `Your target (${VENUES[tgtPref]} bid)`;
+      }
+     }
+     return gate(st, lbl, bBid == null ? '—' : awayBidTxt(tgt), `${DOT}${bBid != null ? `bid ${fmt(bBid)} · ` : ''}target ${fmt(tgt)}`, subNote);
+    };
     
     let fam;
     if (ta.signal === 'EXIT' || ta.signal === 'AT RISK') fam = 'safe';
@@ -6651,7 +7978,7 @@ else if (expandedRowId) {
      gates = '';
     if (fam === 'safe') {
      head = 'Is it safe to hold?';
-      gates = gate(ta.cgRel == null ? 'na' : volOk ? 'ok' : 'no', 'Volume vs its own norm', ta.cgRel == null ? 'no data' : (ta.cgRel * 100).toFixed(1) + '%', ta.cgRel == null ? '' : `${DOT}7d vs prior median (CoinGecko)`, `needs ≥${(CG_FADING_RATIO * 100).toFixed(0)}%`) +
+      gates = gate(ta.cgRel == null ? 'na' : volOk ? 'ok' : 'no', 'Volume vs its own norm', ta.cgRel == null ? 'no data' : (ta.cgRel * 100).toFixed(1) + '%', ta.cgRel == null ? '' : `${DOT}7d vs prior median (CoinGecko)`, `needs ≥${(CG_FADING_RATIO * 100).toFixed(0)}% (or ≥$${(CG_FADING_CEIL_USD / 1e6).toFixed(0)}M/day)`) +
        gate(ta.cgTurnover == null ? 'na' : microOk ? 'ok' : 'no', 'Turnover', ta.cgTurnover == null ? 'no data' : (ta.cgTurnover * 100).toFixed(2) + '%', `${DOT}volume ÷ market cap per day`, `needs ≥${(CG_TURNOVER_THIN * 100).toFixed(2)}%`) +
       gate((ta.spreadDead || ta.spreadAtRisk) ? 'no' : (ta.spreadPct == null ? 'na' : 'ok'), 'Orderbook spread', ta.spreadPct == null ? (ta.spreadDead ? 'no book' : '—') : ta.spreadPct.toFixed(2) + '%', ta.spreadTicks == null ? '' : `${DOT}${ta.spreadTicks} tick${ta.spreadTicks === 1 ? '' : 's'}`, `needs <${SPREAD_RISK_PCT.toFixed(2)}% (or ≤${SPREAD_MIN_TICKS} ticks)`) +
       gate(ta.volDeadDays == null ? 'na' : ta.volDeadDays < VOL_EXIT_DAYS ? 'ok' : 'no', 'Dead-volume days', ta.volDeadDays == null ? '—' : `${ta.volDeadDays}/${VOL_EXIT_DAYS}`, ta.volDeadDays == null ? '' : `${DOT}last closed days`, `EXIT needs ${VOL_EXIT_DAYS}/${VOL_EXIT_DAYS}`);
@@ -6661,14 +7988,29 @@ else if (expandedRowId) {
     } else if (fam === 'swing') {
      const emaOk = ta.emaStretchPct != null && ta.emaStretchPct >= SWING_TRIM_EMA_STRETCH_PCT;
      const surgeOk = ta.swingSurge30d != null && ta.swingSurge30d >= SWING_TRIM_SURGE_30D_PCT;
-     const stretchLabel = emaOk ?
-      `${sgn(ta.emaStretchPct)} vs EMA-200` :
-      (surgeOk ? `${sgn(ta.swingSurge30d)} in 30d` : (ta.emaStretchPct != null ? `${sgn(ta.emaStretchPct)} vs EMA-200` : (ta.swingSurge30d != null ? `${sgn(ta.swingSurge30d)} in 30d` : '—')));
+     const aboveEma = ta.emaStretchPct == null || ta.emaStretchPct >= 0;
+     const stretchOk = aboveEma && (emaOk || surgeOk);
+     const stretchLabel = !aboveEma && surgeOk
+      ? `${sgn(ta.swingSurge30d)} 30d (${sgn(ta.emaStretchPct)} EMA)`
+      : (emaOk ? `${sgn(ta.emaStretchPct)} vs EMA-200` : (surgeOk ? `${sgn(ta.swingSurge30d)} in 30d` : (ta.emaStretchPct != null ? `${sgn(ta.emaStretchPct)} vs EMA-200` : (ta.swingSurge30d != null ? `${sgn(ta.swingSurge30d)} in 30d` : '—'))));
      head = 'Should I trim some? (extreme spike)';
      gates = gate(sBelow != null && sBelow <= nearThr ? 'ok' : 'no', `Close to ${sHWd}-day high`, awayTxt(sHigh), `${DOT}high ${fmt(sHigh)}`, `needs ≥${fmt(sHLvl)} (≤${nearThr.toFixed(2)}%)`) +
       gate(ta.rsi != null && ta.rsi >= obThr ? 'ok' : 'no', 'Overbought now (RSI)', ta.rsi == null ? '—' : ta.rsi.toFixed(2), (ta.rsi == null ? '' : `current${DOT}`) + `needs ≥${obThr.toFixed(2)}`) +
       gate(closedRsi == null ? 'na' : closedRsi >= obThr ? 'ok' : 'no', 'Overbought at last close', closedRsi == null ? '—' : closedRsi.toFixed(2), (closedRsi == null ? '' : `last close${DOT}`) + `needs ≥${obThr.toFixed(2)}`) +
-      gate((emaOk || surgeOk) ? 'ok' : (ta.emaStretchPct == null && ta.swingSurge30d == null ? 'na' : 'no'), 'Stretched / parabolic', stretchLabel, '', `needs ≥+${SWING_TRIM_EMA_STRETCH_PCT.toFixed(2)}% above EMA-200 or ≥+${SWING_TRIM_SURGE_30D_PCT.toFixed(2)}% in 30d`) +
+      gate(stretchOk ? 'ok' : (ta.emaStretchPct == null && ta.swingSurge30d == null ? 'na' : 'no'), 'Stretched / parabolic', stretchLabel, '', !aboveEma && surgeOk ? 'held: still below EMA-200 (needs ≥EMA-200)' : `above EMA-200 & ≥+${SWING_TRIM_EMA_STRETCH_PCT.toFixed(2)}% EMA or ≥+${SWING_TRIM_SURGE_30D_PCT.toFixed(2)}% 30d`) +
+      (() => {
+       const sc = venueSellCheck(item.id, cmp);
+       if (!sc) return '';
+       if (sc.fallback) {
+        return gate('na', `${VENUES[sc.pref]} sell bid`, 'Binance backup', '', `${sc.msg} — verify exchange book`);
+       }
+       return gate(sc.bid == null && !sc.thin ? 'na' : sc.ok ? 'ok' : 'no', `${VENUES[sc.pref]} sell bid`,
+        sc.thin ? `thin (${formatINR(sc.book?.totalBidInr, 0)})` : (sc.diffPct == null ? '—' : `${sc.diffPct >= 0 ? '+' : '−'}${Math.abs(sc.diffPct).toFixed(1)}% vs fair`),
+        sc.bid != null ? `${DOT}bid ${fmt(sc.bid)}` : '',
+        sc.thin
+         ? `held: total bids ${formatINR(sc.book?.totalBidInr, 0)} (< ₹${INR_ORDER_SIZE} fill)`
+         : `needs ≥${fmt(cmp * (1 - INR_GUARD_PCT / 100))} (≥−${INR_GUARD_PCT}% vs fair) & ≥₹${INR_ORDER_SIZE} depth`);
+      })() +
       targetGate();
     } else if (fam === 'hold') {
      head = 'Why hold?';
@@ -6682,7 +8024,8 @@ else if (expandedRowId) {
       gate(gapOk ? 'ok' : 'no', 'Below last DCA price', !lastLog ? 'no DCA logged' : (gapPct == null ? 'unavailable' : `${Math.abs(gapPct).toFixed(2)}% ${gapPct >= 0 ? 'below' : 'above'}`), lastLog ? `${DOT}last ${fmt(lastLog.price)}` : '', lastLog ? `needs ≥${dynGap.toFixed(2)}% below (≤${fmt(dcaGap.nextDcaPrice)})${dcaGap.stepCount > 1 ? ` · DCA #${dcaGap.stepCount + 1}` : ''}` : '');
     }
     const chk = (l, v) => `${l} <b class="${v == null ? 'muted' : v ? 'buy' : 'sell'}">${v == null ? '—' : v ? '✓' : '✕'}</b>`;
-    const others = `Other checks: ${chk('Safe', volOk && microOk && !ta.spreadDead && !ta.spreadAtRisk)} · ${chk('Target hit', tgt == null ? null : nearTarget)} · ${chk('Add', ta.signal === 'ACCUMULATE')} · ${chk('Swing trim', ta.signal === 'SWING TRIM')}`;
+    const addBuyWarn = fam === 'add' ? venueBuyCheck(item.id, cmp) : null;
+    const others = `Other checks: ${chk('Safe', volOk && microOk && !ta.spreadDead && !ta.spreadAtRisk)} · ${chk('Target hit', tgt == null ? null : (nearTarget && !tgtThin))} · ${chk('Add', ta.signal === 'ACCUMULATE')} · ${chk('Swing trim', ta.signal === 'SWING TRIM')}`;
     
     // ---- price-position sliders ----
     ensureDayCandle(item.id);
@@ -6746,36 +8089,82 @@ else if (expandedRowId) {
      l: `<b>${sgn(pctAboveAtl)}</b>${D}${ta.isLiveAtl ? (ta.atl24 ? '≤24h⚡' : 'today⚡') : (atlDays == null ? '—' : atlDays + 'd')}`,
      r: `<b>${sgn(ta.athPct)}</b>${D}${ta.isLiveAth ? (ta.ath24 ? '≤24h⚡' : 'today⚡') : (athDays == null ? '—' : athDays + 'd')}${ta.listDate ? `${D}since ${new Date(ta.listDate + 'T00:00:00Z').toLocaleDateString('en-IN', { month: 'short', year: '2-digit', timeZone: 'UTC' })}` : ''}`
     });
-    // Rolling 24h range (Binance). The live price can only widen it (it is a real observed price).
-    const h24Lo = ta.low24h != null ? (cmp != null ? Math.min(ta.low24h, cmp) : ta.low24h) : null;
-    const h24Hi = ta.high24h != null ? (cmp != null ? Math.max(ta.high24h, cmp) : ta.high24h) : null;
-    const h24Html = rng('24h', h24Lo, h24Hi, {
-     l: `<b>${sgn(h24Lo != null && cmp != null ? (cmp - h24Lo) / h24Lo * 100 : null)}</b>${D}rolling`,
-     r: `<b>${sgn(h24Hi != null && cmp != null ? -(h24Hi - cmp) / h24Hi * 100 : null)}</b>`
-    });
-    
     // ---- momentum + liquidity ----
-    const cell = (k, v, cls = '', sub = '') => `<div class="dx-cell"><div class="k">${k}</div><div class="n ${cls}">${v}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
+    const cell = (k, v, cls = '', sub = '', extraCls = '') => `<div class="dx-cell${extraCls ? ' ' + extraCls : ''}"><div class="k">${k}</div><div class="n ${cls}">${v}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
     const rs = ta.relStrengthVsBtc;
     const emaGap = (ta.emaLong != null && cmp != null) ? (ta.emaLong - cmp) / cmp * 100 : null;
+    const rsiOs = ta.rsi != null && ta.rsi <= osThr;
+    const rsiOb = ta.rsi != null && ta.rsi >= obThr;
+    const rsiSub = rsiOs ? `Oversold ≤${osThr.toFixed(0)}` : rsiOb ? `Overbought ≥${obThr.toFixed(0)}` : `OS ≤${osThr.toFixed(0)} · OB ≥${obThr.toFixed(0)}`;
+    const rsiTileCls = `dx-rsi${rsiOs ? ' is-os' : rsiOb ? ' is-ob' : ''}`;
+    const c7Cls = ta.change7d != null && ta.change7d <= CRASH_7D_PCT ? 'sell' : ta.change7d > 0 ? 'buy' : (ta.change7d < 0 ? 'sell' : '');
+    const c30Cls = ta.change30d > 0 ? 'buy' : ta.change30d < 0 ? 'sell' : '';
     const momentum = [
-     cell('7 days', sgn(ta.change7d), ta.change7d != null && ta.change7d <= CRASH_7D_PCT ? 'sell' : ta.change7d > 0 ? 'buy' : ''),
-     cell('30 days', sgn(ta.change30d), ta.change30d > 0 ? 'buy' : ta.change30d < 0 ? 'sell' : ''),
-     cell('RSI (14, live)', ta.rsi == null ? '—' : ta.rsi.toFixed(2), ta.rsi != null && ta.rsi <= osThr ? 'buy' : ta.rsi != null && ta.rsi >= obThr ? 'sell' : 'rsi'),
+     cell('RSI (14, live)', ta.rsi == null ? '—' : ta.rsi.toFixed(2), rsiOs ? 'buy' : rsiOb ? 'sell' : 'rsi', rsiSub, rsiTileCls),
+     cell('7d / 30d', sgn(ta.change7d), c7Cls, `30d <b class="${c30Cls}">${sgn(ta.change30d)}</b>`),
      cell('To EMA 200', sgn(emaGap), 'tgt', fmt(ta.emaLong)),
      cell('Trend', ta.sentiment == null ? '—' : ta.sentiment, ta.sentiment === 'Bullish' ? 'buy' : ta.sentiment === 'Bearish' ? 'sell' : '', '20/50 EMA, live'),
      cell(`vs BTC, ${REL_STRENGTH_WINDOW_DAYS}d`, rs == null ? '—' : `${rs >= 0 ? '+' : '−'}${Math.abs(rs).toFixed(2)}pp`, rs > 0 ? 'buy' : rs < 0 ? 'sell' : '', rs == null ? '' : rs > 0 ? 'outperforming' : 'underperforming')
     ].join('');
-    const val = (n, f2) => n == null ? '—' : f2(n);
-    const spreadColorCls = ta.spreadDead ? 'sell' : ta.spreadAtRisk ? 'trim' : '';
-    const spreadDisp = ta.spreadPct == null ? (ta.spreadDead ? 'No book' : '—') : `${ta.spreadPct.toFixed(2)}%${ta.spreadTicks != null ? ` (${ta.spreadTicks}t)` : ''}`;
-    const bookThin = (ta.bidDepthInr != null && ta.bidDepthInr < BOOK_THIN_INR) || (ta.askDepthInr != null && ta.askDepthInr < BOOK_THIN_INR);
-    const fmtBook = (v) => v == null ? '—' : formatINR(v, 0, true);
-    const bookDisp = (ta.bidDepthInr == null && ta.askDepthInr == null) ? '—' : `${fmtBook(ta.bidDepthInr)} / ${fmtBook(ta.askDepthInr)}`;
-    const liquidity = `<div class="dx-liq"><span>24h vol <b>${val(ta.volume, v => formatINR(v, 2, true))}</b></span><span>vs 30d median <b>${val(ta.volRel, v => (v * 100).toFixed(2) + '%')}</b></span><span>Turnover <b class="${ta.cgTurnover != null && ta.cgTurnover < CG_TURNOVER_THIN ? 'trim' : ''}">${val(ta.cgTurnover, v => (v * 100).toFixed(2) + '%/day')}</b></span><span>7d vs own median <b class="${ta.cgRel != null && ta.cgRel < CG_FADING_RATIO ? 'trim' : ''}">${val(ta.cgRel, v => (v * 100).toFixed(0) + '%')}</b></span><span>Spread <b class="${spreadColorCls}">${spreadDisp}</b></span><span>Top book <b class="${bookThin ? 'trim' : ''}">${bookDisp}</b></span></div>`;
-    
-    // Logging is always available for every signal so a missed or back-dated DCA can be recorded;
-    // the newest-dated entry anchors the next-add gap check.
+    const _fxLiq = typeof fxForCoin === 'function' ? (fxForCoin(item.id) || 0) : (typeof getActiveUsdtInr === 'function' ? (getActiveUsdtInr() || 0) : 0);
+    const _cgRecentUsd = cgLiquidityOf(item.symbol)?.recentUsd;
+    const _liqWarns = [];
+    if (ta.cgRel != null && (_cgRecentUsd == null || _cgRecentUsd < CG_FADING_CEIL_USD)) {
+     if (!ta.volOk) {
+      _liqWarns.push(`Global trading volume is fading (CoinGecko): 7-day volume is down to ${(ta.cgRel * 100).toFixed(0)}% of its usual norm (triggers AT RISK below ${(CG_FADING_RATIO * 100).toFixed(0)}% when under ${(CG_FADING_CEIL_USD / 1e6).toFixed(0)}M/day).`);
+     } else if (ta.cgRel < CG_FADING_RATIO + 0.15) {
+      _liqWarns.push(`Global trading volume is slowing (CoinGecko): 7-day volume is ${(ta.cgRel * 100).toFixed(0)}% of its usual norm (AT RISK triggers below ${(CG_FADING_RATIO * 100).toFixed(0)}%).`);
+     }
+    }
+    if (ta.cgTurnover != null) {
+     if (!ta.microOk) {
+      _liqWarns.push(`Thin global market (CoinGecko): only ${(ta.cgTurnover * 100).toFixed(2)}% of its market cap trades per day (needs ≥${(CG_TURNOVER_THIN * 100).toFixed(2)}%/day — harder to trade size without moving the price).`);
+     } else if (ta.cgTurnover < CG_TURNOVER_THIN * 1.5) {
+      _liqWarns.push(`Low global turnover (CoinGecko): ${(ta.cgTurnover * 100).toFixed(2)}% of market cap trades per day (AT RISK triggers below ${(CG_TURNOVER_THIN * 100).toFixed(2)}%/day).`);
+     }
+    }
+    const _binDeadNow = ta.volume != null && (ta.volume < ABSOLUTE_DEAD_VOLUME || (ta.volRel != null && ta.volRel < VOLUME_COLLAPSE_RATIO && (!(_fxLiq > 0) || ta.volume < VOLUME_CEIL_USDT * _fxLiq)));
+    if (_binDeadNow || (ta.volDeadDays != null && ta.volDeadDays > 0)) {
+     _liqWarns.push(`Very low Binance Spot volume: ${formatINR(ta.volume, 0, true)} in 24h${ta.volRel != null ? ` (${(ta.volRel * 100).toFixed(1)}% of its 30-day median)` : ''}${ta.volDeadDays != null ? ` · ${ta.volDeadDays}/${VOL_EXIT_DAYS} closed days dead` : ''} (EXIT triggers at ${VOL_EXIT_DAYS}/${VOL_EXIT_DAYS}).`);
+    }
+    if (ta.spreadDead) {
+     _liqWarns.push(`Binance Spot orderbook has no active bids/asks (or spread ≥${SPREAD_EXIT_PCT}%) — extreme slippage or halt risk.`);
+    } else if (ta.spreadAtRisk || (ta.spreadPct != null && ta.spreadPct >= SPREAD_RISK_PCT * 0.7 && (ta.spreadTicks == null || ta.spreadTicks > SPREAD_MIN_TICKS))) {
+     _liqWarns.push(`Wide Binance Spot spread (${ta.spreadPct.toFixed(2)}%): big gap between buy and sell prices on Binance — avoid market orders.`);
+    }
+    const liquidity = _liqWarns.length ? ('<div class="dx-warn-hub">' + _liqWarns.map(w => `<div class="dx-warn-item${w.includes('halt') || w.includes('dead') ? ' danger' : ''}"><span>⚠</span><span>${escHtml(w)}</span></div>`).join('') + '</div>') : '';
+    venueOnPopup(item.id, item.symbol);
+    const fxNow = fxForCoin(item.id) || 0;
+    const _evTgt = evalTargetRealism(item, cmp, tgt, fxNow);
+    const sup = _evTgt?.sup ?? cgSupplyOf(item.symbol, cmp, tgt, fxNow);
+    const _cgVolUsd = mcapMarketOf(item.symbol)?.vol;
+    const _parts = [];
+
+    if (_cgVolUsd > 0) {
+     _parts.push(`<span>Global 24h vol <b>${fmtUsd(_cgVolUsd)}</b> (CoinGecko)</span>`);
+    } else if (ta.volume > 0) {
+     _parts.push(`<span>24h vol <b>${formatINR(ta.volume, 0, true)}</b> (Binance)</span>`);
+    }
+    if (sup?.circPct != null) {
+     const lowCirc = sup.circPct < 0.5;
+     _parts.push(`<span>Supply <b class="${lowCirc ? 'trim' : ''}">${(sup.circPct * 100).toFixed(0)}%</b> circulating</span>`);
+    }
+
+    let _tgtLine = '';
+    if (_evTgt?.hasMcap) {
+     const { isNo, maxMult, maxPx, maxMcap } = _evTgt;
+     const maxPxStr = formatINR(maxPx, pricePrecisionFor(maxPx), maxPx >= 1e5);
+     const maxMcapStr = fmtUsd(maxMcap);
+     _tgtLine = `<div class="dx-liq"><span>Target realistic: <b class="${isNo ? 'sell' : 'buy'}">${isNo ? 'No' : 'Yes'}</b> · Needs Mcap ${fmtUsd(sup.curMcap)} → <b>${fmtUsd(sup.impliedMcap)}</b> (${sup.mult.toFixed(1)}×) · Max realistic: <b>${maxPxStr}</b> (${maxMult.toFixed(1)}×, ${maxMcapStr})</span></div>`;
+    } else if (sup?.tgtVsAth != null) {
+     const athTxt = sup.tgtVsAth > 1
+      ? `+${((sup.tgtVsAth - 1) * 100).toFixed(0)}% above ATH`
+      : `${(sup.tgtVsAth * 100) < 1 ? '<1' : (sup.tgtVsAth * 100).toFixed(0)}% of ATH`;
+     _tgtLine = `<div class="dx-liq"><span>Target vs ATH: <b class="${sup.tgtVsAth > 1 ? 'trim' : ''}">${athTxt}</b></span></div>`;
+    }
+
+    const supplyLine = _tgtLine + (_parts.length ? `<div class="dx-liq">${_parts.join('')}</div>` : '');
+
     const dcaHist = dcaHistoryOf(item.id);
     const fmtDcaDate = (ds) => {
      if (!ds) return '—';
@@ -6787,26 +8176,18 @@ else if (expandedRowId) {
      const curYr = new Date().getUTCFullYear();
      return yr === curYr ? `${dy} ${mo}` : `${dy} ${mo} '${String(yr).slice(-2)}`;
     };
-    const dcaHistRows = dcaHist.slice(0, 5).map((h, i) => {
-     const hp = Number(h.price);
-     const prevH = dcaHist[i + 1];
-     const prevP = prevH ? Number(prevH.price) : null;
-     const vsPrevPct = (prevP > 0 && hp > 0) ? (hp - prevP) / prevP * 100 : null;
-     const vsPrevTxt = vsPrevPct == null ? '' : `${vsPrevPct >= 0 ? '+' : '−'}${Math.abs(vsPrevPct).toFixed(2)}% vs prev`;
-     const vsPrevCls = vsPrevPct == null ? '' : (vsPrevPct < 0 ? ' buy' : (vsPrevPct > 0 ? ' sell' : ''));
-     return `<div class="dca-hist-row"><span class="d">${fmtDcaDate(h.dateStr)}</span><b>${formatINR(hp, pricePrecisionFor(hp))}</b><span class="vp${vsPrevCls}">${vsPrevTxt}</span><div class="dca-hist-btns"><button type="button" class="dca-edit-btn" data-id="${escHtml(item.id)}" data-symbol="${escHtml(item.symbol)}" data-ts="${h.timestamp ?? ''}" data-idx="${i}" aria-label="Edit this DCA entry">✎</button><button type="button" class="dca-del-btn" data-id="${escHtml(item.id)}" data-symbol="${escHtml(item.symbol)}" data-ts="${h.timestamp ?? ''}" data-idx="${i}" aria-label="Delete this DCA entry">✕</button></div></div>`;
-    }).join('');
-    const dcaLogHtml = `
-    <div class="dca-block">
-      <div class="dca-head">
-        <h3>My DCA</h3>
-        <div class="dca-log-actions">
-          ${lastLog ? `<button type="button" class="dca-log-clear-btn" data-id="${escHtml(item.id)}" data-symbol="${escHtml(item.symbol)}">Clear</button>` : ''}
-          <button type="button" class="dca-log-btn" data-id="${escHtml(item.id)}" data-symbol="${escHtml(item.symbol)}">Log DCA</button>
-        </div>
-      </div>
-      ${dcaHist.length > 0 ? `<div class="dca-hist">${dcaHistRows}</div>${dcaHist.length > 5 ? `<div class="dca-hist-note">Showing newest 5 of ${dcaHist.length}. Newest-dated entry anchors the next-add check.</div>` : ''}` : '<div class="dca-empty">No DCA logged yet.</div>'}
-    </div>`;
+    const latestDca = dcaHist[0] || null;
+    const latestDcaPx = latestDca ? Number(latestDca.price) : null;
+    const latestDcaDiff = (latestDcaPx > 0 && cmp > 0) ? (cmp - latestDcaPx) / latestDcaPx * 100 : null;
+    const dcaCountTag = dcaHist.length > 1 ? ` · ${dcaHist.length}` : '';
+    const dcaValTxt = latestDcaPx > 0 ? formatINR(latestDcaPx, pricePrecisionFor(latestDcaPx)) : 'None';
+    const dcaDiffTxt = latestDcaDiff != null ? ` · ${latestDcaDiff >= 0 ? '+' : '−'}${Math.abs(latestDcaDiff).toFixed(1)}%` : '';
+    const dcaSubTxt = latestDca ? `${fmtDcaDate(latestDca.dateStr)}${dcaDiffTxt}` : 'Tap to log';
+    const dcaPillHtml = `<button type="button" class="dx-cell dca-pill-btn" data-id="${escHtml(item.id)}" data-symbol="${escHtml(item.symbol)}" aria-label="Manage ${escHtml(item.symbol)} DCA log">
+      <div class="k dca-pill-k"><span>My DCA${dcaCountTag}</span><span class="dca-pill-chev" aria-hidden="true">›</span></div>
+      <div class="n${latestDca ? '' : ' muted'}">${dcaValTxt}</div>
+      <div class="s">${escHtml(dcaSubTxt)}</div>
+    </button>`;
     const actsHtml = `<div class="dx-acts">
       <button type="button" class="chart-toggle-btn" data-id="${escHtml(item.id)}" data-symbol="${escHtml(item.symbol)}">📈 View chart</button>
       <a class="chart-external-link" href="https://www.tradingview.com/chart/?symbol=BINANCE%3A${encodeURIComponent(item.symbol)}USDT" target="_blank" rel="noopener">TradingView ↗</a>
@@ -6846,12 +8227,14 @@ else if (expandedRowId) {
       if (sHLvl != null && cmp < sHLvl) floorTargets.push(sHigh);
       const emaOkH = ta.emaStretchPct != null && ta.emaStretchPct >= SWING_TRIM_EMA_STRETCH_PCT;
       const surgeOkH = ta.swingSurge30d != null && ta.swingSurge30d >= SWING_TRIM_SURGE_30D_PCT;
+      const aboveEmaH = ta.emaStretchPct == null || ta.emaStretchPct >= 0;
+      const kE = 2 / (EMA_TREND_LONG + 1);
+      const prevE = (ta.emaLong != null && ta.emaLong > 0) ? (ta.emaLong - kE * cmp) / (1 - kE) : null;
+      if (!aboveEmaH && prevE != null && prevE > cmp) floorTargets.push(prevE);
       if (!emaOkH && !surgeOkH) {
        const pCands = [];
        if (ta.emaLong != null && ta.emaLong > 0) {
-        const kE = 2 / (EMA_TREND_LONG + 1);
         const fE = 1 + SWING_TRIM_EMA_STRETCH_PCT / 100;
-        const prevE = (ta.emaLong - kE * cmp) / (1 - kE);
         const emaTgt = (prevE > 0 && 1 - fE * kE > 0) ? (fE * (1 - kE) * prevE / (1 - fE * kE)) : (ta.emaLong * fE);
         if (emaTgt > cmp) pCands.push(emaTgt);
        }
@@ -6877,10 +8260,11 @@ else if (expandedRowId) {
     presentCoinPopup(item, `<div class="detail-box"><div class="dx">
       <div class="dx-verdict${verdictHurdleHtml ? ' has-h' : ''}${(ta.colorKey && ta.colorKey !== 'hold' && ta.colorKey !== 'na') ? ' act' : ''}" style="--vc:${vc}"><div class="dx-vsig"><span class="dx-vd"></span><span class="dx-vname">${ta.signal}</span></div>${verdictHurdleHtml}<div class="dx-vmeta"><span class="dx-vs">${verdictHurdleHtml ? 'Str' : 'Strength'} <b>${ta.strength}%</b></span><span class="dx-vbar"><i style="width:${Math.max(0, Math.min(100, ta.strength))}%"></i></span></div></div>
       <div><h3>${head}</h3>${gates}<div class="dx-oth">${others}</div></div>
-      <div>${todayHtml}${h24Html}${d90Html}${d180Html}${yrHtml}${allHtml}</div>
-      ${dcaLogHtml}
-      <div class="dx-grid">${momentum}</div>
       ${liquidity}
+      <div>${todayHtml}${d90Html}${d180Html}${yrHtml}${allHtml}</div>
+      <div class="dx-grid">${dcaPillHtml}${momentum}</div>
+      ${supplyLine}
+      ${venueMetricsHTML(item.id, item.symbol)}
       ${ta.taStale ? '<div class="dx-hint">TA history for this coin hasn\'t loaded yet.</div>' : ''}
       ${actsHtml}
     </div></div>`, vc);
@@ -6889,7 +8273,7 @@ else if (expandedRowId) {
    
    function sortValueOf(item) {
     if (currentSortColumn === 'gain') {
-     const pct = pctToTarget(pricesCache[item.id], item.target);
+     const pct = pctToTarget(targetBidPrice(item.id), item.target);
      return pct == null ? -999999 : pct;
     }
     if (currentSortColumn === 'change24h') {
@@ -6929,7 +8313,7 @@ else if (expandedRowId) {
    // Shared by the manual "Add coin" flow and the Discover-section add buttons.
    async function addCoinToPortfolio(chosenId, rawSymbol, chosenName, prefetchedTa = null) {
     if (saved.some(s => s.id === chosenId)) { setActivityStatus(`${rawSymbol} is already in your list.`, 'warn'); return false; }
-    const newCoin = { symbol: rawSymbol, id: chosenId, name: chosenName || chosenId, target: null };
+    const newCoin = { symbol: rawSymbol, id: chosenId, name: chosenName || chosenId, target: null, venue: null };
     saved.push(newCoin);
     save();
     buildPortfolioMap();
@@ -7028,7 +8412,7 @@ else if (expandedRowId) {
      const batch = discoverQueue.splice(0, DISCOVER_MAX_TA_FETCHES);
      const totalQueue = discoverCheckedCount + batch.length + discoverQueue.length;
      const macroTa = taCache[MACRO_COIN_ID] || null;
-     const usdInr = await ensureUsdInrRate();
+     const usdInr = await ensureActiveUsdtInr();
      
      const epoch = dataEpoch;
      for (let i = 0; i < batch.length; i++) {
@@ -7049,24 +8433,14 @@ else if (expandedRowId) {
        const ta = computeTaFromCloses(closes);
        if (ta && auditTa(ta) && ta.rollingLow != null) {
         ta.closesEndTs = closes.lastTs;
+        if (closes._fx > 0) ta._fx = closes._fx;
         applyRangeExtremes(ta, closes);
         const md = coin.md;
         const item = { id: coin.id, symbol: (coin.symbol || '').toUpperCase(), name: coin.name, target: null };
         // ACCUMULATE only exists on top of a WAIT signal, and WAIT needs the coin's ATH. So the ATH is fetched BEFORE
         // classifying, but only for coins whose last closed RSI is already oversold (a hard requirement of the add rule),
         // which keeps the extra Binance calls to the few coins that can actually qualify.
-        if (ta.rsi != null && ta.rsi <= (ta.rsiOversoldThreshold ?? RSI_OVERSOLD)) {
-         try {
-          const athCache = getAthCache();
-          let athEntry = athCache[coin.id];
-          if (!athEntry || !athEntry.fetchedAt || (Date.now() - athEntry.fetchedAt) > ATH_TTL_MS) {
-           athEntry = await fetchBinanceAthAtl(coin.id);
-           if (epoch !== dataEpoch) break;
-           if (athEntry) { athCache[coin.id] = athEntry; saveAthCache(); }
-          }
-          Object.assign(md, resolveAthAtlForId(coin.id, coin.symbol, coin.binUsdt, md.current_price, usdInr, md));
-         } catch (e) {}
-        }
+        Object.assign(md, resolveAthAtlForId(coin.id, coin.symbol, coin.binUsdt, md.current_price, usdInr, md));
         const sig = classifyHolding(md, item, ta, macroTa);
         
         if (sig.signal === 'ACCUMULATE') {
@@ -7106,7 +8480,7 @@ else if (expandedRowId) {
     try {
      if (!coinListLoaded) await loadCoinList(true);
      const [usdInr, tickRes] = await Promise.all([
-      ensureUsdInrRate(),
+      ensureActiveUsdtInr(),
       binanceFetch('/api/v3/ticker/24hr', { timeoutMs: 15000 })
      ]);
      if (!(usdInr > 0)) throw new Error('FX_UNAVAILABLE');
@@ -7127,13 +8501,14 @@ else if (expandedRowId) {
       const mcapRank = mcapRankOf(base);
       if (byMcap && (mcapRank == null || mcapRank > DISCOVER_TOP_N)) continue; // outside the mcap top 100 (or a stablecoin)
       const md = normalizeBinanceTicker(t, usdInr, null);
+      Object.assign(md, resolveAthAtlForId(t.symbol, base, binUsdt, md.current_price, usdInr, md));
       if (!(md.total_volume > 0)) continue;
       matched.push({ id: t.symbol, symbol: base, name: base, binUsdt, md, mcapRank });
      }
      matched.sort(byMcap ? (a, b) => a.mcapRank - b.mcapRank : (a, b) => b.md.total_volume - a.md.total_volume);
      matched.forEach((c, i) => { c.rank = i + 1; });
      const top100 = matched.slice(0, DISCOVER_TOP_N);
-     const effRateD = usdInr * getFxMultiplier();
+     const effRateD = usdInr;
      
      const ownedIds = new Set(saved.map(s => s.id));
      const pctAbove24hLow = c => (c.low_24h > 0 && c.current_price > 0) ? (c.current_price - c.low_24h) / c.low_24h * 100 : null;
@@ -7194,7 +8569,8 @@ else if (expandedRowId) {
      if (typeof newId !== 'string' || !/^[A-Za-z0-9._-]{1,40}$/.test(newId) || seen.has(newId)) continue;
      seen.add(newId);
      const tgt = (item.target != null && item.target !== '' && !isNaN(Number(item.target))) ? Number(item.target) : null;
-     imported.push({ id: newId, symbol: sym || item.symbol, name: item.name || newId, target: tgt });
+     const ven = (item.venue === 'csx' || item.venue === 'dcx') ? item.venue : null;
+     imported.push({ id: newId, symbol: sym || item.symbol, name: item.name || newId, target: tgt, venue: ven });
     }
     // Only well-formed entries are accepted: price > 0, date as YYYY-MM-DD (anything else is dropped), numeric timestamp.
     const cleanDcaEntry = (e) => {
@@ -7226,14 +8602,15 @@ else if (expandedRowId) {
     save();
     saveDcaLog();
     buildPortfolioMap();
-    if (!Array.isArray(parsed) && Number.isFinite(Number(parsed?.fxMultiplier)) && Number(parsed.fxMultiplier) > 0) {
-     const oldMult = getFxMultiplier();
-     const newMult = Number(parsed.fxMultiplier);
-     if (Math.abs(newMult - oldMult) >= 1e-6) {
-      getFxCache().multiplier = newMult;
-      saveFxCache();
-      updateFxBadge();
-      rescaleCachesByMultiplierRatio(newMult / oldMult);
+    if (!Array.isArray(parsed)) {
+     if (Number.isFinite(Number(parsed?.manualUsdtInr)) && Number(parsed.manualUsdtInr) > 0) {
+      setActiveUsdtInr(Number(parsed.manualUsdtInr), { manual: true });
+     } else if (Number.isFinite(Number(parsed?.fxMultiplier)) && Number(parsed.fxMultiplier) > 0) {
+      const c = getFxCache();
+      const newMult = Number(parsed.fxMultiplier);
+      c.multiplier = newMult;
+      if (c.liveRate > 0) setActiveUsdtInr(c.liveRate * newMult, { manual: !!c.manual });
+      else saveFxCache();
      }
     }
     applyCurrentSort();
@@ -7266,7 +8643,8 @@ else if (expandedRowId) {
    if (exportBackupBtn) {
     exportBackupBtn.addEventListener('click', async () => {
      const fxMultiplier = getFxMultiplier();
-     const payload = JSON.stringify({ version: 1, portfolio: saved, dcaLog: dcaLogCache, fxMultiplier }, null, 2);
+     const manualUsdtInr = getFxCache().manual ? getActiveUsdtInr() : null;
+     const payload = JSON.stringify({ version: 1, portfolio: saved, dcaLog: dcaLogCache, fxMultiplier, ...(manualUsdtInr > 0 ? { manualUsdtInr } : {}) }, null, 2);
      const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
      const url = URL.createObjectURL(blob);
      const a = document.createElement('a');
@@ -7354,7 +8732,7 @@ else if (expandedRowId) {
      if (!res) return;
      try { if (res.key) localStorage.setItem(CG_KEY_STORE, res.key); else localStorage.removeItem(CG_KEY_STORE); } catch (e) {}
      setActivityStatus(res.key ? 'CoinGecko key saved — refreshing liquidity data.' : 'CoinGecko key removed.', 'ok');
-     loadCgLiquidity().then(changed => { if (changed) { recomputeHoldingSignals(); updatePricesInTable(); } }).catch(() => {});
+     loadCgLiquidity().then(changed => { if (changed) { recomputeHoldingSignals(); updatePricesInTable(); } }).catch(e => console.error('CoinGecko liquidity load failed', e));
     });
    }
    
@@ -7382,12 +8760,14 @@ else if (expandedRowId) {
       'binance_ta_data',
       'binance_day_candle',
       'binance_coin_list',
-      'mcap_rank_cache_v4',
+      'mcap_rank_cache_v6',
       'cg_liq_hist_v1',
       'cg_demo_key',
+       'dcx_markets_v1',
+       'venue_mode_v1',
       'binance_prices_time',
       'binance_ta_time',
-      'binance_ath_cache',
+
       'binance_meta_cache',
       'shortfall_fx_cache',
       'binance_alerts_enabled'
@@ -7402,7 +8782,8 @@ else if (expandedRowId) {
      dcaLogCache = {};
      taCache = {};
      dayCandleCache = {};
-     athCacheMem = null;
+     venueReset();
+
      fxCacheMem = null;
      coinList = [];
      symbolIndex = {};
@@ -7620,7 +9001,10 @@ else if (expandedRowId) {
     if (!symbolInput.contains(e.target) && !suggestBox.contains(e.target)) suggestBox.style.display = 'none';
    });
    
-   buildPortfolioMap();
+   // Network health initializes first so nothing in startup can stop it.
+initNetHealth();
+
+buildPortfolioMap();
    saved.sort(compareBySortColumn);
    renderTable();
    updateFxBadge();
@@ -7651,8 +9035,9 @@ else if (expandedRowId) {
    }
    
    loadCoinList(isApiReachable);
-   loadMcapRanks().then(() => { if (expandedRowId && coinPopupOpen) updatePricesInTable(); }).catch(() => {});
-   loadCgLiquidity().then(changed => { if (changed) { recomputeHoldingSignals(); updatePricesInTable(); } }).catch(() => {});
+   loadMcapRanks().then(() => { refreshAthAtlFromMcap(); if (expandedRowId && coinPopupOpen) updatePricesInTable(); }).catch(() => {});
+   loadCgLiquidity().then(changed => { if (changed) { recomputeHoldingSignals(); updatePricesInTable(); } }).catch(e => console.error('CoinGecko liquidity load failed', e));
+   venueStart();
    
   })();
  </script>

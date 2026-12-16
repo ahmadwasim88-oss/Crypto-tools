@@ -1,18 +1,28 @@
-
 const COINDCX_TICKER_URL = 'https://api.coindcx.com/exchange/ticker';
 const COINDCX_MARKETS_URL = 'https://api.coindcx.com/exchange/v1/markets_details';
 const COINDCX_BOOK_URL = 'https://api.coindcx.com/market_data/orderbook?pair=';
 const COINDCX_BOOK_FALLBACK = 'https://public.coindcx.com/market_data/orderbook?pair=';
 
-const KV_KEY = 'usdt_inr_latest';
+const MARKETS_KV_KEY = 'coindcx_markets_v1';
 
-const CACHE_TTL_MS = 4 * 60 * 1000;
-const MAX_STALE_MS = 60 * 60 * 1000;
+const TICKER_CACHE_TTL_MS = 2 * 1000;
+const BOOK_CACHE_TTL_MS = 1 * 1000;
+const MARKETS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+const BOOK_CACHE_MAX_ENTRIES = 200;
 
-const RATE_TIMEOUT_MS = 3000;
-const PROXY_TIMEOUT_MS = 4000;
-const RATE_RETRIES = 2;
-const RETRY_DELAY_MS = 400;
+const TICKER_TIMEOUT_MS = 5000;
+const BOOK_TIMEOUT_MS = 4000;
+const MARKETS_TIMEOUT_MS = 8000;
+
+const MAX_RETRIES = 2;
+const RETRY_DELAY_MS = 250;
+
+// Moderate per-isolate request protection (burst-friendly for portfolio orderbook sweeps)
+const IP_BUCKET_CAP = 60;
+const IP_BUCKET_REFILL_PER_SEC = 3;
+const ISOLATE_BUCKET_CAP = 120;
+const ISOLATE_BUCKET_REFILL_PER_SEC = 6;
+const THROTTLE_MAP_MAX = 500;
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -20,9 +30,15 @@ const CORS = {
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
-let memCache = null;
+let tickerCache = null; // { body, contentType, cachedAt }
+let marketsMemCache = null; // { body, contentType, updatedAt }
+const bookCache = new Map(); // pair -> { body, contentType, cachedAt }
+const inFlight = new Map(); // cacheKey -> Promise<{ status, body, contentType, cacheStatus }>
 
-function reply(body, status = 200, headers = {}) {
+const isolateBucket = { tokens: ISOLATE_BUCKET_CAP, lastAt: Date.now() };
+const ipBuckets = new Map(); // ip -> { tokens, lastAt }
+
+function jsonReply(body, status = 200, headers = {}) {
   return new Response(
     typeof body === 'string' ? body : JSON.stringify(body),
     {
@@ -37,7 +53,60 @@ function reply(body, status = 200, headers = {}) {
   );
 }
 
-async function fetchWithTimeout(url, timeoutMs = 4000) {
+function rawReply({ status, body, contentType, cacheStatus }) {
+  const headers = {
+    'Content-Type': contentType || 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    ...CORS,
+  };
+  if (cacheStatus) headers['X-Cache'] = cacheStatus;
+
+  return new Response(
+    status === 204 || status === 304 ? null : body,
+    { status, headers }
+  );
+}
+
+function consumeBucket(bucket, cap, refillPerSec, now) {
+  const elapsedSec = Math.max(0, (now - bucket.lastAt) / 1000);
+  bucket.tokens = Math.min(cap, bucket.tokens + elapsedSec * refillPerSec);
+  bucket.lastAt = now;
+  if (bucket.tokens < 1) {
+    return { ok: false, retryAfter: Math.max(1, Math.ceil((1 - bucket.tokens) / refillPerSec)) };
+  }
+  bucket.tokens -= 1;
+  return { ok: true, retryAfter: 0 };
+}
+
+function checkThrottle(req) {
+  const now = Date.now();
+  const iso = consumeBucket(isolateBucket, ISOLATE_BUCKET_CAP, ISOLATE_BUCKET_REFILL_PER_SEC, now);
+  if (!iso.ok) return iso;
+
+  const ip = req.headers.get('CF-Connecting-IP');
+  if (!ip) return { ok: true, retryAfter: 0 };
+
+  let b = ipBuckets.get(ip);
+  if (!b) {
+    if (ipBuckets.size >= THROTTLE_MAP_MAX) {
+      const oldestKey = ipBuckets.keys().next().value;
+      ipBuckets.delete(oldestKey);
+    }
+    b = { tokens: IP_BUCKET_CAP, lastAt: now };
+    ipBuckets.set(ip, b);
+  }
+  return consumeBucket(b, IP_BUCKET_CAP, IP_BUCKET_REFILL_PER_SEC, now);
+}
+
+function isTransientStatus(status) {
+  return status === 408 || status === 429 || status >= 500;
+}
+
+function isOrderBookFallbackStatus(status) {
+  return status === 404 || status === 408 || status >= 500;
+}
+
+async function fetchOnce(url, timeoutMs) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -46,16 +115,14 @@ async function fetchWithTimeout(url, timeoutMs = 4000) {
       signal: controller.signal,
       headers: {
         'Accept': 'application/json',
-        'User-Agent': 'Mozilla/5.0 (CryptoTools-Worker/3.0)',
+        'User-Agent': 'Mozilla/5.0 (CryptoTools-Worker/4.0)',
       },
     });
-
     const body = await response.text();
-
     return {
       status: response.status,
       ok: response.ok,
-      contentType: response.headers.get('Content-Type'),
+      contentType: response.headers.get('Content-Type') || 'application/json; charset=utf-8',
       body,
     };
   } finally {
@@ -63,214 +130,325 @@ async function fetchWithTimeout(url, timeoutMs = 4000) {
   }
 }
 
-async function proxyFetch(url, timeoutMs = PROXY_TIMEOUT_MS) {
-  const result = await fetchWithTimeout(url, timeoutMs);
+async function fetchWithRetry(url, timeoutMs, maxAttempts = MAX_RETRIES) {
+  let lastError = null;
+  let lastRes = null;
 
-  return new Response(
-    result.status === 204 || result.status === 304
-      ? null
-      : result.body,
-    {
-      status: result.status,
-      headers: {
-        'Content-Type':
-          result.contentType || 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store',
-        ...CORS,
-      },
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetchOnce(url, timeoutMs);
+      if (res.ok || !isTransientStatus(res.status)) {
+        return res;
+      }
+      lastRes = res;
+    } catch (err) {
+      lastError = err;
     }
-  );
+    if (attempt < maxAttempts) {
+      await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
+    }
+  }
+
+  if (lastRes) return lastRes;
+  throw lastError || new Error('Upstream fetch failed');
 }
 
-function validateCachedRate(data, now = Date.now()) {
-  if (!data || typeof data !== 'object') return null;
+function coalesce(key, fn) {
+  const existing = inFlight.get(key);
+  if (existing) return existing;
 
-  const rate = Number(data.usdtInr);
-  const updatedMs = Date.parse(data.updatedAt);
+  const promise = Promise.resolve()
+    .then(fn)
+    .finally(() => {
+      if (inFlight.get(key) === promise) {
+        inFlight.delete(key);
+      }
+    });
 
-  if (!Number.isFinite(rate) || rate < 50 || rate > 300) {
-    return null;
+  inFlight.set(key, promise);
+  return promise;
+}
+
+async function getTicker() {
+  const now = Date.now();
+  if (tickerCache && now - tickerCache.cachedAt < TICKER_CACHE_TTL_MS) {
+    return {
+      status: 200,
+      body: tickerCache.body,
+      contentType: tickerCache.contentType,
+      cacheStatus: 'HIT',
+    };
   }
 
-  if (!Number.isFinite(updatedMs)) {
+  return coalesce('ticker', async () => {
+    const checkNow = Date.now();
+    if (tickerCache && checkNow - tickerCache.cachedAt < TICKER_CACHE_TTL_MS) {
+      return {
+        status: 200,
+        body: tickerCache.body,
+        contentType: tickerCache.contentType,
+        cacheStatus: 'HIT',
+      };
+    }
+
+    const res = await fetchWithRetry(COINDCX_TICKER_URL, TICKER_TIMEOUT_MS, MAX_RETRIES);
+    if (!res.ok) {
+      return {
+        status: res.status,
+        body: res.body,
+        contentType: res.contentType,
+        cacheStatus: 'BYPASS',
+      };
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(res.body);
+    } catch {
+      throw new Error('Invalid CoinDCX ticker JSON');
+    }
+    if (!Array.isArray(parsed)) {
+      throw new Error('Unexpected CoinDCX ticker structure');
+    }
+
+    tickerCache = {
+      body: res.body,
+      contentType: res.contentType,
+      cachedAt: Date.now(),
+    };
+
+    return {
+      status: 200,
+      body: res.body,
+      contentType: res.contentType,
+      cacheStatus: 'MISS',
+    };
+  });
+}
+
+function setBookCache(pair, entry) {
+  const now = Date.now();
+  if (bookCache.size >= BOOK_CACHE_MAX_ENTRIES) {
+    for (const [k, v] of bookCache) {
+      if (now - v.cachedAt >= BOOK_CACHE_TTL_MS) bookCache.delete(k);
+    }
+    if (bookCache.size >= BOOK_CACHE_MAX_ENTRIES) {
+      const oldestKey = bookCache.keys().next().value;
+      bookCache.delete(oldestKey);
+    }
+  }
+  bookCache.set(pair, entry);
+}
+
+async function getOrderBook(pair) {
+  const now = Date.now();
+  const cached = bookCache.get(pair);
+  if (cached && now - cached.cachedAt < BOOK_CACHE_TTL_MS) {
+    return {
+      status: 200,
+      body: cached.body,
+      contentType: cached.contentType,
+      cacheStatus: 'HIT',
+    };
+  }
+  if (cached) bookCache.delete(pair);
+
+  return coalesce(`book:${pair}`, async () => {
+    const checkNow = Date.now();
+    const recheck = bookCache.get(pair);
+    if (recheck && checkNow - recheck.cachedAt < BOOK_CACHE_TTL_MS) {
+      return {
+        status: 200,
+        body: recheck.body,
+        contentType: recheck.contentType,
+        cacheStatus: 'HIT',
+      };
+    }
+
+    const encodedPair = encodeURIComponent(pair);
+    let res = null;
+
+    try {
+      const primary = await fetchWithRetry(
+        COINDCX_BOOK_URL + encodedPair,
+        BOOK_TIMEOUT_MS,
+        MAX_RETRIES
+      );
+      if (!isOrderBookFallbackStatus(primary.status)) {
+        res = primary;
+      }
+    } catch {}
+
+    if (!res) {
+      res = await fetchWithRetry(
+        COINDCX_BOOK_FALLBACK + encodedPair,
+        BOOK_TIMEOUT_MS,
+        MAX_RETRIES
+      );
+    }
+
+    if (!res.ok) {
+      return {
+        status: res.status,
+        body: res.body,
+        contentType: res.contentType,
+        cacheStatus: 'BYPASS',
+      };
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(res.body);
+    } catch {
+      throw new Error('Invalid CoinDCX order book JSON');
+    }
+    if (!parsed || typeof parsed !== 'object') {
+      throw new Error('Unexpected CoinDCX order book structure');
+    }
+
+    setBookCache(pair, {
+      body: res.body,
+      contentType: res.contentType,
+      cachedAt: Date.now(),
+    });
+
+    return {
+      status: 200,
+      body: res.body,
+      contentType: res.contentType,
+      cacheStatus: 'MISS',
+    };
+  });
+}
+
+function validateMarketsCacheRecord(record) {
+  if (!record || typeof record !== 'object') return null;
+  const updatedAt = Number(record.updatedAt);
+  if (!Number.isFinite(updatedAt) || typeof record.body !== 'string' || record.body.length < 2) {
     return null;
   }
-
-  const age = now - updatedMs;
-
-  if (age < 0 || age > MAX_STALE_MS) {
-    return null;
-  }
-
-  if (data.source !== 'CoinDCX') {
-    return null;
-  }
-
   return {
-    usdtInr: rate,
-    source: 'CoinDCX',
-    updatedAt: new Date(updatedMs).toISOString().replace(/\.\d{3}Z$/, 'Z'),
+    updatedAt,
+    body: record.body,
+    contentType: record.contentType || 'application/json; charset=utf-8',
   };
 }
 
-async function readCachedRate(env) {
-  const now = Date.now();
-  let kvCache = null;
+async function readMarketsCache(env) {
+  const mem = validateMarketsCacheRecord(marketsMemCache);
+  let kv = null;
 
-  if (env?.USDT_RATE_KV) {
+  if (env?.MARKET_DATA_KV) {
     try {
-      const raw = await env.USDT_RATE_KV.get(KV_KEY);
-
+      const raw = await env.MARKET_DATA_KV.get(MARKETS_KV_KEY);
       if (raw) {
-        kvCache = validateCachedRate(JSON.parse(raw), now);
+        kv = validateMarketsCacheRecord(JSON.parse(raw));
       }
     } catch {}
   }
 
-  const memoryCache = validateCachedRate(memCache, now);
-
-  if (!kvCache) return memoryCache;
-  if (!memoryCache) return kvCache;
-
-  return Date.parse(kvCache.updatedAt) >= Date.parse(memoryCache.updatedAt)
-    ? kvCache
-    : memoryCache;
+  if (!kv) return mem;
+  if (!mem) return kv;
+  return kv.updatedAt >= mem.updatedAt ? kv : mem;
 }
 
-async function fetchCoinDCXUsdtInr() {
-  let lastError;
+async function getMarkets(env, ctx) {
+  const now = Date.now();
+  const cached = await readMarketsCache(env);
 
-  for (let attempt = 1; attempt <= RATE_RETRIES; attempt++) {
+  if (cached && now - cached.updatedAt < MARKETS_CACHE_TTL_MS) {
+    marketsMemCache = cached;
+    return {
+      status: 200,
+      body: cached.body,
+      contentType: cached.contentType,
+      cacheStatus: 'HIT',
+    };
+  }
+
+  return coalesce('markets', async () => {
+    const checkNow = Date.now();
+    const recheck = await readMarketsCache(env);
+    if (recheck && checkNow - recheck.updatedAt < MARKETS_CACHE_TTL_MS) {
+      marketsMemCache = recheck;
+      return {
+        status: 200,
+        body: recheck.body,
+        contentType: recheck.contentType,
+        cacheStatus: 'HIT',
+      };
+    }
+
     try {
-      const result = await fetchWithTimeout(
-        COINDCX_TICKER_URL,
-        RATE_TIMEOUT_MS
-      );
-
-      if (!result.ok) {
-        throw new Error(`CoinDCX HTTP ${result.status}`);
+      const res = await fetchWithRetry(COINDCX_MARKETS_URL, MARKETS_TIMEOUT_MS, MAX_RETRIES);
+      if (!res.ok) {
+        throw new Error(`CoinDCX markets HTTP ${res.status}`);
       }
 
-      let tickers;
-
+      let parsed;
       try {
-        tickers = JSON.parse(result.body);
+        parsed = JSON.parse(res.body);
       } catch {
-        throw new Error('Invalid CoinDCX ticker JSON');
+        throw new Error('Invalid CoinDCX markets JSON');
+      }
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        throw new Error('Unexpected CoinDCX markets response');
       }
 
-      if (!Array.isArray(tickers)) {
-        throw new Error('Unexpected CoinDCX response');
-      }
+      const payload = {
+        updatedAt: Date.now(),
+        body: res.body,
+        contentType: res.contentType,
+      };
+      marketsMemCache = payload;
 
-      const pair = tickers.find(
-        (ticker) => ticker?.market === 'USDTINR'
-      );
-
-      const rate = Number(pair?.last_price);
-
-      if (!Number.isFinite(rate) || rate < 50 || rate > 300) {
-        throw new Error(`Invalid USDTINR rate: ${rate}`);
+      if (env?.MARKET_DATA_KV) {
+        const kvWrite = env.MARKET_DATA_KV.put(
+          MARKETS_KV_KEY,
+          JSON.stringify(payload)
+        ).catch(() => {});
+        if (ctx?.waitUntil) ctx.waitUntil(kvWrite);
+        else await kvWrite;
       }
 
       return {
-        usdtInr: rate,
-        source: 'CoinDCX',
-        updatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+        status: 200,
+        body: payload.body,
+        contentType: payload.contentType,
+        cacheStatus: 'MISS',
       };
     } catch (error) {
-      lastError = error;
-
-      if (attempt < RATE_RETRIES) {
-        await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+      const fallback = cached || recheck;
+      if (fallback) {
+        marketsMemCache = fallback;
+        return {
+          status: 200,
+          body: fallback.body,
+          contentType: fallback.contentType,
+          cacheStatus: 'STALE',
+        };
       }
+      throw error;
     }
-  }
-
-  throw lastError || new Error('Failed to retrieve USDTINR rate');
-}
-
-async function getUsdtInr(env) {
-  const now = Date.now();
-  const cached = await readCachedRate(env);
-
-  if (cached) {
-    const updatedMs = Date.parse(cached.updatedAt);
-
-    if (now - updatedMs < CACHE_TTL_MS) {
-      memCache = cached;
-      return cached;
-    }
-  }
-
-  try {
-    const payload = await fetchCoinDCXUsdtInr();
-
-    memCache = payload;
-
-    if (env?.USDT_RATE_KV) {
-      try {
-        await env.USDT_RATE_KV.put(
-          KV_KEY,
-          JSON.stringify(payload)
-        );
-      } catch {}
-    }
-
-    return payload;
-  } catch (error) {
-    if (cached) {
-      memCache = cached;
-      return cached;
-    }
-
-    throw error;
-  }
-}
-
-function isOrderBookFallbackStatus(status) {
-  return status === 404 || status === 408 || status >= 500;
-}
-
-async function fetchOrderBook(pair) {
-  const encodedPair = encodeURIComponent(pair);
-
-  try {
-    const primary = await proxyFetch(
-      COINDCX_BOOK_URL + encodedPair,
-      PROXY_TIMEOUT_MS
-    );
-
-    if (!isOrderBookFallbackStatus(primary.status)) {
-      return primary;
-    }
-  } catch {}
-
-  return await proxyFetch(
-    COINDCX_BOOK_FALLBACK + encodedPair,
-    PROXY_TIMEOUT_MS
-  );
+  });
 }
 
 export default {
-  async scheduled(controller, env, ctx) {
-    ctx.waitUntil(
-      getUsdtInr(env).catch(() => {})
-    );
-  },
-
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') {
-      return new Response(null, {
-        status: 204,
-        headers: CORS,
-      });
+      return new Response(null, { status: 204, headers: CORS });
     }
 
     if (req.method !== 'GET') {
-      return reply(
-        { error: 'Method not allowed' },
-        405
+      return jsonReply({ error: 'Method not allowed' }, 405);
+    }
+
+    const throttle = checkThrottle(req);
+    if (!throttle.ok) {
+      return jsonReply(
+        { error: 'Too many requests' },
+        429,
+        { 'Retry-After': String(throttle.retryAfter) }
       );
     }
 
@@ -278,52 +456,29 @@ export default {
     const path = url.pathname.replace(/\/+$/, '') || '/';
 
     try {
-      if (path === '/' || path === '/usdt-inr.json') {
-        try {
-          const data = await getUsdtInr(env);
-          return reply(data);
-        } catch (error) {
-          return reply(
-            {
-              error: error?.message || 'Failed to fetch USDT rate',
-            },
-            502
-          );
-        }
+      if (path === '/coindcx-ticker') {
+        const result = await getTicker();
+        return rawReply(result);
       }
 
       if (path === '/coindcx-markets') {
-        return await proxyFetch(
-          COINDCX_MARKETS_URL,
-          8000
-        );
-      }
-
-      if (path === '/coindcx-ticker') {
-        return await proxyFetch(
-          COINDCX_TICKER_URL,
-          5000
-        );
+        const result = await getMarkets(env, ctx);
+        return rawReply(result);
       }
 
       if (path === '/coindcx-book') {
         const pair = (url.searchParams.get('pair') || '').trim();
-
         if (!/^[A-Za-z0-9_-]{3,40}$/.test(pair)) {
-          return reply(
-            { error: 'Invalid pair' },
-            400
-          );
+          return jsonReply({ error: 'Invalid pair' }, 400);
         }
-
-        return await fetchOrderBook(pair);
+        const result = await getOrderBook(pair);
+        return rawReply(result);
       }
 
-      return reply(
+      return jsonReply(
         {
           error: 'Not found',
           routes: [
-            '/usdt-inr.json',
             '/coindcx-markets',
             '/coindcx-ticker',
             '/coindcx-book?pair=...',
@@ -332,10 +487,8 @@ export default {
         404
       );
     } catch (error) {
-      return reply(
-        {
-          error: error?.message || 'Upstream fetch failed',
-        },
+      return jsonReply(
+        { error: error?.message || 'Upstream fetch failed' },
         502
       );
     }
