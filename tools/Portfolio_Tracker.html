@@ -4172,7 +4172,7 @@ lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRank
    
    const EMA_TREND_LONG = 200;
    
-   const TA_LOGIC_VERSION = 28; // 27: one 90d volatility window for tiers/near-band/DCA gap;  24: stricter last-DCA gap gate (10–20%, scaled at 4× average daily move) shared by holdings signals and diagnostics; 23: holdings gate + Discover share pickRefWindow (qualified window, else closest-to-oversold); 22: add/swing gates use an RSI-qualified low/high (90→180→365d); earlier: ACCUMULATE RSI tightened (10th pct, ceiling 35) + last closed-day RSI must be oversold; overbought band 80-92 (97th pct)
+   const TA_LOGIC_VERSION = 29; // 29: last-DCA gap compares current complete ₹1,000 buy fill with logged price paid; fair-to-fair fallback when fill unavailable; 28: popup/signal updates; 27: one 90d volatility window for tiers/near-band/DCA gap; 24: stricter last-DCA gap gate shared by holdings signals and diagnostics; 23: holdings gate + Discover share pickRefWindow; 22: add/swing gates use an RSI-qualified low/high; earlier: ACCUMULATE RSI tightened and last closed-day RSI confirmation
    const TA_FETCH_VERSION = 9; // Binance 1d klines: daily closes + exact intraday wicks in historical INR + last closed days' volume (9)
    
    // Corrupt or missing storage must never stop the page from starting: fall back to an empty value instead of throwing.
@@ -5819,7 +5819,8 @@ const stale = ids.filter(id => {
       const atLow = nearLow && rsiOversold;
       if (atLow) {
        const lastLog = dcaLogCache[item.id] ?? null;
-       const dcaGap = getDcaGapStatus(cur, lastLog, gapAvgDailyMove, dcaHistoryOf(item.id));
+       const dcaComparePrice = entryAskPx ?? cur;
+       const dcaGap = getDcaGapStatus(dcaComparePrice, lastLog, gapAvgDailyMove, dcaHistoryOf(item.id));
        const dynGapPct = dcaGap.requiredGapPct;
        const gapPct = dcaGap.gapPct;
        const gapCleared = dcaGap.cleared;
@@ -5828,13 +5829,15 @@ const stale = ids.filter(id => {
         signal = 'ACCUMULATE';
         colorKey = 'dca';
         strength = Math.round(strength + 30 + relStrengthBonus);
-        const gapNote = lastLog == null ? '' : ` Also ${gapPct.toFixed(2)}% below last DCA (${formatINR(lastLog.price, pricePrecisionFor(lastLog.price))}) — a real step down.`;
+        const dcaBasisNote = entryAskPx != null ? ' at the current ₹1,000 buy fill' : ' at market price (₹1,000 buy fill unavailable)';
+        const gapNote = lastLog == null ? '' : ` Also ${gapPct.toFixed(2)}% below last DCA (${formatINR(lastLog.price, pricePrecisionFor(lastLog.price))})${dcaBasisNote} — a real step down.`;
         reason = `${depth.toFixed(2)}% below ATH${yrNote}, ${aboveLow.toFixed(2)}% above its ${gateWindow}d low (within this coin's own ≤${nearLowThresholdPct.toFixed(2)}% band), RSI ${liveRsi.toFixed(2)} (oversold vs this coin's own ≤${rsiThreshold.toFixed(2)} bottom zone) — conditions met.${gapNote}${relStrengthNote}`;
        } else {
         const nextDcaPrice = dcaGap.nextDcaPrice;
+        const dcaBasisNote = entryAskPx != null ? ' at the current ₹1,000 buy fill' : ' at market price (₹1,000 buy fill unavailable)';
         const positionNote = gapPct >= 0 ?
-         `only ${gapPct.toFixed(2)}% below last DCA (${formatINR(lastLog.price, pricePrecisionFor(lastLog.price))})` :
-         `${Math.abs(gapPct).toFixed(2)}% above last DCA (${formatINR(lastLog.price, pricePrecisionFor(lastLog.price))}), not below it`;
+         `only ${gapPct.toFixed(2)}% below last DCA (${formatINR(lastLog.price, pricePrecisionFor(lastLog.price))})${dcaBasisNote}` :
+         `${Math.abs(gapPct).toFixed(2)}% above last DCA (${formatINR(lastLog.price, pricePrecisionFor(lastLog.price))})${dcaBasisNote}, not below it`;
         reason = `Still meets add conditions, but ${positionNote}. Needs ≥${dynGapPct.toFixed(2)}% below that — next DCA near ${formatINR(nextDcaPrice, pricePrecisionFor(nextDcaPrice))}. Held at WAIT.${relStrengthNote}`;
        }
       } else {
@@ -8087,11 +8090,12 @@ else if (expandedRowId) {
     const belowHigh = (ta.effectiveHigh != null && cmp != null) ? (ta.effectiveHigh - cmp) / ta.effectiveHigh * 100 : null;
     const closedRsi = taC.rsi ?? null;
     const lastLog = dcaLogCache[item.id] ?? null;
-    const dcaGap = getDcaGapStatus(cmp, lastLog, taC.avgDailyMove, dcaHistoryOf(item.id));
+    const dcaComparePx = entryAskPx ?? cmp;
+    const dcaGap = getDcaGapStatus(dcaComparePx, lastLog, taC.avgDailyMove, dcaHistoryOf(item.id));
     const dynGap = dcaGap.requiredGapPct;
     const gapPct = dcaGap.gapPct;
     const gapOk = dcaGap.cleared;
-    const toNextPct = (cmp != null && cmp > 0 && dcaGap.nextDcaPrice != null) ? (dcaGap.nextDcaPrice - cmp) / cmp * 100 : null;
+    const toNextPct = (dcaComparePx != null && dcaComparePx > 0 && dcaGap.nextDcaPrice != null) ? (dcaGap.nextDcaPrice - dcaComparePx) / dcaComparePx * 100 : null;
     const tgtBid = targetBidPrice(item.id);
     const tgtPref = coinVenueOf(item.id);
     const tgtThin = targetBookThin(item.id);
@@ -8347,7 +8351,7 @@ else if (expandedRowId) {
     };
     const latestDca = dcaHist[0] || null;
     const latestDcaPx = latestDca ? Number(latestDca.price) : null;
-    const latestDcaDiff = (latestDcaPx > 0 && cmp > 0) ? (cmp - latestDcaPx) / latestDcaPx * 100 : null;
+    const latestDcaDiff = (latestDcaPx > 0 && dcaComparePx > 0) ? (dcaComparePx - latestDcaPx) / latestDcaPx * 100 : null;
     const dcaCountTag = dcaHist.length > 1 ? ` · ${dcaHist.length}` : '';
     const dcaValTxt = latestDcaPx > 0 ? formatINR(latestDcaPx, pricePrecisionFor(latestDcaPx)) : 'None';
     const dcaDiffTxt = latestDcaDiff != null ? ` · ${latestDcaDiff >= 0 ? '+' : '−'}${Math.abs(latestDcaDiff).toFixed(1)}%` : '';
@@ -8369,11 +8373,12 @@ else if (expandedRowId) {
      if (fam === 'add' && ta.signal === 'WAIT' && gLow != null) {
       const ceilTargets = [];
       if (gLvl != null && cmp > gLvl) ceilTargets.push(gLow);
-      if (lastLog && dcaGap.nextDcaPrice != null && cmp > dcaGap.nextDcaPrice) ceilTargets.push(dcaGap.nextDcaPrice);
+      if (lastLog && dcaGap.nextDcaPrice != null && dcaComparePx != null && dcaComparePx > dcaGap.nextDcaPrice) ceilTargets.push(dcaGap.nextDcaPrice);
       if (ceilTargets.length) {
        const neededPrice = Math.min(...ceilTargets);
        const hLbl = neededPrice === gLow ? `To ${gWd}d low` : 'To next DCA';
-       const pctChg = (neededPrice - cmp) / cmp * 100;
+       const hurdleBasePrice = neededPrice === dcaGap.nextDcaPrice ? dcaComparePx : cmp;
+       const pctChg = (neededPrice - hurdleBasePrice) / hurdleBasePrice * 100;
        verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="Price change needed to clear all unmet price hurdles"><span class="dx-hlbl">${hLbl}</span><b class="sell">${sgn(pctChg)}</b><span class="dx-hpx">(${fmt(neededPrice)})</span></span></div>`;
       } else {
        verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="All price hurdles are currently met"><span class="dx-hlbl">Hurdle</span><b class="buy">0.00%</b><span class="dx-hpx">(met)</span></span></div>`;
