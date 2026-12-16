@@ -8,6 +8,8 @@ const MARKETS_KV_KEY = 'coindcx_markets_v1';
 const TICKER_CACHE_TTL_MS = 2 * 1000;
 const BOOK_CACHE_TTL_MS = 1 * 1000;
 const MARKETS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+const MARKETS_STALE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const MARKETS_KV_RECHECK_MS = 60 * 1000;
 const BOOK_CACHE_MAX_ENTRIES = 200;
 
 const TICKER_TIMEOUT_MS = 5000;
@@ -32,6 +34,7 @@ const CORS = {
 
 let tickerCache = null; // { body, contentType, cachedAt }
 let marketsMemCache = null; // { body, contentType, updatedAt }
+let marketsKvCheckedAt = 0;
 const bookCache = new Map(); // pair -> { body, contentType, cachedAt }
 const inFlight = new Map(); // cacheKey -> Promise<{ status, body, contentType, cacheStatus }>
 
@@ -336,15 +339,19 @@ function validateMarketsCacheRecord(record) {
 
 async function readMarketsCache(env) {
   const mem = validateMarketsCacheRecord(marketsMemCache);
-  let kv = null;
+  const now = Date.now();
 
+  if (mem && (!env?.MARKET_DATA_KV || now - marketsKvCheckedAt < MARKETS_KV_RECHECK_MS)) {
+    return mem;
+  }
+
+  let kv = null;
   if (env?.MARKET_DATA_KV) {
     try {
       const raw = await env.MARKET_DATA_KV.get(MARKETS_KV_KEY);
-      if (raw) {
-        kv = validateMarketsCacheRecord(JSON.parse(raw));
-      }
+      if (raw) kv = validateMarketsCacheRecord(JSON.parse(raw));
     } catch {}
+    marketsKvCheckedAt = Date.now();
   }
 
   if (!kv) return mem;
@@ -418,8 +425,11 @@ async function getMarkets(env, ctx) {
         cacheStatus: 'MISS',
       };
     } catch (error) {
-      const fallback = cached || recheck;
-      if (fallback) {
+      const fallback = [cached, recheck]
+        .filter(Boolean)
+        .sort((a, b) => b.updatedAt - a.updatedAt)[0] || null;
+      const fallbackAge = fallback ? Date.now() - fallback.updatedAt : Infinity;
+      if (fallback && fallbackAge >= 0 && fallbackAge <= MARKETS_STALE_MAX_AGE_MS) {
         marketsMemCache = fallback;
         return {
           status: 200,
@@ -427,6 +437,9 @@ async function getMarkets(env, ctx) {
           contentType: fallback.contentType,
           cacheStatus: 'STALE',
         };
+      }
+      if (fallback) {
+        throw new Error('CoinDCX markets unavailable and cached metadata is older than 7 days');
       }
       throw error;
     }
