@@ -1252,13 +1252,62 @@
   }
   
   .dx h3 {
-   margin: 0 0 2px;
+   margin: 0;
    font-size: 8.5px;
    letter-spacing: .06em;
    text-transform: uppercase;
    color: var(--muted);
    font-weight: 700
   }
+
+  .dx-question-row {
+   display: flex;
+   align-items: baseline;
+   justify-content: space-between;
+   gap: 8px;
+   min-width: 0;
+   margin-bottom: 2px;
+  }
+
+  .dx-question-row h3 {
+   min-width: 0;
+   flex: 1 1 auto;
+  }
+
+  .dx-question-fill {
+   flex: 0 0 auto;
+   white-space: nowrap;
+   font-family: var(--font-mono);
+   font-size: 9px;
+   color: var(--muted-2);
+   text-align: right;
+  }
+
+  .dx-question-fill b { color: var(--text); font-weight: 700 }
+  .dx-question-fill b.trim { color: var(--trim) }
+
+  .cp-market-line {
+   display: flex;
+   align-items: baseline;
+   flex-wrap: nowrap;
+   gap: 5px;
+   min-width: 0;
+   overflow: hidden;
+   white-space: nowrap;
+   font-family: var(--font-mono);
+   font-size: 8.5px;
+   line-height: 1.25;
+   color: var(--muted-2);
+   padding: 3px 0;
+   border-top: 0;
+   margin-top: 3px;
+  }
+
+  .cp-market-line[hidden] { display: none }
+  .cp-market-line > span { min-width: 0; }
+  .cp-market-line b { color: var(--text); font-weight: 700 }
+  .cp-market-line b.trim { color: var(--trim) }
+  .cp-market-sep { color: var(--muted); flex: 0 0 auto }
   
   .dx-gate {
    display: grid;
@@ -1782,16 +1831,18 @@
    white-space: nowrap;
   }
 
-  .cp-ta-tag {
-   display: inline-flex;
+  .cp-ta-footer {
+   flex: 1 0 100%;
+   display: flex;
    align-items: center;
+   justify-content: flex-end;
    gap: 5px;
-   margin-left: auto;
-   flex: none;
-   white-space: nowrap;
+   padding: 2px 0 0;
+   border: 0;
+   background: transparent;
   }
 
-  .cp-ta-tag span#cpMetaText {
+  .cp-ta-footer span#cpMetaText {
    font-size: 9px;
    color: var(--muted-2);
    font-family: var(--font-ui);
@@ -1799,6 +1850,8 @@
   }
   
   .cp-target {
+   flex: none;
+   max-width: 56%;
    font-family: var(--font-mono);
    font-size: 10px;
    color: var(--muted);
@@ -1833,12 +1886,14 @@
    margin-top: 2.5px
   }
   .cp-guard-banner {
-   flex: 1 0 100%;
+   flex: none;
+   width: 100%;
+   box-sizing: border-box;
    display: none;
    align-items: center;
    gap: 6px;
    padding: 4px 8px;
-   margin-top: 5px;
+   margin: 4px 0 0;
    border-radius: 6px;
    font-size: 9.5px;
    font-weight: 600;
@@ -1895,6 +1950,15 @@
   .cp-subrow.r-align:empty {
    display: none;
   }
+  .cp-liq-line {
+   font-family: var(--font-mono);
+   min-width: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+  }
+  .cp-liq-line b { font-weight: 700; color: var(--text) }
+  .cp-liq-line b.trim { color: var(--trim) }
   .cp-bid-line {
    font-family: var(--font-mono);
    min-width: 0;
@@ -1997,6 +2061,10 @@
   
   .coin-popup .dx-gate {
    grid-template-columns: 14px minmax(0, 1fr) fit-content(64%)
+  }
+
+  .coin-popup .dx-question-row + .dx-gate {
+   border-top: 0
   }
   
   .coin-popup .dx-v {
@@ -2869,13 +2937,17 @@
      </svg></button>
     <div class="cp-price">
       <span class="cp-price-l" id="cpPx"></span>
-      <span class="cp-ta-tag"><span id="cpMetaText"></span><button type="button" id="cpTaRefreshBtn" class="cp-ta-btn" aria-label="Refresh TA for this coin" title="Refresh TA for this coin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span>TA</span></button></span>
+      <span class="cp-target" id="cpTarget"></span>
     </div>
-    <div class="cp-subrow" id="cpBidRow"><span id="cpBidLine" class="cp-bid-line"></span></div>
-    <div class="cp-subrow r-align" id="cpTargetRow"><span class="cp-target" id="cpTarget"></span></div>
+    <div class="cp-subrow" id="cpBidRow" style="display:none"><span id="cpBidLine" class="cp-bid-line"></span></div>
+    <div class="cp-subrow" id="cpLiqRow" style="display:none"><span id="cpLiqLine" class="cp-liq-line"></span></div>
+    <div class="cp-ta-footer"><span id="cpMetaText"></span><button type="button" id="cpTaRefreshBtn" class="cp-ta-btn" aria-label="Refresh TA for this coin" title="Refresh TA for this coin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span>TA</span></button></div>
+   </div>
+   <div class="cp-body" id="coinPopupBody">
+    <div id="cpPopupContent"></div>
     <div id="cpGuardBanner" class="cp-guard-banner" role="alert"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4m0 4h.01"/></svg><span id="cpGuardBannerTxt"></span></div>
    </div>
-   <div class="cp-body" id="coinPopupBody"></div>
+
   </div>
  </div>
  
@@ -2932,6 +3004,7 @@
    const popupOverlay = document.getElementById('coinPopupOverlay');
    const popupSheet = document.getElementById('coinPopup');
    const popupBody = document.getElementById('coinPopupBody');
+   const popupContent = document.getElementById('cpPopupContent');
    const cpSym = document.getElementById('cpSym');
    const cpName = document.getElementById('cpName');
    const cpRank = document.getElementById('cpRank');
@@ -2943,6 +3016,7 @@
    const cpFillLine = document.getElementById('cpFillLine');
    const cpMetaText = document.getElementById('cpMetaText');
    const cpBidLine = document.getElementById('cpBidLine');
+   const cpLiqLine = document.getElementById('cpLiqLine');
    const cpTaRefreshBtn = document.getElementById('cpTaRefreshBtn');
    const cpVenuePill = document.getElementById('cpVenuePill');
    const cpPrev = document.getElementById('cpPrev');
@@ -7214,7 +7288,7 @@ const stale = ids.filter(id => {
     syncNavHistory();
     clearTimeout(popupCloseTimer);
     // Wait for the slide-out, then drop the content (this also tears down any TradingView iframe).
-    popupCloseTimer = setTimeout(() => { if (!coinPopupOpen) popupBody.innerHTML = ''; }, 320);
+    popupCloseTimer = setTimeout(() => { if (!coinPopupOpen && popupContent) popupContent.innerHTML = ''; }, 320);
    }
    
    function updateCpBidAndFillLines(id) {
@@ -7226,6 +7300,7 @@ const stale = ids.filter(id => {
     const pref = coinVenueOf(id);
     const curPx = pricesCache[id] ?? marketDataCache[id]?.current_price ?? null;
 
+    if (cpLiqLine) cpLiqLine.textContent = '';
     if (cpBidLine) {
      if (pref) {
       const base = String(id).replace(/USDT$/, '');
@@ -7240,11 +7315,12 @@ const stale = ids.filter(id => {
        const sprText = x.uiSpreadPct != null ? `<b class="${wide ? 'trim' : ''}">${x.uiSpreadPct.toFixed(2)}%</b>` : '—';
        let depthStr = '';
        if (x.totalBidInr > 0 && x.totalAskInr > 0) {
-        depthStr = ` · Depth <b>${formatINR(x.totalBidInr, 0, true)}</b> / <b>${formatINR(x.totalAskInr, 0, true)}</b>`;
+        depthStr = `Depth <b>${formatINR(x.totalBidInr, 0, true)}</b> / <b>${formatINR(x.totalAskInr, 0, true)}</b>`;
        } else if (x.totalBidInr > 0) {
-        depthStr = ` · Depth <b>${formatINR(x.totalBidInr, 0, true)}</b>`;
+        depthStr = `Depth <b>${formatINR(x.totalBidInr, 0, true)}</b>`;
        }
-       cpBidLine.innerHTML = `<span>Bid/Ask <b>${fmtP(x.bestBid)}</b> / <b>${fmtP(x.bestAsk)}</b> (Spread ${sprText})${depthStr}</span>`;
+       cpBidLine.innerHTML = `<span>Bid/Ask <b>${fmtP(x.bestBid)}</b> / <b>${fmtP(x.bestAsk)}</b> (Spread ${sprText})</span>`;
+       if (cpLiqLine) cpLiqLine.innerHTML = depthStr;
       }
      } else {
       const md = marketDataCache[id];
@@ -7257,13 +7333,15 @@ const stale = ids.filter(id => {
        const pxText = askVal != null ? `Bid/Ask <b>${fmtP(md.bidInr)}</b> / <b>${fmtP(askVal)}</b>` : `Bid <b>${fmtP(md.bidInr)}</b>`;
        let depthStr = '';
        if (md.bidDepthInr > 0 && md.askDepthInr > 0) {
-        depthStr = ` · Depth <b>${formatINR(md.bidDepthInr, 0, true)}</b> / <b>${formatINR(md.askDepthInr, 0, true)}</b>`;
+        depthStr = `Depth <b>${formatINR(md.bidDepthInr, 0, true)}</b> / <b>${formatINR(md.askDepthInr, 0, true)}</b>`;
        } else if (md.bidDepthInr > 0) {
-        depthStr = ` · Depth <b>${formatINR(md.bidDepthInr, 0, true)}</b>`;
+        depthStr = `Depth <b>${formatINR(md.bidDepthInr, 0, true)}</b>`;
        }
-       cpBidLine.innerHTML = `<span>${pxText} (Spread ${sprText})${depthStr}</span>`;
+       cpBidLine.innerHTML = `<span>${pxText} (Spread ${sprText})</span>`;
+       if (cpLiqLine) cpLiqLine.innerHTML = depthStr;
       } else {
        cpBidLine.textContent = '';
+       if (cpLiqLine) cpLiqLine.textContent = '';
       }
      }
     }
@@ -7272,6 +7350,7 @@ const stale = ids.filter(id => {
     if (curItem && cpTarget && typeof renderUnifiedTarget === 'function') {
      cpTarget.innerHTML = renderUnifiedTarget(curItem);
     }
+    syncCpMarketLine();
 
     if (cpGuardBanner && cpGuardBannerTxt) {
      let guardMsg = null;
@@ -7316,20 +7395,39 @@ const stale = ids.filter(id => {
    function renderUnifiedTarget(item) {
      const tNum = (item?.target != null && item.target !== '' && !isNaN(Number(item.target))) ? Number(item.target) : null;
      if (tNum == null) return 'Target not set';
-     const pref = coinVenueOf(item.id);
      const tInfo = targetBidInfo(item.id);
      const toTgt = pctToTarget(tInfo.price, tNum);
+     const pctStr = toTgt == null ? '' : ` <span class="${toTgt >= 0 ? 'up' : 'dn'}">(${formatPctShort(toTgt)})</span>`;
+     return `Target <b>${formatINR(tNum, Number.isInteger(tNum) ? 0 : pricePrecisionFor(tNum))}</b>${pctStr}`;
+    }
+
+   function renderUnifiedFill(item, side) {
+     const pref = coinVenueOf(item.id);
      const base = String(item.id).replace(/USDT$/, '');
      const v = pref ? venueView(base)[pref] : null;
-     let fillStr = '';
-     if (v && v.depth && v.usableBid != null) {
-      const isWeak = v.bestBid && v.usableBid < v.bestBid * 0.95;
-      const fmtFill = formatINR(v.usableBid, pricePrecisionFor(v.usableBid));
-      fillStr = ` · 1k fill <b class="${isWeak ? 'trim' : ''}">${fmtFill}</b>`;
+     if (side === 'buy') {
+      const buyInfo = entryAskFillInfo(item.id);
+      const buyFill = buyInfo.available && buyInfo.price > 0 ? formatINR(buyInfo.price, pricePrecisionFor(buyInfo.price)) : '—';
+      return `1k fill buy <b>${buyFill}</b>`;
      }
-     const pctStr = toTgt == null ? '' : ` <span class="${toTgt >= 0 ? 'up' : 'dn'}">(${formatPctShort(toTgt)})</span>`;
-     return `Target <b>${formatINR(tNum, Number.isInteger(tNum) ? 0 : pricePrecisionFor(tNum))}</b>${pctStr}${fillStr}`;
+     const md = marketDataCache[item.id];
+     const binanceSellFill = !pref && Number(md?.bidInr) > 0 && Number(md?.bidDepthInr) >= INR_ORDER_SIZE ? Number(md.bidInr) : null;
+     const sellFillPrice = pref
+      ? (v && v.depth && v.usableBidFull && v.usableBid > 0 ? v.usableBid : null)
+      : binanceSellFill;
+     const sellFill = sellFillPrice != null ? formatINR(sellFillPrice, pricePrecisionFor(sellFillPrice)) : '—';
+     const isWeak = v && v.depth && v.usableBidFull && v.bestBid && v.usableBid < v.bestBid * 0.95;
+     return `1k fill sell <b class="${isWeak ? 'trim' : ''}">${sellFill}</b>`;
     }
+
+   function syncCpMarketLine() {
+    const line = document.getElementById('cpMarketLine');
+    if (!line) return;
+    const bid = cpBidLine?.innerHTML?.trim() || '';
+    const depth = cpLiqLine?.innerHTML?.trim() || '';
+    line.innerHTML = [bid, depth].filter(Boolean).join('<span class="cp-market-sep">·</span>');
+    line.hidden = !bid && !depth;
+   }
    function presentCoinPopup(item, html, vc) {
     const sameCoin = coinPopupOpen && popupShownId === item.id;
     openCoinPopupShell();
@@ -7360,11 +7458,14 @@ const stale = ids.filter(id => {
     // which keeps scroll position, any open chart and a mid-tap button intact.
     if (!sameCoin || html !== popupLastHtml) {
      const keep = sameCoin ? popupBody.scrollTop : 0;
-     popupBody.innerHTML = html;
+     popupContent.innerHTML = html;
+     syncCpMarketLine();
+     const marketLine = popupContent.querySelector('#cpMarketLine');
+     if (cpGuardBanner && marketLine) marketLine.insertAdjacentElement('afterend', cpGuardBanner);
      popupBody.scrollTop = keep;
      popupLastHtml = html;
      lastPopupBodyRefreshAt = Date.now();
-     if (!sameCoin) popupBody.querySelector('.detail-box')?.classList.add('cp-fresh');
+     if (!sameCoin) popupContent.querySelector('.detail-box')?.classList.add('cp-fresh');
     }
     popupShownId = item.id;
    }
@@ -7416,8 +7517,8 @@ const stale = ids.filter(id => {
    });
    
    // previous / next coin buttons (same behaviour as the swipe)
-   cpPrev.addEventListener('click', () => navigateExpandedRow(-1, popupBody.querySelector('.detail-box')));
-   cpNext.addEventListener('click', () => navigateExpandedRow(1, popupBody.querySelector('.detail-box')));
+   cpPrev.addEventListener('click', () => navigateExpandedRow(-1, popupContent.querySelector('.detail-box')));
+   cpNext.addEventListener('click', () => navigateExpandedRow(1, popupContent.querySelector('.detail-box')));
    
    function handleVenueBtnClick(btn) {
     const { id } = btn.dataset;
@@ -7974,7 +8075,7 @@ else if (expandedRowId) {
     const obThr = ta.rsiOverboughtThreshold ?? RSI_OVERBOUGHT;
     const entryAskInfo = entryAskFillInfo(item.id);
     const entryAskPx = entryAskInfo.available ? entryAskInfo.price : null;
-    const aboveLow = (ta.effectiveLow != null && entryAskPx != null) ? (entryAskPx - ta.effectiveLow) / ta.effectiveLow * 100 : null;
+    const aboveLow = (ta.effectiveLow != null && cmp != null) ? (cmp - ta.effectiveLow) / ta.effectiveLow * 100 : null;
     const sHigh = ta.gateHigh ?? ta.effectiveHigh,
      sHWd = ta.gateHighWindow ?? wd;
     const sBelow = (sHigh != null && cmp != null) ? (sHigh - cmp) / sHigh * 100 : null;
@@ -8082,11 +8183,14 @@ else if (expandedRowId) {
       gate(ta.drawdown365 != null && ta.drawdown365 <= buyZone ? 'ok' : 'no', `Real pullback from ${YEAR_HIGH_DAYS}-day high`, sgn(ta.drawdown365), ta.high365 == null ? '' : `${DOT}high ${fmt(ta.high365)}`, ta.high365 == null ? `needs ≤${sgn(buyZone)}` : `needs ≤${fmt(ta.high365 * (1 + buyZone / 100))} (≤${sgn(buyZone)})`);
     } else {
      head = 'Should I add?';
-     gates = gate(gAbove != null && gAbove <= nearThr ? 'ok' : (entryAskPx == null ? 'na' : 'no'), `Close to ${gWd}-day low`, entryAskPx == null ? 'ask fill unavailable' : `${Math.abs(gAbove).toFixed(2)}% ${gAbove >= 0 ? 'above' : 'below'}`, `${DOT}${entryAskInfo.source}${entryAskPx == null ? '' : ` ${fmt(entryAskPx)}`} · low ${fmt(gLow)}`, entryAskPx == null ? `needs a complete ₹${INR_ORDER_SIZE} ask-side fill` : `needs ≤${fmt(gLvl)} (≤${nearThr.toFixed(2)}%)`) +
+     gates = gate(gAbove != null && gAbove <= nearThr ? 'ok' : (entryAskPx == null ? 'na' : 'no'), `Close to ${gWd}-day low`, entryAskPx == null ? 'ask fill unavailable' : `${Math.abs(gAbove).toFixed(2)}% ${gAbove >= 0 ? 'above' : 'below'}`, `${DOT}low ${fmt(gLow)}`, entryAskPx == null ? `needs a complete ₹${INR_ORDER_SIZE} ask-side fill` : `needs ≤${fmt(gLvl)} (≤${nearThr.toFixed(2)}%)`) +
       gate(ta.rsi != null && ta.rsi <= osThr ? 'ok' : 'no', 'Oversold now (RSI)', ta.rsi == null ? '—' : ta.rsi.toFixed(2), (ta.rsi == null ? '' : `current${DOT}`) + `needs ≤${osThr.toFixed(2)}`) +
       gate(closedRsi == null ? 'na' : closedRsi <= osThr ? 'ok' : 'no', 'Oversold at last close', closedRsi == null ? '—' : closedRsi.toFixed(2), (closedRsi == null ? '' : `last close${DOT}`) + `needs ≤${osThr.toFixed(2)}`) +
       gate(gapOk ? 'ok' : 'no', 'Below last DCA price', !lastLog ? 'no DCA logged' : (gapPct == null ? 'unavailable' : `${Math.abs(gapPct).toFixed(2)}% ${gapPct >= 0 ? 'below' : 'above'}`), lastLog ? `${DOT}last ${fmt(lastLog.price)}` : '', lastLog ? `needs ≥${dynGap.toFixed(2)}% below (≤${fmt(dcaGap.nextDcaPrice)})${dcaGap.stepCount > 1 ? ` · DCA #${dcaGap.stepCount + 1}` : ''}` : '');
     }
+    const signalFillHtml = fam === 'add'
+     ? renderUnifiedFill(item, 'buy')
+     : (fam === 'target' || fam === 'swing') ? renderUnifiedFill(item, 'sell') : '';
     const chk = (l, v) => `${l} <b class="${v == null ? 'muted' : v ? 'buy' : 'sell'}">${v == null ? '—' : v ? '✓' : '✕'}</b>`;
     const addBuyWarn = fam === 'add' ? venueBuyCheck(item.id, cmp) : null;
     const others = `Other checks: ${chk('Safe', volOk && microOk && !ta.spreadDead && !ta.spreadAtRisk)} · ${chk('Target hit', tgt == null ? null : (nearTarget && !tgtThin))} · ${chk('Add', ta.signal === 'ACCUMULATE')} · ${chk('Swing trim', ta.signal === 'SWING TRIM')}`;
@@ -8132,7 +8236,7 @@ else if (expandedRowId) {
      }) :
      `<div class="dx-blk"><div class="dx-rng"><b>UTC day</b><span style="grid-column:2/-1;font-family:var(--font-ui)">${dayC ? 'Range unavailable' : candleMsg}</span></div></div>`;
     const d90Html = rng(`${wd} days`, ta.effectiveLow, ta.effectiveHigh, {
-     l: `<b>${sgn(aboveLow)}</b>${D}${entryAskPx == null ? 'ask fill unavailable' : entryAskInfo.source}${D}${dTxt(ta.isLiveLow, ta.effectiveLowDaysAgo, ta.low24Set)}${rsiTxt(ta.lowRsi)}`,
+     l: `<b>${sgn(aboveLow)}</b>${D}${dTxt(ta.isLiveLow, ta.effectiveLowDaysAgo, ta.low24Set)}${rsiTxt(ta.lowRsi)}`,
      r: `<b>${sgn(belowHigh == null ? null : -belowHigh)}</b>${D}${dTxt(ta.isLiveHigh, ta.effectiveHighDaysAgo, ta.high24Set)}${rsiTxt(ta.highRsi)}`
     });
     const winRow = (label, w) => (w && w.lo && w.hi) ? rng(label, w.lo.v, w.hi.v, {
@@ -8227,7 +8331,8 @@ else if (expandedRowId) {
      _tgtLine = `<div class="dx-liq"><span>Target vs ATH: <b class="${sup.tgtVsAth > 1 ? 'trim' : ''}">${athTxt}</b></span></div>`;
     }
 
-    const supplyLine = _tgtLine + (_parts.length ? `<div class="dx-liq">${_parts.join('')}</div>` : '');
+    const supplyLine = _tgtLine;
+    const supplyMetaLine = _parts.length ? `<div class="dx-liq">${_parts.join('')}</div>` : '';
 
     const dcaHist = dcaHistoryOf(item.id);
     const fmtDcaDate = (ds) => {
@@ -8323,11 +8428,13 @@ else if (expandedRowId) {
     }
     presentCoinPopup(item, `<div class="detail-box"><div class="dx">
       <div class="dx-verdict${verdictHurdleHtml ? ' has-h' : ''}${(ta.colorKey && ta.colorKey !== 'hold' && ta.colorKey !== 'na') ? ' act' : ''}" style="--vc:${vc}"><div class="dx-vsig"><span class="dx-vd"></span><span class="dx-vname">${ta.signal}</span></div>${verdictHurdleHtml}<div class="dx-vmeta"><span class="dx-vs">${verdictHurdleHtml ? 'Str' : 'Strength'} <b>${ta.strength}%</b></span><span class="dx-vbar"><i style="width:${Math.max(0, Math.min(100, ta.strength))}%"></i></span></div></div>
-      <div><h3>${head}</h3>${gates}<div class="dx-oth">${others}</div></div>
+      <div><div class="dx-question-row"><h3>${head}</h3>${signalFillHtml ? `<span class="dx-question-fill">${signalFillHtml}</span>` : ''}</div>${gates}<div class="dx-oth">${others}</div></div>
       ${liquidity}
       <div>${todayHtml}${d90Html}${d180Html}${yrHtml}${allHtml}</div>
       <div class="dx-grid">${dcaPillHtml}${momentum}</div>
       ${supplyLine}
+      <div id="cpMarketLine" class="cp-market-line" hidden></div>
+      ${supplyMetaLine}
       ${venueMetricsHTML(item.id, item.symbol)}
       ${ta.taStale ? '<div class="dx-hint">TA history for this coin hasn\'t loaded yet.</div>' : ''}
       ${actsHtml}
