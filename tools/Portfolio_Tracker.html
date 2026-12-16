@@ -4334,6 +4334,27 @@ lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRank
    const buyPx = x => x ? (x.usableAsk ?? x.bestAsk) : null;
    const bestOf = (v, f, pick) => { const xs = [f(v.csx), f(v.dcx)].filter(Number.isFinite); return xs.length ? pick(...xs) : null; };
 
+   // Ask-side price used only for low-proximity qualification. Prefer the coin's assigned INR venue;
+   // otherwise use Binance's INR-converted best ask only when that single ask level can fill ₹1,000.
+   // Never substitute fair/last price or an incomplete order-book fill.
+   function entryAskFillInfo(id) {
+    const pref = coinVenueOf(id);
+    if (pref) {
+     const base = String(id).replace(/USDT$/, '');
+     const book = venueView(base)[pref];
+     if (!book || !book.depth || !book.usableAskFull || !(book.usableAsk > 0)) {
+      return { price: null, source: VENUES[pref], available: false };
+     }
+     return { price: book.usableAsk, source: VENUES[pref], available: true };
+    }
+    const md = marketDataCache[id];
+    const ask = Number(md?.askInr), topAskDepth = Number(md?.askDepthInr);
+    if (Number.isFinite(ask) && ask > 0 && Number.isFinite(topAskDepth) && topAskDepth >= INR_ORDER_SIZE) {
+     return { price: ask, source: 'Binance ask (INR-converted)', available: true };
+    }
+    return { price: null, source: 'Binance ask (INR-converted)', available: false };
+   }
+
    // Venue-specific live USDT/INR rates from their native order books:
    function getCsxUsdtRate() {
     const x = inrBooks.csx.get('USDT');
@@ -5466,6 +5487,8 @@ const stale = ids.filter(id => {
     const volume = md.total_volume;
     if (volume == null) return naSignal('No volume data from Binance yet, so liquidity can’t be judged. Verify manually.');
     const cur = pricesCache[item.id] ?? md.current_price;
+    const entryAskInfo = entryAskFillInfo(item.id);
+    const entryAskPx = entryAskInfo.available ? entryAskInfo.price : null;
     const low24h = md.low_24h;
     const high24h = md.high_24h;
     // One rule for both all-time extremes: the recorded value is widened by the live price AND the rolling 24h
@@ -5709,9 +5732,9 @@ const stale = ids.filter(id => {
      
      if (ta && ta.rollingLow != null && cur != null) {
       addReasonShown = true;
-      const aboveLow = (cur - gateLow) / gateLow * 100;
+      const aboveLow = entryAskPx != null ? (entryAskPx - gateLow) / gateLow * 100 : null;
       const nearLowThresholdPct = ta.nearLowThresholdPct ?? DCA_DIP_NEAR_PCT;
-      const nearLow = aboveLow <= nearLowThresholdPct;
+      const nearLow = aboveLow != null && aboveLow <= nearLowThresholdPct;
       const rsiThreshold = ta.rsiOversoldThreshold ?? RSI_OVERSOLD;
       // Both the live reading AND the last closed daily RSI must be oversold: the live RSI includes
       // today's unfinished price, so an intraday spike down alone isn't enough to add.
@@ -5741,7 +5764,9 @@ const stale = ids.filter(id => {
         reason = `Still meets add conditions, but ${positionNote}. Needs ≥${dynGapPct.toFixed(2)}% below that — next DCA near ${formatINR(nextDcaPrice, pricePrecisionFor(nextDcaPrice))}. Held at WAIT.${relStrengthNote}`;
        }
       } else {
-       if (nearLow && rsiLiveOversold && !rsiClosedOversold) {
+       if (entryAskPx == null) {
+        reason = `Cannot verify proximity to its ${gateWindow}d low: a complete ₹${INR_ORDER_SIZE} ask-side fill is unavailable from ${entryAskInfo.source}.`;
+       } else if (nearLow && rsiLiveOversold && !rsiClosedOversold) {
         reason = `${depth.toFixed(2)}% below ATH${yrNote}, near its ${gateWindow}d low, live RSI ${liveRsi.toFixed(2)} is oversold (≤${rsiThreshold.toFixed(2)}), but the last daily close (RSI ${ta.rsi == null ? '—' : ta.rsi.toFixed(2)}) hasn't confirmed it yet — waiting for a daily close.`;
        } else if (nearLow && !rsiOversold) {
         reason = `${depth.toFixed(2)}% below ATH${yrNote}, near its ${gateWindow}d low, but RSI (${liveRsi == null ? '—' : liveRsi.toFixed(2)}) hasn't reached this coin's own oversold zone (≤${rsiThreshold.toFixed(2)}) yet.`;
@@ -5761,7 +5786,7 @@ const stale = ids.filter(id => {
     // Which question applies to a WAIT coin — "should I add?" or "should I trim?" — is decided FIRST, from
     // the plain 90d range: whichever extreme price is nearer to (as % of the current price). Only then are
     // that question's gates (and its reasoning) evaluated against the RSI-qualified references.
-    const dToLow = (effectiveLow != null && cur) ? (cur - effectiveLow) / cur : null;
+    const dToLow = (effectiveLow != null && entryAskPx != null) ? (entryAskPx - effectiveLow) / entryAskPx : null;
     const dToHigh = (effectiveHigh != null && cur) ? (effectiveHigh - cur) / cur : null;
     const lean = (dToLow != null && dToHigh != null && dToHigh < dToLow) ? 'swing' : 'add';
     let nearHigh = false;
@@ -7947,14 +7972,16 @@ else if (expandedRowId) {
     const nearThr = ta.nearLowThresholdPct ?? DCA_DIP_NEAR_PCT;
     const osThr = ta.rsiOversoldThreshold ?? RSI_OVERSOLD;
     const obThr = ta.rsiOverboughtThreshold ?? RSI_OVERBOUGHT;
-    const aboveLow = (ta.effectiveLow != null && cmp != null) ? (cmp - ta.effectiveLow) / ta.effectiveLow * 100 : null;
+    const entryAskInfo = entryAskFillInfo(item.id);
+    const entryAskPx = entryAskInfo.available ? entryAskInfo.price : null;
+    const aboveLow = (ta.effectiveLow != null && entryAskPx != null) ? (entryAskPx - ta.effectiveLow) / ta.effectiveLow * 100 : null;
     const sHigh = ta.gateHigh ?? ta.effectiveHigh,
      sHWd = ta.gateHighWindow ?? wd;
     const sBelow = (sHigh != null && cmp != null) ? (sHigh - cmp) / sHigh * 100 : null;
     const sHLvl = sHigh != null ? sHigh * (1 - nearThr / 100) : null;
     const gLow = ta.gateLow ?? ta.effectiveLow,
      gWd = ta.gateLowWindow ?? wd;
-    const gAbove = (gLow != null && cmp != null) ? (cmp - gLow) / gLow * 100 : null;
+    const gAbove = (gLow != null && entryAskPx != null) ? (entryAskPx - gLow) / gLow * 100 : null;
     const gLvl = gLow != null ? gLow * (1 + nearThr / 100) : null;
     const belowHigh = (ta.effectiveHigh != null && cmp != null) ? (ta.effectiveHigh - cmp) / ta.effectiveHigh * 100 : null;
     const closedRsi = taC.rsi ?? null;
@@ -8055,7 +8082,7 @@ else if (expandedRowId) {
       gate(ta.drawdown365 != null && ta.drawdown365 <= buyZone ? 'ok' : 'no', `Real pullback from ${YEAR_HIGH_DAYS}-day high`, sgn(ta.drawdown365), ta.high365 == null ? '' : `${DOT}high ${fmt(ta.high365)}`, ta.high365 == null ? `needs ≤${sgn(buyZone)}` : `needs ≤${fmt(ta.high365 * (1 + buyZone / 100))} (≤${sgn(buyZone)})`);
     } else {
      head = 'Should I add?';
-     gates = gate(gAbove != null && gAbove <= nearThr ? 'ok' : 'no', `Close to ${gWd}-day low`, awayTxt(gLow), `${DOT}low ${fmt(gLow)}`, `needs ≤${fmt(gLvl)} (≤${nearThr.toFixed(2)}%)`) +
+     gates = gate(gAbove != null && gAbove <= nearThr ? 'ok' : (entryAskPx == null ? 'na' : 'no'), `Close to ${gWd}-day low`, entryAskPx == null ? 'ask fill unavailable' : `${Math.abs(gAbove).toFixed(2)}% ${gAbove >= 0 ? 'above' : 'below'}`, `${DOT}${entryAskInfo.source}${entryAskPx == null ? '' : ` ${fmt(entryAskPx)}`} · low ${fmt(gLow)}`, entryAskPx == null ? `needs a complete ₹${INR_ORDER_SIZE} ask-side fill` : `needs ≤${fmt(gLvl)} (≤${nearThr.toFixed(2)}%)`) +
       gate(ta.rsi != null && ta.rsi <= osThr ? 'ok' : 'no', 'Oversold now (RSI)', ta.rsi == null ? '—' : ta.rsi.toFixed(2), (ta.rsi == null ? '' : `current${DOT}`) + `needs ≤${osThr.toFixed(2)}`) +
       gate(closedRsi == null ? 'na' : closedRsi <= osThr ? 'ok' : 'no', 'Oversold at last close', closedRsi == null ? '—' : closedRsi.toFixed(2), (closedRsi == null ? '' : `last close${DOT}`) + `needs ≤${osThr.toFixed(2)}`) +
       gate(gapOk ? 'ok' : 'no', 'Below last DCA price', !lastLog ? 'no DCA logged' : (gapPct == null ? 'unavailable' : `${Math.abs(gapPct).toFixed(2)}% ${gapPct >= 0 ? 'below' : 'above'}`), lastLog ? `${DOT}last ${fmt(lastLog.price)}` : '', lastLog ? `needs ≥${dynGap.toFixed(2)}% below (≤${fmt(dcaGap.nextDcaPrice)})${dcaGap.stepCount > 1 ? ` · DCA #${dcaGap.stepCount + 1}` : ''}` : '');
@@ -8105,7 +8132,7 @@ else if (expandedRowId) {
      }) :
      `<div class="dx-blk"><div class="dx-rng"><b>UTC day</b><span style="grid-column:2/-1;font-family:var(--font-ui)">${dayC ? 'Range unavailable' : candleMsg}</span></div></div>`;
     const d90Html = rng(`${wd} days`, ta.effectiveLow, ta.effectiveHigh, {
-     l: `<b>${sgn(aboveLow)}</b>${D}${dTxt(ta.isLiveLow, ta.effectiveLowDaysAgo, ta.low24Set)}${rsiTxt(ta.lowRsi)}`,
+     l: `<b>${sgn(aboveLow)}</b>${D}${entryAskPx == null ? 'ask fill unavailable' : entryAskInfo.source}${D}${dTxt(ta.isLiveLow, ta.effectiveLowDaysAgo, ta.low24Set)}${rsiTxt(ta.lowRsi)}`,
      r: `<b>${sgn(belowHigh == null ? null : -belowHigh)}</b>${D}${dTxt(ta.isLiveHigh, ta.effectiveHighDaysAgo, ta.high24Set)}${rsiTxt(ta.highRsi)}`
     });
     const winRow = (label, w) => (w && w.lo && w.hi) ? rng(label, w.lo.v, w.hi.v, {
