@@ -672,6 +672,49 @@
    white-space: nowrap;
    overflow: hidden;
   }
+
+  .log-toast-stack {
+   position: fixed;
+   top: calc(12px + env(safe-area-inset-top, 0px));
+   left: 12px;
+   right: 12px;
+   z-index: 1200;
+   display: flex;
+   flex-direction: column;
+   align-items: stretch;
+   gap: 7px;
+   pointer-events: none;
+  }
+
+  .log-toast {
+   display: flex;
+   align-items: flex-start;
+   gap: 9px;
+   width: 100%;
+   padding: 11px 13px;
+   border: 1px solid var(--border);
+   border-radius: 11px;
+   background: rgba(15, 21, 31, .97);
+   color: var(--text);
+   box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
+   font-size: 12px;
+   line-height: 1.4;
+   overflow-wrap: anywhere;
+   opacity: 0;
+   transform: translateY(-8px);
+   transition: opacity .18s ease, transform .18s ease;
+  }
+
+  .log-toast.show { opacity: 1; transform: translateY(0); }
+  .log-toast.warn { border-left: 3px solid var(--trim); }
+  .log-toast.error { border-left: 3px solid var(--sell); }
+  .log-toast-icon { flex: none; font-weight: 800; }
+  .log-toast.warn .log-toast-icon { color: var(--trim); }
+  .log-toast.error .log-toast-icon { color: var(--sell); }
+  .log-toast-text { min-width: 0; }
+  @media (min-width: 600px) {
+   .log-toast-stack { left: auto; right: 16px; width: min(420px, calc(100vw - 32px)); }
+  }
   
   .status-line .sl-dot {
    width: 6px;
@@ -1526,12 +1569,17 @@
    flex: 0 1 auto
   }
   
-  .dx-warn {
-   font-size: 9.5px;
-   line-height: 1.35;
-   color: var(--trim, #e8a63b);
-   margin: 2px 0
+  .dx-warn, .dx-warning {
+   display:flex; align-items:flex-start; gap:6px; box-sizing:border-box; width:100%;
+   padding:6px 8px; margin:5px 0 0; border:1px solid color-mix(in srgb,var(--trim) 38%,transparent);
+   border-radius:6px; background:color-mix(in srgb,var(--trim) 10%,var(--panel));
+   color:var(--trim,#e8a63b); font-size:9.5px; line-height:1.35; font-weight:500;
   }
+  .dx-warning.is-danger, .dx-warn.is-danger { border-color:color-mix(in srgb,var(--sell) 42%,transparent); background:color-mix(in srgb,var(--sell) 10%,var(--panel)); color:var(--sell); }
+  .dx-warning.is-positive, .dx-warn.is-positive { border-color:color-mix(in srgb,var(--buy) 42%,transparent); background:color-mix(in srgb,var(--buy) 10%,var(--panel)); color:var(--buy); }
+  .dx-warning.is-warning, .dx-warn.is-warning { border-color:color-mix(in srgb,var(--trim) 42%,transparent); background:color-mix(in srgb,var(--trim) 10%,var(--panel)); color:var(--trim); }
+  .dx-warning b, .dx-warn b { color:var(--text); font-weight:700 }
+  .dx-warning > span:first-child { flex:0 0 auto; font-weight:800 }
   
   .dx-cell .n.rsi {
    color: var(--rsi)
@@ -1886,29 +1934,18 @@
    margin-top: 2.5px
   }
   .cp-guard-banner {
-   flex: none;
-   width: 100%;
-   box-sizing: border-box;
-   display: none;
-   align-items: center;
-   gap: 6px;
-   padding: 4px 8px;
-   margin: 4px 0 0;
-   border-radius: 6px;
-   font-size: 9.5px;
-   font-weight: 600;
-   line-height: 1.3;
-   background: color-mix(in srgb, var(--trim) 16%, var(--panel));
-   border: 1px solid color-mix(in srgb, var(--trim) 45%, transparent);
-   color: #ffd280;
+   flex: none; width: 100%; box-sizing: border-box; display: none; align-items: flex-start; gap: 6px;
+   padding: 6px 8px; margin: 5px 0 0; border-radius: 6px; font-size: 9.5px; font-weight: 600; line-height: 1.35;
+   background: color-mix(in srgb, var(--trim) 10%, var(--panel));
+   border: 1px solid color-mix(in srgb, var(--trim) 38%, transparent); color: var(--trim);
   }
   .cp-guard-banner.is-active {
    display: flex;
   }
   .cp-guard-banner.is-danger {
-   background: color-mix(in srgb, var(--sell) 16%, var(--panel));
-   border-color: color-mix(in srgb, var(--sell) 45%, transparent);
-   color: #ff99a8;
+   background: color-mix(in srgb, var(--sell) 10%, var(--panel));
+   border-color: color-mix(in srgb, var(--sell) 42%, transparent);
+   color: var(--sell);
   }
   .cp-guard-banner svg {
    width: 13px;
@@ -1919,30 +1956,6 @@
    stroke-linecap: round;
    stroke-linejoin: round;
    flex-shrink: 0;
-  }
-  .dx-warn-hub {
-   display: flex;
-   flex-direction: column;
-   gap: 4px;
-   padding: 6px 9px;
-   border-radius: 8px;
-   background: color-mix(in srgb, var(--trim) 10%, var(--bg));
-   border: 1px solid color-mix(in srgb, var(--trim) 30%, transparent);
-   margin: 4px 0;
-  }
-  .dx-warn-hub:empty {
-   display: none;
-  }
-  .dx-warn-item {
-   font-size: 9.5px;
-   line-height: 1.35;
-   color: #ffd280;
-   display: flex;
-   align-items: baseline;
-   gap: 5px;
-  }
-  .dx-warn-item.danger {
-   color: #ff99a8;
   }
   .cp-subrow.r-align {
    justify-content: flex-end;
@@ -2905,6 +2918,7 @@
   
  </div>
  
+ <div id="logToastStack" class="log-toast-stack" aria-live="polite" aria-atomic="false"></div>
  <div class="activity-log-container">
   <div id="statusLine" class="status-line has-log" title="Tap to view recent activity log">
    <span class="sl-dot"></span>
@@ -4488,15 +4502,16 @@ lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRank
     if (gone) return { pref, book: null, ok: true, fallback: true, unlisted: true, thin: false, overDisc: false, bid: null, diffPct: null, venueFair, msg: `${VENUES[pref]} does not list in INR — using Binance backup` };
     if (!book) return { pref, book: null, ok: true, fallback: true, unlisted: false, thin: false, overDisc: false, bid: null, diffPct: null, venueFair, msg: `${VENUES[pref]} book offline — using Binance backup` };
     const bid = sellPx(book);
-    const diffPct = bid != null ? (bid - venueFair) / venueFair * 100 : null;
-    const under = bid != null ? (1 - bid / venueFair) * 100 : null;
+    const fillBid = book.usableBidFull && book.usableBid > 0 ? book.usableBid : null;
+    const diffPct = fillBid != null ? (fillBid - venueFair) / venueFair * 100 : null;
+    const under = fillBid != null ? (1 - fillBid / venueFair) * 100 : null;
     const thin = !!(book.depth && !book.usableBidFull);
     const overDisc = under != null && under > INR_GUARD_PCT;
     const ok = !thin && !overDisc;
     let msg = null;
     if (thin) msg = `${VENUES[pref]} total bid depth is only ${formatINR(book.totalBidInr, 0)} (< ₹${INR_ORDER_SIZE}) — too thin to sell into`;
-    else if (overDisc) msg = `${VENUES[pref]} bid for about ₹${INR_ORDER_SIZE} is only ~${formatINR(bid, pricePrecisionFor(bid))}, ${under.toFixed(1)}% below ${VENUES[pref]} fair value (${formatINR(venueFair, pricePrecisionFor(venueFair))}) — selling here now would be into a weak book`;
-    return { pref, book, ok, fallback: false, unlisted: false, thin, overDisc, bid, diffPct, venueFair, msg };
+    else if (overDisc) msg = `${VENUES[pref]} ₹${INR_ORDER_SIZE} sell fill is only ${formatINR(fillBid, pricePrecisionFor(fillBid))}, ${under.toFixed(1)}% below ${VENUES[pref]} fair value (${formatINR(venueFair, pricePrecisionFor(venueFair))}) — selling here now would be into a weak book`;
+    return { pref, book, ok, fallback: false, unlisted: false, thin, overDisc, bid, fillBid, diffPct, venueFair, msg };
    }
    function venueBuyCheck(id, fair) {
     const pref = coinVenueOf(id);
@@ -4739,10 +4754,14 @@ if (/HTTP_ERROR:422/.test(String(e?.message))) inrBooks.dcx.set(b, { at: now, at
     if (!pref) return '';
     const x = v[pref];
     if (!x) return '';
-    const isThin = (x.uiSpreadPct ?? 0) >= INR_WIDE_SPREAD_PCT || (x.depth && x.totalBidInr < INR_THIN_BID_DEPTH);
+    const spread = Number.isFinite(x.uiSpreadPct) ? x.uiSpreadPct : null;
+    const bidDepth = Number.isFinite(x.totalBidInr) ? x.totalBidInr : null;
+    const wide = spread != null && spread >= INR_WIDE_SPREAD_PCT;
+    const shallow = x.depth && bidDepth != null && bidDepth < INR_THIN_BID_DEPTH;
     const subFill = x.depth && !x.usableBidFull;
-    if (!isThin) return '';
-    return `<div class="dx-warn">⚠ ${VENUES[pref]} INR book is thin (spread ≥${INR_WIDE_SPREAD_PCT}% or bids under ${formatINR(INR_THIN_BID_DEPTH, 0, true)}).${subFill ? ` Under ₹${INR_ORDER_SIZE} total bids — TRIM &amp; SWING TRIM are held back.` : ''}</div>`;
+    if (!wide && !shallow) return '';
+    const evidence = [spread != null ? `spread <b>${spread.toFixed(2)}%</b>` : '', bidDepth != null ? `bid depth <b>${formatINR(bidDepth, 0, true)}</b>` : ''].filter(Boolean).join(' · ');
+    return `<div class="dx-warning"><span>⚠</span><span><b>${VENUES[pref]} INR order book is thin</b>${evidence ? ` — ${evidence}` : ''}.${subFill ? ` Less than a complete ₹${INR_ORDER_SIZE} sell fill is available; sell-side signals are held back.` : ''}</span></div>`;
    }
    let dcaLogCache = loadJSON('binance_dca_log', {});
    const DCA_HISTORY_MAX = 50; // log entries kept per coin (the newest-dated one is the gap-check anchor)
@@ -4907,6 +4926,33 @@ if (/HTTP_ERROR:422/.test(String(e?.message))) inrBooks.dcx.set(b, { at: now, at
      const left = Math.max(400, dwellMs(active) - (Date.now() - active.shownAt));
      eventTimer = setTimeout(showNext, left);
     }
+    const toastStack = document.getElementById('logToastStack');
+    const toastSeen = new Map();
+    function showLogToast(text, type) {
+     if (!toastStack || (type !== 'warn' && type !== 'error')) return;
+     const now = Date.now();
+     const key = `${type}:${text}`;
+     const lastShown = toastSeen.get(key) || 0;
+     if (now - lastShown < 8000) return;
+     toastSeen.set(key, now);
+     for (const [k, t] of toastSeen) if (now - t > 60000) toastSeen.delete(k);
+     const toast = document.createElement('div');
+     toast.className = `log-toast ${type}`;
+     const icon = document.createElement('span');
+     icon.className = 'log-toast-icon';
+     icon.textContent = type === 'error' ? '!' : '⚠';
+     const message = document.createElement('span');
+     message.className = 'log-toast-text';
+     message.textContent = text;
+     toast.append(icon, message);
+     toastStack.appendChild(toast);
+     while (toastStack.children.length > 2) toastStack.removeChild(toastStack.firstElementChild);
+     requestAnimationFrame(() => toast.classList.add('show'));
+     setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 220);
+     }, 4500);
+    }
     function recordLog(time, text, type) {
      if (history.length && history[0].text === text && history[0].type === type) {
       history[0].time = time;
@@ -4930,6 +4976,7 @@ if (/HTTP_ERROR:422/.test(String(e?.message))) inrBooks.dcx.set(b, { at: now, at
       return;
      }
      recordLog(time, text, type);
+     showLogToast(text, type);
      if (active && !active.progress && active.text === text && active.type === type) {
       active.time = time;
       statusLineText.textContent = `${time} — ${text}`;
@@ -5641,7 +5688,7 @@ const stale = ids.filter(id => {
       `24h volume is only ${(volRel * 100).toFixed(2)}% of its own 30-day median and the last ${VOL_EXIT_DAYS} closed days were just as dead${liq.haveCg && liq.cgDead ? ', with CoinGecko’s global volume low too' : ''} — trading has dried up, there may be no real market left here.`;
     } else if (atRisk) {
      signal = 'AT RISK';
-     colorKey = 'trim';
+     colorKey = 'risk';
      strength = spreadAtRisk && !baseAtRisk ? 55 : 50;
       const microTxt = baseAtRisk ? (liq.turnover != null && liq.turnover < CG_TURNOVER_THIN ? `Thin market — only ${(liq.turnover * 100).toFixed(2)}% of its market cap trades per day` : `Global volume fading to ${(liq.rel * 100).toFixed(0)}% of its own median`) + ' — liquidity risk' : '';
      const spreadTxt = spreadAtRisk ? `Wide Binance orderbook spread (${spreadPct.toFixed(2)}%${spreadTicks != null ? `, ${spreadTicks} ticks` : ''}) — thin liquidity / high slippage risk` : '';
@@ -6591,7 +6638,7 @@ const stale = ids.filter(id => {
     return stale ? { color: 'var(--trim)', shortLabel: `Stale ${formatTime(entry.timestamp)}`, fresh: false } : { color: 'var(--buy)', shortLabel: '', fresh: true };
    }
    
-   const SIG_COLOR = { sell: 'var(--sell)', dca: 'var(--dca)', trim: 'var(--trim)', swing: 'var(--swing)', hold: 'var(--hold)', na: 'var(--muted-2)' };
+   const SIG_COLOR = { sell: 'var(--sell)', dca: 'var(--dca)', trim: 'var(--buy)', risk: 'var(--trim)', swing: 'var(--swing)', hold: 'var(--hold)', na: 'var(--muted-2)' };
    
    function signalCellHTML(id) {
     const ta = holdingSignalCache[id];
@@ -7363,11 +7410,11 @@ const stale = ids.filter(id => {
       const bc = venueBuyCheck(id, curPx);
       if (sc && !sc.ok) {
        if (sc.thin) {
-        guardMsg = `Thin Book: ${VENUES[pref]} bid depth under ₹${INR_ORDER_SIZE} — market sell blocked`;
+        guardMsg = `Thin sell depth: ${VENUES[pref]} bids ${formatINR(sc.book?.totalBidInr, 0)}; a complete ₹${INR_ORDER_SIZE} sell fill is unavailable — avoid market selling.`;
         isDanger = true;
        } else if (sc.overDisc) {
-        const under = (1 - (sc.bid / sc.venueFair)) * 100;
-        guardMsg = `Weak Bid: ${VENUES[pref]} fill is -${under.toFixed(1)}% below fair value — avoid market selling`;
+        const under = (1 - (sc.fillBid / sc.venueFair)) * 100;
+        guardMsg = `Weak sell fill: ${VENUES[pref]} ₹${INR_ORDER_SIZE} fill ${formatINR(sc.fillBid, pricePrecisionFor(sc.fillBid))} vs fair ${formatINR(sc.venueFair, pricePrecisionFor(sc.venueFair))} (−${under.toFixed(1)}%) — avoid market selling.`;
         isDanger = true;
        }
       } else if (bc && bc.over != null && bc.over > INR_GUARD_PCT) {
@@ -7411,7 +7458,7 @@ const stale = ids.filter(id => {
      if (side === 'buy') {
       const buyInfo = entryAskFillInfo(item.id);
       const buyFill = buyInfo.available && buyInfo.price > 0 ? formatINR(buyInfo.price, pricePrecisionFor(buyInfo.price)) : '—';
-      return `1k fill buy <b>${buyFill}</b>`;
+      return `Wrt 1k fill buy <b>${buyFill}</b>`;
      }
      const md = marketDataCache[item.id];
      const binanceSellFill = !pref && Number(md?.bidInr) > 0 && Number(md?.bidDepthInr) >= INR_ORDER_SIZE ? Number(md.bidInr) : null;
@@ -7420,7 +7467,7 @@ const stale = ids.filter(id => {
       : binanceSellFill;
      const sellFill = sellFillPrice != null ? formatINR(sellFillPrice, pricePrecisionFor(sellFillPrice)) : '—';
      const isWeak = v && v.depth && v.usableBidFull && v.bestBid && v.usableBid < v.bestBid * 0.95;
-     return `1k fill sell <b class="${isWeak ? 'trim' : ''}">${sellFill}</b>`;
+     return `Wrt 1k fill sell <b class="${isWeak ? 'trim' : ''}">${sellFill}</b>`;
     }
 
    function syncCpMarketLine() {
@@ -8078,7 +8125,8 @@ else if (expandedRowId) {
     const obThr = ta.rsiOverboughtThreshold ?? RSI_OVERBOUGHT;
     const entryAskInfo = entryAskFillInfo(item.id);
     const entryAskPx = entryAskInfo.available ? entryAskInfo.price : null;
-    const aboveLow = (ta.effectiveLow != null && cmp != null) ? (cmp - ta.effectiveLow) / ta.effectiveLow * 100 : null;
+    const lowDistancePx = entryAskPx ?? cmp;
+    const aboveLow = (ta.effectiveLow != null && lowDistancePx != null) ? (lowDistancePx - ta.effectiveLow) / ta.effectiveLow * 100 : null;
     const sHigh = ta.gateHigh ?? ta.effectiveHigh,
      sHWd = ta.gateHighWindow ?? wd;
     const sBelow = (sHigh != null && cmp != null) ? (sHigh - cmp) / sHigh * 100 : null;
@@ -8140,20 +8188,24 @@ else if (expandedRowId) {
     else if (ta.signal === 'TRIM') fam = 'target';
     else if (ta.signal === 'SWING TRIM') fam = 'swing';
     else if (ta.signal === 'ACCUMULATE') fam = 'add';
-    else if (ta.signal === 'HOLD') fam = (ta.athPct != null && ta.athPct > athWatch) ? 'swing' : 'hold';
+    else if (ta.signal === 'HOLD') fam = 'hold';
     else fam = ta.lean === 'swing' ? 'swing' : 'add';
     
     let head = '',
      gates = '';
     if (fam === 'safe') {
-     head = 'Is it safe to hold?';
-      gates = gate(ta.cgRel == null ? 'na' : volOk ? 'ok' : 'no', 'Volume vs its own norm', ta.cgRel == null ? 'no data' : (ta.cgRel * 100).toFixed(1) + '%', ta.cgRel == null ? '' : `${DOT}7d vs prior median (CoinGecko)`, `needs ≥${(CG_FADING_RATIO * 100).toFixed(0)}% (or ≥$${(CG_FADING_CEIL_USD / 1e6).toFixed(0)}M/day)`) +
-       gate(ta.cgTurnover == null ? 'na' : microOk ? 'ok' : 'no', 'Turnover', ta.cgTurnover == null ? 'no data' : (ta.cgTurnover * 100).toFixed(2) + '%', `${DOT}volume ÷ market cap per day`, `needs ≥${(CG_TURNOVER_THIN * 100).toFixed(2)}%`) +
-      gate((ta.spreadDead || ta.spreadAtRisk) ? 'no' : (ta.spreadPct == null ? 'na' : 'ok'), 'Orderbook spread', ta.spreadPct == null ? (ta.spreadDead ? 'no book' : '—') : ta.spreadPct.toFixed(2) + '%', ta.spreadTicks == null ? '' : `${DOT}${ta.spreadTicks} tick${ta.spreadTicks === 1 ? '' : 's'}`, `needs <${SPREAD_RISK_PCT.toFixed(2)}% (or ≤${SPREAD_MIN_TICKS} ticks)`) +
-      gate(ta.volDeadDays == null ? 'na' : ta.volDeadDays < VOL_EXIT_DAYS ? 'ok' : 'no', 'Dead-volume days', ta.volDeadDays == null ? '—' : `${ta.volDeadDays}/${VOL_EXIT_DAYS}`, ta.volDeadDays == null ? '' : `${DOT}last closed days`, `EXIT needs ${VOL_EXIT_DAYS}/${VOL_EXIT_DAYS}`);
+     head = ta.signal === 'EXIT' ? 'Exit reasons' : 'Risk drivers';
+     const riskWarnings = [];
+     if (ta.cgRel != null && !volOk) riskWarnings.push(`<div class="dx-warning"><span>⚠</span><span><b>Global volume fading</b> — ${(ta.cgRel * 100).toFixed(1)}% of its prior median; needs ≥${(CG_FADING_RATIO * 100).toFixed(0)}% (or ≥$${(CG_FADING_CEIL_USD / 1e6).toFixed(0)}M/day).</span></div>`);
+     if (ta.cgTurnover != null && !microOk) riskWarnings.push(`<div class="dx-warning"><span>⚠</span><span><b>Thin market turnover</b> — ${(ta.cgTurnover * 100).toFixed(2)}% of market cap trades daily; needs ≥${(CG_TURNOVER_THIN * 100).toFixed(2)}%.</span></div>`);
+     if (ta.spreadDead || ta.spreadAtRisk) riskWarnings.push(`<div class="dx-warning is-danger"><span>⚠</span><span><b>${ta.spreadDead ? 'Severely widened order book' : 'Wide order-book spread'}</b> — ${ta.spreadPct == null ? 'no usable spread' : `${ta.spreadPct.toFixed(2)}% spread${ta.spreadTicks == null ? '' : ` · ${ta.spreadTicks} ticks`}`}; needs <${SPREAD_RISK_PCT.toFixed(2)}% (or ≤${SPREAD_MIN_TICKS} ticks).</span></div>`);
+     if (ta.volDeadDays != null && ta.volDeadDays >= VOL_EXIT_DAYS) riskWarnings.push(`<div class="dx-warning is-danger"><span>⚠</span><span><b>Trading volume stayed dead</b> — ${ta.volDeadDays}/${VOL_EXIT_DAYS} last closed days; EXIT threshold is ${VOL_EXIT_DAYS}/${VOL_EXIT_DAYS}.</span></div>`);
+     if (!riskWarnings.length && ta.signal === 'EXIT') riskWarnings.push(`<div class="dx-warning is-danger"><span>⚠</span><span><b>Market liquidity failure confirmed</b> — no active usable order book or sustained dead-market condition. Verify the exchange manually before acting.</span></div>`);
+     gates = riskWarnings.join('');
     } else if (fam === 'target') {
-     head = 'Should I trim? (your target)';
-     gates = targetGate();
+     head = 'Trim reason';
+     const targetDistance = tgt != null && tgtBid != null ? (tgtBid - tgt) / tgt * 100 : null;
+     gates = `<div class="dx-warning ${tgtThin ? 'is-warning' : 'is-positive'}"><span>↗</span><span><b>Your sell target has been reached.</b> Target ${fmt(tgt)}${targetDistance == null ? '' : ` · current bid ${fmt(tgtBid)} (${sgn(targetDistance)} vs target)`}. ${nearTarget && !tgtThin ? 'The target is within the configured sell threshold.' : 'The target trigger is active; check available INR bid depth before placing a sell.'}</span></div>`;
     } else if (fam === 'swing') {
      const emaOk = ta.emaStretchPct != null && ta.emaStretchPct >= SWING_TRIM_EMA_STRETCH_PCT;
      const surgeOk = ta.swingSurge30d != null && ta.swingSurge30d >= SWING_TRIM_SURGE_30D_PCT;
@@ -8162,25 +8214,29 @@ else if (expandedRowId) {
      const stretchLabel = !aboveEma && surgeOk
       ? `${sgn(ta.swingSurge30d)} 30d (${sgn(ta.emaStretchPct)} EMA)`
       : (emaOk ? `${sgn(ta.emaStretchPct)} vs EMA-200` : (surgeOk ? `${sgn(ta.swingSurge30d)} in 30d` : (ta.emaStretchPct != null ? `${sgn(ta.emaStretchPct)} vs EMA-200` : (ta.swingSurge30d != null ? `${sgn(ta.swingSurge30d)} in 30d` : '—'))));
-     head = 'Should I trim some? (extreme spike)';
-     gates = gate(sBelow != null && sBelow <= nearThr ? 'ok' : 'no', `Close to ${sHWd}-day high`, awayTxt(sHigh), `${DOT}high ${fmt(sHigh)}`, `needs ≥${fmt(sHLvl)} (≤${nearThr.toFixed(2)}%)`) +
-      gate(ta.rsi != null && ta.rsi >= obThr ? 'ok' : 'no', 'Overbought now (RSI)', ta.rsi == null ? '—' : ta.rsi.toFixed(2), (ta.rsi == null ? '' : `current${DOT}`) + `needs ≥${obThr.toFixed(2)}`) +
-      gate(closedRsi == null ? 'na' : closedRsi >= obThr ? 'ok' : 'no', 'Overbought at last close', closedRsi == null ? '—' : closedRsi.toFixed(2), (closedRsi == null ? '' : `last close${DOT}`) + `needs ≥${obThr.toFixed(2)}`) +
-      gate(stretchOk ? 'ok' : (ta.emaStretchPct == null && ta.swingSurge30d == null ? 'na' : 'no'), 'Stretched / parabolic', stretchLabel, '', !aboveEma && surgeOk ? 'held: still below EMA-200 (needs ≥EMA-200)' : `above EMA-200 & ≥+${SWING_TRIM_EMA_STRETCH_PCT.toFixed(2)}% EMA or ≥+${SWING_TRIM_SURGE_30D_PCT.toFixed(2)}% 30d`) +
-      (() => {
-       const sc = venueSellCheck(item.id, cmp);
-       if (!sc) return '';
-       if (sc.fallback) {
-        return gate('na', `${VENUES[sc.pref]} sell bid`, 'Binance backup', '', `${sc.msg} — verify exchange book`);
-       }
-       return gate(sc.bid == null && !sc.thin ? 'na' : sc.ok ? 'ok' : 'no', `${VENUES[sc.pref]} sell bid`,
-        sc.thin ? `thin (${formatINR(sc.book?.totalBidInr, 0)})` : (sc.diffPct == null ? '—' : `${sc.diffPct >= 0 ? '+' : '−'}${Math.abs(sc.diffPct).toFixed(1)}% vs fair`),
-        sc.bid != null ? `${DOT}bid ${fmt(sc.bid)}` : '',
-        sc.thin
-         ? `held: total bids ${formatINR(sc.book?.totalBidInr, 0)} (< ₹${INR_ORDER_SIZE} fill)`
-         : `needs ≥${fmt(cmp * (1 - INR_GUARD_PCT / 100))} (≥−${INR_GUARD_PCT}% vs fair) & ≥₹${INR_ORDER_SIZE} depth`);
-      })() +
-      targetGate();
+     if (ta.signal === 'SWING TRIM') {
+      head = 'Swing-trim reason';
+      const sellCheck = venueSellCheck(item.id, cmp);
+      const sellEvidence = sellCheck
+       ? (sellCheck.fallback ? `${sellCheck.msg} — verify the exchange book` : `${sellCheck.bid == null ? 'Sell bid unavailable' : `sell bid ${fmt(sellCheck.bid)}`} · ${sellCheck.thin ? `bid depth ${formatINR(sellCheck.book?.totalBidInr, 0)} is below ₹${INR_ORDER_SIZE}` : sellCheck.diffPct == null ? 'spread/depth unavailable' : `${Math.abs(sellCheck.diffPct).toFixed(1)}% vs fair value`}`)
+       : 'Sell-side liquidity data unavailable';
+      gates = `<div class="dx-warning ${sellCheck?.fallback ? 'is-warning' : 'is-positive'}"><span>↗</span><span><b>Price and momentum conditions triggered a swing trim.</b> ${sHWd}-day high ${fmt(sHigh)} · current price ${fmt(cmp)} (${awayTxt(sHigh)}). RSI ${ta.rsi == null ? '—' : ta.rsi.toFixed(2)} · stretch ${stretchLabel}. ${sellEvidence}.</span></div>`;
+     } else {
+      head = 'Should I trim some? (range high nearby)';
+      gates = gate(sBelow != null && sBelow <= nearThr ? 'ok' : 'no', `Close to ${sHWd}-day high`, awayTxt(sHigh), `${DOT}high ${fmt(sHigh)}`, `needs ≥${fmt(sHLvl)} (≤${nearThr.toFixed(2)}%)`) +
+       gate(ta.rsi != null && ta.rsi >= obThr ? 'ok' : 'no', 'Overbought now (RSI)', ta.rsi == null ? '—' : ta.rsi.toFixed(2), (ta.rsi == null ? '' : `current${DOT}`) + `needs ≥${obThr.toFixed(2)}`) +
+       gate(closedRsi == null ? 'na' : closedRsi >= obThr ? 'ok' : 'no', 'Overbought at last close', closedRsi == null ? '—' : closedRsi.toFixed(2), (closedRsi == null ? '' : `last close${DOT}`) + `needs ≥${obThr.toFixed(2)}`) +
+       gate(stretchOk ? 'ok' : (ta.emaStretchPct == null && ta.swingSurge30d == null ? 'na' : 'no'), 'Stretched / parabolic', stretchLabel, '', !aboveEma && surgeOk ? 'held: still below EMA-200 (needs ≥EMA-200)' : `above EMA-200 & ≥+${SWING_TRIM_EMA_STRETCH_PCT.toFixed(2)}% EMA or ≥+${SWING_TRIM_SURGE_30D_PCT.toFixed(2)}% 30d`) +
+       (() => {
+        const sc = venueSellCheck(item.id, cmp);
+        if (!sc) return '';
+        if (sc.fallback) return gate('na', `${VENUES[sc.pref]} sell bid`, 'Binance backup', '', `${sc.msg} — verify exchange book`);
+        return gate(sc.bid == null && !sc.thin ? 'na' : sc.ok ? 'ok' : 'no', `${VENUES[sc.pref]} sell bid`,
+         sc.thin ? `thin (${formatINR(sc.book?.totalBidInr, 0)})` : (sc.diffPct == null ? '—' : `${sc.diffPct >= 0 ? '+' : '−'}${Math.abs(sc.diffPct).toFixed(1)}% vs fair`),
+         sc.bid != null ? `${DOT}bid ${fmt(sc.bid)}` : '',
+         sc.thin ? `held: total bids ${formatINR(sc.book?.totalBidInr, 0)} (< ₹${INR_ORDER_SIZE} fill)` : `needs ≥${fmt(cmp * (1 - INR_GUARD_PCT / 100))} (≥−${INR_GUARD_PCT}% vs fair) & ≥₹${INR_ORDER_SIZE} depth`);
+       })() + targetGate();
+     }
     } else if (fam === 'hold') {
      head = 'Why hold?';
      gates = gate(ta.athPct != null && ta.athPct <= athModerate ? 'ok' : 'no', 'Meaningful discount vs ATH', sgn(ta.athPct), ta.athValue == null ? '' : `${DOT}ATH ${fmt(ta.athValue)}`, ta.athValue == null ? `needs ≤${sgn(athModerate)}` : `needs ≤${fmt(ta.athValue * (1 + athModerate / 100))} (≤${sgn(athModerate)})`) +
@@ -8194,7 +8250,7 @@ else if (expandedRowId) {
     }
     const signalFillHtml = fam === 'add'
      ? renderUnifiedFill(item, 'buy')
-     : (fam === 'target' || fam === 'swing') ? renderUnifiedFill(item, 'sell') : '';
+     : (fam === 'target' || (fam === 'swing' && ta.signal === 'SWING TRIM')) ? renderUnifiedFill(item, 'sell') : '';
     const chk = (l, v) => `${l} <b class="${v == null ? 'muted' : v ? 'buy' : 'sell'}">${v == null ? '—' : v ? '✓' : '✕'}</b>`;
     const addBuyWarn = fam === 'add' ? venueBuyCheck(item.id, cmp) : null;
     const others = `Other checks: ${chk('Safe', volOk && microOk && !ta.spreadDead && !ta.spreadAtRisk)} · ${chk('Target hit', tgt == null ? null : (nearTarget && !tgtThin))} · ${chk('Add', ta.signal === 'ACCUMULATE')} · ${chk('Swing trim', ta.signal === 'SWING TRIM')}`;
@@ -8244,7 +8300,7 @@ else if (expandedRowId) {
      r: `<b>${sgn(belowHigh == null ? null : -belowHigh)}</b>${D}${dTxt(ta.isLiveHigh, ta.effectiveHighDaysAgo, ta.high24Set)}${rsiTxt(ta.highRsi)}`
     });
     const winRow = (label, w) => (w && w.lo && w.hi) ? rng(label, w.lo.v, w.hi.v, {
-     l: `<b>${sgn((cmp - w.lo.v) / w.lo.v * 100)}</b>${D}${dTxt(w.lo.live, w.lo.k, w.lo.r24)}${rsiTxtN(w.lo.rsi)}`,
+     l: `<b>${sgn(lowDistancePx == null ? null : (lowDistancePx - w.lo.v) / w.lo.v * 100)}</b>${D}${dTxt(w.lo.live, w.lo.k, w.lo.r24)}${rsiTxtN(w.lo.rsi)}`,
      r: `<b>${sgn(-(w.hi.v - cmp) / w.hi.v * 100)}</b>${D}${dTxt(w.hi.live, w.hi.k, w.hi.r24)}${rsiTxtN(w.hi.rsi)}`
     }) : '';
     // A window is only shown under its own label when we really hold that much history; otherwise the
@@ -8278,33 +8334,6 @@ else if (expandedRowId) {
      cell('Trend', ta.sentiment == null ? '—' : ta.sentiment, ta.sentiment === 'Bullish' ? 'buy' : ta.sentiment === 'Bearish' ? 'sell' : '', '20/50 EMA, live'),
      cell(`vs BTC, ${REL_STRENGTH_WINDOW_DAYS}d`, rs == null ? '—' : `${rs >= 0 ? '+' : '−'}${Math.abs(rs).toFixed(2)}pp`, rs > 0 ? 'buy' : rs < 0 ? 'sell' : '', rs == null ? '' : rs > 0 ? 'outperforming' : 'underperforming')
     ].join('');
-    const _fxLiq = typeof fxForCoin === 'function' ? (fxForCoin(item.id) || 0) : (typeof getActiveUsdtInr === 'function' ? (getActiveUsdtInr() || 0) : 0);
-    const _cgRecentUsd = cgLiquidityOf(item.symbol)?.recentUsd;
-    const _liqWarns = [];
-    if (ta.cgRel != null && (_cgRecentUsd == null || _cgRecentUsd < CG_FADING_CEIL_USD)) {
-     if (!ta.volOk) {
-      _liqWarns.push(`Global trading volume is fading (CoinGecko): 7-day volume is down to ${(ta.cgRel * 100).toFixed(0)}% of its usual norm (triggers AT RISK below ${(CG_FADING_RATIO * 100).toFixed(0)}% when under ${(CG_FADING_CEIL_USD / 1e6).toFixed(0)}M/day).`);
-     } else if (ta.cgRel < CG_FADING_RATIO + 0.15) {
-      _liqWarns.push(`Global trading volume is slowing (CoinGecko): 7-day volume is ${(ta.cgRel * 100).toFixed(0)}% of its usual norm (AT RISK triggers below ${(CG_FADING_RATIO * 100).toFixed(0)}%).`);
-     }
-    }
-    if (ta.cgTurnover != null) {
-     if (!ta.microOk) {
-      _liqWarns.push(`Thin global market (CoinGecko): only ${(ta.cgTurnover * 100).toFixed(2)}% of its market cap trades per day (needs ≥${(CG_TURNOVER_THIN * 100).toFixed(2)}%/day — harder to trade size without moving the price).`);
-     } else if (ta.cgTurnover < CG_TURNOVER_THIN * 1.5) {
-      _liqWarns.push(`Low global turnover (CoinGecko): ${(ta.cgTurnover * 100).toFixed(2)}% of market cap trades per day (AT RISK triggers below ${(CG_TURNOVER_THIN * 100).toFixed(2)}%/day).`);
-     }
-    }
-    const _binDeadNow = ta.volume != null && (ta.volume < ABSOLUTE_DEAD_VOLUME || (ta.volRel != null && ta.volRel < VOLUME_COLLAPSE_RATIO && (!(_fxLiq > 0) || ta.volume < VOLUME_CEIL_USDT * _fxLiq)));
-    if (_binDeadNow || (ta.volDeadDays != null && ta.volDeadDays > 0)) {
-     _liqWarns.push(`Very low Binance Spot volume: ${formatINR(ta.volume, 0, true)} in 24h${ta.volRel != null ? ` (${(ta.volRel * 100).toFixed(1)}% of its 30-day median)` : ''}${ta.volDeadDays != null ? ` · ${ta.volDeadDays}/${VOL_EXIT_DAYS} closed days dead` : ''} (EXIT triggers at ${VOL_EXIT_DAYS}/${VOL_EXIT_DAYS}).`);
-    }
-    if (ta.spreadDead) {
-     _liqWarns.push(`Binance Spot orderbook has no active bids/asks (or spread ≥${SPREAD_EXIT_PCT}%) — extreme slippage or halt risk.`);
-    } else if (ta.spreadAtRisk || (ta.spreadPct != null && ta.spreadPct >= SPREAD_RISK_PCT * 0.7 && (ta.spreadTicks == null || ta.spreadTicks > SPREAD_MIN_TICKS))) {
-     _liqWarns.push(`Wide Binance Spot spread (${ta.spreadPct.toFixed(2)}%): big gap between buy and sell prices on Binance — avoid market orders.`);
-    }
-    const liquidity = _liqWarns.length ? ('<div class="dx-warn-hub">' + _liqWarns.map(w => `<div class="dx-warn-item${w.includes('halt') || w.includes('dead') ? ' danger' : ''}"><span>⚠</span><span>${escHtml(w)}</span></div>`).join('') + '</div>') : '';
     venueOnPopup(item.id, item.symbol);
     const fxNow = fxForCoin(item.id) || 0;
     const _evTgt = evalTargetRealism(item, cmp, tgt, fxNow);
@@ -8434,13 +8463,12 @@ else if (expandedRowId) {
     presentCoinPopup(item, `<div class="detail-box"><div class="dx">
       <div class="dx-verdict${verdictHurdleHtml ? ' has-h' : ''}${(ta.colorKey && ta.colorKey !== 'hold' && ta.colorKey !== 'na') ? ' act' : ''}" style="--vc:${vc}"><div class="dx-vsig"><span class="dx-vd"></span><span class="dx-vname">${ta.signal}</span></div>${verdictHurdleHtml}<div class="dx-vmeta"><span class="dx-vs">${verdictHurdleHtml ? 'Str' : 'Strength'} <b>${ta.strength}%</b></span><span class="dx-vbar"><i style="width:${Math.max(0, Math.min(100, ta.strength))}%"></i></span></div></div>
       <div><div class="dx-question-row"><h3>${head}</h3>${signalFillHtml ? `<span class="dx-question-fill">${signalFillHtml}</span>` : ''}</div>${gates}<div class="dx-oth">${others}</div></div>
-      ${liquidity}
       <div>${todayHtml}${d90Html}${d180Html}${yrHtml}${allHtml}</div>
       <div class="dx-grid">${dcaPillHtml}${momentum}</div>
       ${supplyLine}
       <div id="cpMarketLine" class="cp-market-line" hidden></div>
-      ${supplyMetaLine}
       ${venueMetricsHTML(item.id, item.symbol)}
+      ${supplyMetaLine}
       ${ta.taStale ? '<div class="dx-hint">TA history for this coin hasn\'t loaded yet.</div>' : ''}
       ${actsHtml}
     </div></div>`, vc);
@@ -9043,7 +9071,7 @@ else if (expandedRowId) {
      'HOLD': { label: 'HOLD', vc: SIG_COLOR.hold, act: false, desc: 'Stay put. Not cheap enough to add more, and not overheated enough to trim — just hold for your target.' },
      'SWING TRIM': { label: 'SWING', vc: SIG_COLOR.swing, act: true, desc: 'Consider taking partial profits. Price spiked near a peak and looks overheated — trim some here to buy back lower.' },
      'TRIM': { label: 'TRIM', vc: SIG_COLOR.trim, act: true, desc: 'Time to take profit. Price has reached or is right beside your target — consider selling or trimming your position.' },
-     'AT RISK': { label: 'RISK', vc: SIG_COLOR.trim, act: true, desc: 'Caution — this coin is at risk. The market is thin for its size, volume is fading against its own norm, or spreads are widening; do not add more and keep a close watch.' },
+     'AT RISK': { label: 'RISK', vc: SIG_COLOR.risk, act: true, desc: 'Caution — this coin is at risk. The market is thin for its size, volume is fading against its own norm, or spreads are widening; do not add more and keep a close watch.' },
      'EXIT': { label: 'EXIT', vc: SIG_COLOR.sell, act: true, desc: 'Danger — liquidity has dried up. Volume has stayed collapsed for days (CoinGecko agrees where available) or the orderbook is dead, so your target may never fill. Verify manually.' },
      'PENDING': { label: 'Pending', vc: SIG_COLOR.na, na: true, desc: 'Hang on — live price is ready, just waiting for chart history to finish loading before issuing a call.' },
      'STALE': { label: 'Stale', vc: SIG_COLOR.na, na: true, desc: 'Signal paused — no fresh price update in over 35s. Wait for a fresh price before acting.' },
