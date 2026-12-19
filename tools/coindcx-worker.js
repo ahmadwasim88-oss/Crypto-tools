@@ -13,10 +13,13 @@ const MARKETS_KV_RECHECK_MS = 60 * 1000;
 const BOOK_CACHE_MAX_ENTRIES = 200;
 
 const TICKER_TIMEOUT_MS = 5000;
-const BOOK_TIMEOUT_MS = 4000;
+const BOOK_TIMEOUT_MS = 3500;
+const BOOKS_BATCH_MAX = 12;
+const TICKER_BASES_MAX = 40;
 const MARKETS_TIMEOUT_MS = 8000;
 
 const MAX_RETRIES = 2;
+const BOOK_ATTEMPTS_PER_HOST = 1; // worst case ~7s for a book (client aborts at 17.5s)
 const RETRY_DELAY_MS = 250;
 
 // Moderate per-isolate request protection (burst-friendly for portfolio orderbook sweeps)
@@ -30,6 +33,7 @@ const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Expose-Headers': 'X-Cache, Retry-After',
 };
 
 let tickerCache = null; // { body, contentType, cachedAt }
@@ -56,13 +60,14 @@ function jsonReply(body, status = 200, headers = {}) {
   );
 }
 
-function rawReply({ status, body, contentType, cacheStatus }) {
+function rawReply({ status, body, contentType, cacheStatus, retryAfter }) {
   const headers = {
     'Content-Type': contentType || 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     ...CORS,
   };
   if (cacheStatus) headers['X-Cache'] = cacheStatus;
+  if (retryAfter) headers['Retry-After'] = String(retryAfter);
 
   return new Response(
     status === 204 || status === 304 ? null : body,
@@ -70,20 +75,20 @@ function rawReply({ status, body, contentType, cacheStatus }) {
   );
 }
 
-function consumeBucket(bucket, cap, refillPerSec, now) {
+function consumeBucket(bucket, cap, refillPerSec, now, cost = 1) {
   const elapsedSec = Math.max(0, (now - bucket.lastAt) / 1000);
   bucket.tokens = Math.min(cap, bucket.tokens + elapsedSec * refillPerSec);
   bucket.lastAt = now;
-  if (bucket.tokens < 1) {
-    return { ok: false, retryAfter: Math.max(1, Math.ceil((1 - bucket.tokens) / refillPerSec)) };
+  if (bucket.tokens < cost) {
+    return { ok: false, retryAfter: Math.max(1, Math.ceil((cost - bucket.tokens) / refillPerSec)) };
   }
-  bucket.tokens -= 1;
+  bucket.tokens -= cost;
   return { ok: true, retryAfter: 0 };
 }
 
-function checkThrottle(req) {
+function checkThrottle(req, cost = 1) { // cost = upstream requests this call will make
   const now = Date.now();
-  const iso = consumeBucket(isolateBucket, ISOLATE_BUCKET_CAP, ISOLATE_BUCKET_REFILL_PER_SEC, now);
+  const iso = consumeBucket(isolateBucket, ISOLATE_BUCKET_CAP, ISOLATE_BUCKET_REFILL_PER_SEC, now, cost);
   if (!iso.ok) return iso;
 
   const ip = req.headers.get('CF-Connecting-IP');
@@ -98,15 +103,15 @@ function checkThrottle(req) {
     b = { tokens: IP_BUCKET_CAP, lastAt: now };
     ipBuckets.set(ip, b);
   }
-  return consumeBucket(b, IP_BUCKET_CAP, IP_BUCKET_REFILL_PER_SEC, now);
+  return consumeBucket(b, IP_BUCKET_CAP, IP_BUCKET_REFILL_PER_SEC, now, cost);
 }
 
 function isTransientStatus(status) {
-  return status === 408 || status === 429 || status >= 500;
+  return status === 408 || status >= 500;
 }
 
 function isOrderBookFallbackStatus(status) {
-  return status === 404 || status === 408 || status >= 500;
+  return status === 404 || status === 408 || status === 429 || status >= 500;
 }
 
 async function fetchOnce(url, timeoutMs) {
@@ -126,6 +131,7 @@ async function fetchOnce(url, timeoutMs) {
       status: response.status,
       ok: response.ok,
       contentType: response.headers.get('Content-Type') || 'application/json; charset=utf-8',
+      retryAfter: response.headers.get('Retry-After'),
       body,
     };
   } finally {
@@ -201,6 +207,7 @@ async function getTicker() {
         body: res.body,
         contentType: res.contentType,
         cacheStatus: 'BYPASS',
+        retryAfter: res.retryAfter,
       };
     }
 
@@ -275,18 +282,20 @@ async function getOrderBook(pair) {
       const primary = await fetchWithRetry(
         COINDCX_BOOK_URL + encodedPair,
         BOOK_TIMEOUT_MS,
-        MAX_RETRIES
+        BOOK_ATTEMPTS_PER_HOST
       );
       if (!isOrderBookFallbackStatus(primary.status)) {
         res = primary;
       }
-    } catch {}
+    } catch (e) {
+      console.warn('CoinDCX book primary host failed', pair, e?.message);
+    }
 
     if (!res) {
       res = await fetchWithRetry(
         COINDCX_BOOK_FALLBACK + encodedPair,
         BOOK_TIMEOUT_MS,
-        MAX_RETRIES
+        BOOK_ATTEMPTS_PER_HOST
       );
     }
 
@@ -296,6 +305,7 @@ async function getOrderBook(pair) {
         body: res.body,
         contentType: res.contentType,
         cacheStatus: 'BYPASS',
+        retryAfter: res.retryAfter,
       };
     }
 
@@ -350,7 +360,9 @@ async function readMarketsCache(env) {
     try {
       const raw = await env.MARKET_DATA_KV.get(MARKETS_KV_KEY);
       if (raw) kv = validateMarketsCacheRecord(JSON.parse(raw));
-    } catch {}
+    } catch (e) {
+      console.warn('Markets KV read failed', e?.message);
+    }
     marketsKvCheckedAt = Date.now();
   }
 
@@ -413,7 +425,7 @@ async function getMarkets(env, ctx) {
         const kvWrite = env.MARKET_DATA_KV.put(
           MARKETS_KV_KEY,
           JSON.stringify(payload)
-        ).catch(() => {});
+        ).catch((e) => console.warn('Markets KV write failed', e?.message));
         if (ctx?.waitUntil) ctx.waitUntil(kvWrite);
         else await kvWrite;
       }
@@ -447,7 +459,11 @@ async function getMarkets(env, ctx) {
 }
 
 export default {
-  async fetch(req, env, ctx) {
+  fetch: (req, env, ctx) => handle(req, env, ctx),
+};
+
+async function handle(req, env, ctx) {
+  {
     if (req.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS });
     }
@@ -470,13 +486,41 @@ export default {
 
     try {
       if (path === '/coindcx-ticker') {
+        const rawBases = url.searchParams.get('bases');
+        let want = null;
+        if (rawBases !== null) {
+          const bases = rawBases.toUpperCase().split(',').map((x) => x.trim()).filter(Boolean);
+          if (!bases.length || bases.length > TICKER_BASES_MAX || !bases.every((b) => /^[A-Z0-9]{1,15}$/.test(b))) {
+            return jsonReply({ error: 'Invalid bases' }, 400);
+          }
+          want = new Set(bases);
+        }
         const result = await getTicker();
-        return rawReply(result);
+        if (result.status !== 200 || !want) return rawReply(result);
+        const rows = JSON.parse(result.body).filter((r) => {
+          const m = String(r?.market || '');
+          return m.endsWith('INR') && want.has(m.slice(0, -3));
+        });
+        return rawReply({ ...result, body: JSON.stringify(rows) });
+      }
+
+      if (path === '/coindcx-books') {
+        const pairs = [...new Set((url.searchParams.get('pairs') || '').split(',').map((x) => x.trim()).filter(Boolean))];
+        if (!pairs.length || pairs.length > BOOKS_BATCH_MAX || !pairs.every((p) => /^[A-Za-z0-9_-]{3,40}$/.test(p))) {
+          return jsonReply({ error: 'Invalid pairs' }, 400);
+        }
+        const extra = pairs.length > 1 ? checkThrottle(req, pairs.length - 1) : { ok: true }; // one batch = one upstream request per pair
+        if (!extra.ok) return jsonReply({ error: 'Too many requests', retryAfter: extra.retryAfter }, 429, { 'Retry-After': String(extra.retryAfter) });
+        const results = await Promise.all(pairs.map((p) => getOrderBook(p).catch((e) => ({ status: 502, body: '', error: e?.message }))));
+        const parts = pairs.map((p, i) => `${JSON.stringify(p)}:` + (results[i].status === 200 ? `{"s":200,"b":${results[i].body}}` : JSON.stringify({ s: results[i].status, ...(results[i].error ? { e: results[i].error } : {}), ...(results[i].retryAfter ? { ra: results[i].retryAfter } : {}) })));
+        return rawReply({ status: 200, body: `{${parts.join(',')}}`, contentType: 'application/json; charset=utf-8', cacheStatus: 'BATCH' });
       }
 
       if (path === '/coindcx-markets') {
         const result = await getMarkets(env, ctx);
-        return rawReply(result);
+        const r = rawReply(result);
+        if (result.status === 200) r.headers.set('Cache-Control', 'public, max-age=300');
+        return r;
       }
 
       if (path === '/coindcx-book') {
@@ -493,7 +537,8 @@ export default {
           error: 'Not found',
           routes: [
             '/coindcx-markets',
-            '/coindcx-ticker',
+            '/coindcx-ticker[?bases=A,B]',
+            '/coindcx-books?pairs=A,B',
             '/coindcx-book?pair=...',
           ],
         },
@@ -505,5 +550,5 @@ export default {
         502
       );
     }
-  },
-};
+  }
+}

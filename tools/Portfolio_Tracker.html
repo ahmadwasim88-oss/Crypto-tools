@@ -474,6 +474,7 @@
    color: var(--sell);
    font-weight: 600;
   }
+ .gain-near { color: var(--trim); font-weight: 600; }
   
   .gain-na {
    color: var(--muted-2);
@@ -1571,16 +1572,16 @@
    flex: 0 1 auto
   }
   
-  .dx-warn, .dx-warning {
+  .dx-warning {
    display:flex; align-items:flex-start; gap:6px; box-sizing:border-box; width:100%;
    padding:6px 8px; margin:5px 0 0; border:1px solid color-mix(in srgb,var(--trim) 38%,transparent);
    border-radius:6px; background:color-mix(in srgb,var(--trim) 10%,var(--panel));
    color:var(--trim,#e8a63b); font-size:9.5px; line-height:1.35; font-weight:500;
   }
-  .dx-warning.is-danger, .dx-warn.is-danger { border-color:color-mix(in srgb,var(--sell) 42%,transparent); background:color-mix(in srgb,var(--sell) 10%,var(--panel)); color:var(--sell); }
-  .dx-warning.is-positive, .dx-warn.is-positive { border-color:color-mix(in srgb,var(--buy) 42%,transparent); background:color-mix(in srgb,var(--buy) 10%,var(--panel)); color:var(--buy); }
-  .dx-warning.is-warning, .dx-warn.is-warning { border-color:color-mix(in srgb,var(--trim) 42%,transparent); background:color-mix(in srgb,var(--trim) 10%,var(--panel)); color:var(--trim); }
-  .dx-warning b, .dx-warn b { color:var(--text); font-weight:700 }
+  .dx-warning.is-danger { border-color:color-mix(in srgb,var(--sell) 42%,transparent); background:color-mix(in srgb,var(--sell) 10%,var(--panel)); color:var(--sell); }
+  .dx-warning.is-positive { border-color:color-mix(in srgb,var(--buy) 42%,transparent); background:color-mix(in srgb,var(--buy) 10%,var(--panel)); color:var(--buy); }
+  .dx-warning.is-warning { border-color:color-mix(in srgb,var(--trim) 42%,transparent); background:color-mix(in srgb,var(--trim) 10%,var(--panel)); color:var(--trim); }
+  .dx-warning b { color:var(--text); font-weight:700 }
   .dx-warning > span:first-child { flex:0 0 auto; font-weight:800 }
   
   .dx-cell .n.rsi {
@@ -1923,6 +1924,7 @@
    color: var(--sell);
    font-weight: 700
   }
+ .cp-target .near { color: var(--trim); font-weight: 700; }
   
   .cp-subrow {
    flex: 1 0 100%;
@@ -1935,19 +1937,11 @@
    line-height: 1.22;
    margin-top: 2.5px
   }
-  .cp-guard-banner {
-   flex: none; width: 100%; box-sizing: border-box; display: none; align-items: flex-start; gap: 6px;
-   padding: 6px 8px; margin: 5px 0 0; border-radius: 6px; font-size: 9.5px; font-weight: 600; line-height: 1.35;
-   background: color-mix(in srgb, var(--trim) 10%, var(--panel));
-   border: 1px solid color-mix(in srgb, var(--trim) 38%, transparent); color: var(--trim);
-  }
+  .cp-guard-banner { display: none; }
+.cp-guard-banner.is-active { display: block; }
+.dx-warning.is-info { border-color: var(--line); background: var(--panel); color: var(--muted); }
   .cp-guard-banner.is-active {
    display: flex;
-  }
-  .cp-guard-banner.is-danger {
-   background: color-mix(in srgb, var(--sell) 10%, var(--panel));
-   border-color: color-mix(in srgb, var(--sell) 42%, transparent);
-   color: var(--sell);
   }
   .cp-guard-banner svg {
    width: 13px;
@@ -2841,7 +2835,9 @@
    line-height: 1.4;
    color: var(--muted);
   }
- </style>
+ .log-toast { pointer-events: auto; cursor: pointer; }
+.dlg-chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+</style>
 </head>
 
 <body>
@@ -2864,14 +2860,14 @@
    <div class="data-group">
     <span class="data-title">Data &amp; Backup</span>
     <div class="data-actions">
-     <button type="button" id="exportBackupBtn" title="Export backup" aria-label="Export backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></button>
-     <button type="button" id="importBackupBtn" title="Import / restore backup" aria-label="Restore backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></button>
-     <button type="button" id="cgKeyBtn" title="CoinGecko Demo key (optional)" aria-label="CoinGecko Demo key"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2"/><path d="M17 6l3 3"/></svg></button>
-     <button type="button" id="clearDataBtn" class="data-clear-btn" title="Clear all data" aria-label="Clear all data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
+     <button type="button" id="exportBackupBtn" aria-label="Export backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></button>
+     <button type="button" id="importBackupBtn" aria-label="Restore backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></button>
+     <button type="button" id="cgKeyBtn" aria-label="CoinGecko Demo key"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2"/><path d="M17 6l3 3"/></svg></button>
+     <button type="button" id="clearDataBtn" class="data-clear-btn" aria-label="Clear all data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>
     </div>
    </div>
    <div class="badge-group">
-    <button type="button" id="fxRateBadge" class="fx-badge" title="Tap to calibrate your Indian exchange USDT/INR rate">USDT ₹—</button>
+    <button type="button" id="fxRateBadge" class="fx-badge">USDT ₹—</button>
    </div>
   </div>
   
@@ -2896,7 +2892,7 @@
       <th class="numeric sortable" id="priceSortHeader">Price ₹<span class="sort-arrow" id="priceSortArrow"></span></th>
       <th class="numeric">Target ₹</th>
       <th class="numeric sortable" id="gainSortHeader">To target<span class="sort-arrow" id="gainSortArrow"></span></th>
-      <th class="center sortable" id="signalSortHeader"><span class="sig-th-wrap"><span>Signal</span><button type="button" id="signalInfoBtn" class="sig-info-btn" title="What the visible signals mean" aria-label="What the visible signals mean"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button><span class="sort-arrow" id="signalSortArrow"></span></span></th>
+      <th class="center sortable" id="signalSortHeader"><span class="sig-th-wrap"><span>Signal</span><button type="button" id="signalInfoBtn" class="sig-info-btn" aria-label="What the visible signals mean"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button><span class="sort-arrow" id="signalSortArrow"></span></span></th>
      </tr>
     </thead>
     <tbody id="tableBody">
@@ -2922,7 +2918,7 @@
  
  <div id="logToastStack" class="log-toast-stack" aria-live="polite" aria-atomic="false"></div>
  <div class="activity-log-container">
-  <div id="statusLine" class="status-line has-log" title="Tap to view recent activity log">
+  <div id="statusLine" class="status-line has-log">
    <span class="sl-dot"></span>
    <span id="statusLineText">Prices — · TA —</span>
    <span id="statusQueueBadge" class="sl-q" hidden></span>
@@ -2936,10 +2932,10 @@
     <div class="cp-titles">
      <div class="cp-sym" id="cpSym"></div>
      <div class="cp-name" id="cpName"></div>
-     <div class="cp-rank" id="cpRank" title="Market-cap rank"></div>
+     <div class="cp-rank" id="cpRank"></div>
     </div>
     <div class="cp-navs">
-     <button type="button" id="cpVenuePill" class="cp-venue-pill" title="Tap to switch venue">Binance</button>
+     <button type="button" id="cpVenuePill" class="cp-venue-pill">Binance</button>
      <button type="button" class="cp-icon" id="cpPrev" aria-label="Previous coin"><svg viewBox="0 0 24 24" aria-hidden="true">
        <path d="M15 5l-7 7 7 7" />
       </svg></button>
@@ -2955,13 +2951,11 @@
       <span class="cp-price-l" id="cpPx"></span>
       <span class="cp-target" id="cpTarget"></span>
     </div>
-    <div class="cp-subrow" id="cpBidRow" style="display:none"><span id="cpBidLine" class="cp-bid-line"></span></div>
-    <div class="cp-subrow" id="cpLiqRow" style="display:none"><span id="cpLiqLine" class="cp-liq-line"></span></div>
-    <div class="cp-ta-footer"><span id="cpMetaText"></span><button type="button" id="cpTaRefreshBtn" class="cp-ta-btn" aria-label="Refresh TA for this coin" title="Refresh TA for this coin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span>TA</span></button></div>
+    <div class="cp-ta-footer"><span id="cpMetaText"></span><button type="button" id="cpTaRefreshBtn" class="cp-ta-btn" aria-label="Refresh TA for this coin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span>TA</span></button></div>
    </div>
    <div class="cp-body" id="coinPopupBody">
     <div id="cpPopupContent"></div>
-    <div id="cpGuardBanner" class="cp-guard-banner" role="alert"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4m0 4h.01"/></svg><span id="cpGuardBannerTxt"></span></div>
+    <div id="cpGuardBanner" class="cp-guard-banner" role="alert"></div>
    </div>
 
   </div>
@@ -3028,10 +3022,10 @@
    const cpPx = document.getElementById('cpPx');
    const cpTarget = document.getElementById('cpTarget');
    const cpGuardBanner = document.getElementById('cpGuardBanner');
-   const cpGuardBannerTxt = document.getElementById('cpGuardBannerTxt');
    const cpMetaText = document.getElementById('cpMetaText');
-   const cpBidLine = document.getElementById('cpBidLine');
-   const cpLiqLine = document.getElementById('cpLiqLine');
+   const mkLineBuf = () => ({ innerHTML: '', set textContent(v) { this.innerHTML = v; } }); // text buffer for the market line
+    const cpBidLine = mkLineBuf();
+   const cpLiqLine = mkLineBuf();
    const cpTaRefreshBtn = document.getElementById('cpTaRefreshBtn');
    const cpVenuePill = document.getElementById('cpVenuePill');
    const cpPrev = document.getElementById('cpPrev');
@@ -3056,6 +3050,13 @@
     'https://api.binance.com'
    ];
    let binanceActiveHost = BINANCE_HOSTS[0];
+    let wsErrNoteAt = 0;
+    const badSymbolUntil = {};
+    let discoverTickerCache = null;
+    const scanErrText = e => e?.message === 'FX_UNAVAILABLE' ? 'USDT/INR rate unavailable' : e?.message === 'TICKERS_INVALID' ? 'Binance returned an unexpected list' : describeFetchError(e);
+    const alertBox = (level, html) => `<div class="dx-warning${{ danger: ' is-danger', good: ' is-positive', info: ' is-info' }[level] || ''}"><span>${level === 'good' ? '↗' : level === 'info' ? 'i' : '⚠'}</span><span>${html}</span></div>`;
+    const targetGainClass = g => g == null ? 'gain-na' : g <= 0 ? 'gain-pos' : g <= TARGET_PROXIMITY_PCT ? 'gain-near' : 'gain-neg'; // gain = % still needed to reach the target
+    const symOf = id => String((typeof portfolioMap !== 'undefined' && portfolioMap[id]?.symbol) || String(id).replace(/USDT$/, '')).toUpperCase();
 
    async function binanceFetch(path, { timeoutMs = 4000 } = {}) {
     if (navigator.onLine === false) throw new Error('OFFLINE');
@@ -3073,14 +3074,17 @@
        throw new Error(`HTTP_ERROR:${res.status}`);
       }
       if (!res.ok) {
-       lastErr = new Error(`HTTP_ERROR:${res.status}`);
-       continue;
-      }
+        const httpErr = new Error(`HTTP_ERROR:${res.status}`);
+        if (res.status < 500) throw Object.assign(httpErr, { noFailover: true }); // the same request fails on every host
+        lastErr = httpErr;
+        continue;
+       }
+      const text = await res.text(); // read inside the timeout window so a stalled body cannot hang callers
       binanceActiveHost = host;
-      return { res, host, latencyMs };
+      return { res: { ok: true, status: res.status, json: async () => JSON.parse(text) }, host, latencyMs };
      } catch (err) {
       lastErr = err;
-      if ((err.message || '').includes('429') || (err.message || '').includes('418')) throw err;
+      if (err.noFailover || (err.message || '').includes('429') || (err.message || '').includes('418')) throw err;
      } finally {
       clearTimeout(timeoutId);
      }
@@ -3131,21 +3135,30 @@
     if (fxCacheMem) lsSet(FX_CACHE_KEY, JSON.stringify(fxCacheMem));
    }
 
-   function fxForCoin(id) {
+   const fxFallbackWarnAt = {};
+    function warnFxFallback(v) {
+     const t = Date.now();
+     if (performance.now() < 20000 || t - (fxFallbackWarnAt[v] || 0) < 600000) return; // not during start-up, then at most every 10 minutes
+     fxFallbackWarnAt[v] = t;
+     setTimeout(() => setActivityStatus(`${VENUES[v]} USDT/INR rate unavailable — its coins use the global rate until it returns.`, 'warn'), 0);
+    }
+    function fxForCoin(id) {
     const c = getFxCache();
     const pref = id ? coinVenueOf(id) : null;
     if (pref === 'csx') {
      const r = typeof getCsxUsdtRate === 'function' ? getCsxUsdtRate() : null;
      if (r > 0) return r;
-     if (!c.manual) return getActiveUsdtInr();
-     return (c.lastAutoRate > 0 ? c.lastAutoRate : (c.liveRate > 0 ? c.liveRate : null)) || getActiveUsdtInr();
-    } else if (pref === 'dcx') {
+      warnFxFallback('csx');
+      if (!c.manual) return getActiveUsdtInr();
+      return (c.lastAutoRate > 0 ? c.lastAutoRate : (c.liveRate > 0 ? c.liveRate : null)) || getActiveUsdtInr();
+     } else if (pref === 'dcx') {
      const r = typeof getDcxUsdtRate === 'function' ? getDcxUsdtRate() : null;
      if (r > 0) return r;
-     if (!c.manual) return getActiveUsdtInr();
-     return (c.lastAutoRate > 0 ? c.lastAutoRate : (c.liveRate > 0 ? c.liveRate : null)) || getActiveUsdtInr();
-    }
-    if (c.manual && c.manualRate > 0) return c.manualRate;
+      warnFxFallback('dcx');
+      if (!c.manual) return getActiveUsdtInr();
+      return (c.lastAutoRate > 0 ? c.lastAutoRate : (c.liveRate > 0 ? c.liveRate : null)) || getActiveUsdtInr();
+     }
+     if (c.manual && c.manualRate > 0) return c.manualRate;
     return getActiveUsdtInr();
    }
 
@@ -3239,7 +3252,7 @@
       if (t?.symbol && Number(t.lastPrice) > 0) pegTickers[t.symbol] = { price: Number(t.lastPrice), ts: Date.now() };
      }
      evaluateUsdtPeg();
-    } catch (e) {}
+    } catch (e) { console.warn('USDT peg check failed', e); }
    }
 
    function updateFxBadge() {
@@ -3270,8 +3283,9 @@
     }
    }
 
-   function triggerAlertNotice(title, body) {
-    statusCenter.notify(`${title}: ${body}`, 'warn', { priority: 'high', isSignalAlert: true });
+   function triggerAlertNotice(title, body, extra = {}) {
+     const onTap = extra.id ? () => tableBody.querySelector(`tr.main-row[data-id="${extra.id}"]`)?.click() : undefined;
+     statusCenter.notify(`${title}: ${body}`, 'warn', { priority: 'high', isSignalAlert: true, short: extra.short, onTap });
    }
 
    function checkSignalTransitions(ids) {
@@ -3289,15 +3303,15 @@
       alertCooldownUntil[id] = now + ALERT_COOLDOWN_MS;
       const px = pricesCache[id];
       const shortSig = SIGNAL_LABELS_SHORT[cur] || cur;
-      hits.push({ symbol: item.symbol, shortSig, px, reason: sigObj.reason });
+      hits.push({ id, symbol: item.symbol, shortSig, px, reason: sigObj.reason });
      }
     }
     if (hits.length === 1) {
      const h = hits[0];
-     triggerAlertNotice(`${h.symbol} → ${h.shortSig}`, `${h.px != null ? formatINR(h.px, pricePrecisionFor(h.px)) + ' · ' : ''}${h.reason}`);
+     triggerAlertNotice(`${h.symbol} → ${h.shortSig}`, `${h.px != null ? formatINR(h.px, pricePrecisionFor(h.px)) + ' · ' : ''}${h.reason}`, { id: h.id, short: `${h.symbol} → ${h.shortSig}${h.px != null ? ' · ' + formatINR(h.px, pricePrecisionFor(h.px)) : ''}` });
     } else if (hits.length > 1) {
      const summary = hits.map(h => `${h.symbol} → ${h.shortSig}`).join(', ');
-     triggerAlertNotice(`${hits.length} signals`, summary);
+     triggerAlertNotice(`${hits.length} signals`, summary, { short: `${hits.length} signals: ${summary}` });
     }
    }
 
@@ -3342,7 +3356,7 @@
       try {
        const [rate, date] = pick(await fetchWithTimeout(url, 5000));
        if (Number.isFinite(rate) && rate > 0) return apply(rate, date);
-      } catch (e) {}
+      } catch (e) { console.warn('FX rate source failed', e); }
      }
      updateFxBadge();
      return c.liveRate > 0 ? c.liveRate : null;
@@ -3437,11 +3451,11 @@
      : 'Bank USD/INR unavailable';
 
     const errorHtml = c.lastAutoErr
-     ? `<div class="dx-warn" style="margin-top:6px;font-size:10px;color:var(--sell)">⚠ Sync error (${c.lastAutoTryAt ? fxAgo(Date.now() - c.lastAutoTryAt) : 'recent'}): ${escHtml(c.lastAutoErr)}</div>`
+     ? alertBox('danger', `Sync error (${c.lastAutoTryAt ? fxAgo(Date.now() - c.lastAutoTryAt) : 'recent'}): ${escHtml(c.lastAutoErr)}`)
      : '';
 
     const pegWarnHtml = usdtPegStatus.warned
-     ? `<div class="dx-warn" style="margin-top:6px;font-size:9.5px">⚠ USDT peg shifted ${usdtPegStatus.devPct >= 0 ? '+' : ''}${usdtPegStatus.devPct.toFixed(2)}% vs ${escHtml(usdtPegStatus.detail)}</div>`
+     ? alertBox('warn', `USDT peg shifted ${usdtPegStatus.devPct >= 0 ? '+' : ''}${usdtPegStatus.devPct.toFixed(2)}% vs ${escHtml(usdtPegStatus.detail)}`)
      : '';
 
     return `
@@ -3550,13 +3564,7 @@
     return r > 0 ? r : null;
    }
 
-   function fxRateForTs() {
-    return fxRateForDate();
-   }
 
-   function effectiveFxRateForTs() {
-    return getActiveUsdtInr();
-   }
 
    function rescaleSingleCoinCaches(id, newFx, fallbackOldFx = null) {
     if (!(newFx > 0)) return { px: false, md: false, dc: false, ta: false };
@@ -3759,13 +3767,6 @@
     setActivityStatus(isParity ? `Manual: bank forex ₹${b.toFixed(2)} — auto-sync paused.` : `Manual USDT/INR ₹${entered.toFixed(2)} — auto-sync paused.`, 'ok');
    }
 
-   function rebuildSymbolIndexGlobal() {
-    symbolIndex = {};
-    coinList.forEach(c => {
-     const s = (c.symbol || '').toLowerCase();
-     (symbolIndex[s] ||= []).push({ id: c.id, name: c.name, symbol: (c.symbol || '').toUpperCase() });
-    });
-   }
 
    function resolveAthAtlForId(id, baseSym, binUsdt, curInr, usdInr, prevMd, taOverride = null) {
     const mk = mcapMarketOf(baseSym);
@@ -3985,7 +3986,8 @@
    const TA_RETRY_COOLDOWN_MS = 5 * 60000; // wait 5m before retrying a failed/stale TA feed
    const taLastAttempt = {};
 
-   const HEAVY_CALL_GAP_MS = 70; // Binance klines weight=2 (6000/min limit); 70ms keeps bursts polite
+   const TA_CONCURRENCY = 4; // history calls in flight at once (Binance klines weight 2, limit 6000/min)
+    const HEAVY_CALL_GAP_MS = 70; // Binance klines weight=2 (6000/min limit); 70ms keeps bursts polite
    let heavyCallTail = Promise.resolve();
    let lastHeavyCallAt = 0;
 
@@ -4184,7 +4186,7 @@ lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRank
    
    const EMA_TREND_LONG = 200;
    
-   const TA_LOGIC_VERSION = 29; // 29: last-DCA gap compares current complete ₹1,000 buy fill with logged price paid; fair-to-fair fallback when fill unavailable; 28: popup/signal updates; 27: one 90d volatility window for tiers/near-band/DCA gap; 24: stricter last-DCA gap gate shared by holdings signals and diagnostics; 23: holdings gate + Discover share pickRefWindow; 22: add/swing gates use an RSI-qualified low/high; earlier: ACCUMULATE RSI tightened and last closed-day RSI confirmation
+   const TA_LOGIC_VERSION = 29; // 29: last-DCA gap compares current complete ₹1,000 buy fill with logged price paid; 28: popup/signal updates; 27: one 90d volatility window for tiers/near-band/DCA gap; 24: stricter last-DCA gap gate shared by holdings signals and diagnostics; 23: holdings gate + Discover share pickRefWindow; 22: add/swing gates use an RSI-qualified low/high; earlier: ACCUMULATE RSI tightened and last closed-day RSI confirmation
    const TA_FETCH_VERSION = 9; // Binance 1d klines: daily closes + exact intraday wicks in historical INR + last closed days' volume (9)
    
    // Corrupt or missing storage must never stop the page from starting: fall back to an empty value instead of throwing.
@@ -4195,7 +4197,7 @@ lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRank
     } catch (e) { return fallback; }
    };
    // Quota / private-mode failures must not abort the calling flow mid-way.
-   const lsSet = (key, val) => { try { localStorage.setItem(key, val); } catch (e) {} };
+   const lsSet = (key, val) => { try { localStorage.setItem(key, val); } catch (e) { console.warn('Storage write failed:', key, e); } };
    // The user's own data (portfolio, DCA log) must never be lost silently when storage is full: free the caches that
    // are re-fetched automatically (prices, TA, market data...), retry once, and otherwise tell the user.
    const lsSetCritical = (key, val) => {
@@ -4426,27 +4428,23 @@ lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRank
     buildPortfolioMap();
     return true;
    }
-   function cycleCoinVenue(id) {
-    if (!id) return;
-    const cur = coinVenueOf(id);
-    const order = [null, 'csx', 'dcx'];
-    const curIdx = order.indexOf(cur);
-    const next = order[(curIdx + 1) % order.length];
-    if (setCoinVenue(id, next)) {
-      syncCoinFx(id);
-      if (next === 'dcx') { refreshInrVenues(true); setTimeout(dcxSweep, 100); }
-      if (next === 'csx') setTimeout(csxSweep, 100);
-      if (!basesForVenue('csx').size && !csx.pinned) csxPause();
-      recomputeHoldingSignals();
-      applyCurrentSort();
-      updatePricesInTable({ refreshPopupBody: true });
-      const item = portfolioMap[id];
-      const tr = tableBody.querySelector(`tr[data-id="${id}"]`);
-      if (tr && item) expandRowCore(tr, item, true);
-      const label = next ? VENUES[next] : 'Binance';
-      setActivityStatus(`${item?.symbol || id}: holding venue → ${label}`, 'ok');
+   function applyCoinVenue(id, next) {
+     if (!setCoinVenue(id, next)) return;
+     syncCoinFx(id);
+     if (next === 'dcx') { refreshInrVenues(true); setTimeout(dcxSweep, 100); }
+     if (next === 'csx') setTimeout(csxSweep, 100);
+     if (!basesForVenue('csx').size && !csx.pinned) csxPause();
+     recomputeHoldingSignals();
+     applyCurrentSort();
+     updatePricesInTable({ refreshPopupBody: true });
+     const item = portfolioMap[id], tr = tableBody.querySelector(`tr[data-id="${id}"]`);
+     if (tr && item) expandRowCore(tr, item, true);
     }
-   }
+    function cycleCoinVenue(id) {
+     if (!id) return;
+     const order = [null, 'csx', 'dcx'];
+     applyCoinVenue(id, order[(order.indexOf(coinVenueOf(id)) + 1) % order.length]);
+    }
 
    // One order book -> one set of numbers, whichever venue it came from. Accepts [[price, qty]...] or {"price": "qty"} maps.
    function normalizeBook(raw) {
@@ -4463,7 +4461,16 @@ lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRank
     }
     return qty > 0 ? { vwap: inr / qty, full: inr >= sizeInr - 1e-6 } : { vwap: null, full: false };
    }
-   function bookStats(raw, size = INR_ORDER_SIZE) {
+   async function attachBinanceDepthFill(id, md, usdInr) {
+     await paceHeavyCall();
+     const { res } = await binanceFetch(`/api/v3/depth?symbol=${encodeURIComponent(id)}&limit=50`, { timeoutMs: 6000 });
+     const bk = normalizeBook(await res.json()), inr = lv => lv.map(([p, q]) => [p * usdInr, q]);
+     const a = walkBook(inr(bk.asks), INR_ORDER_SIZE), b = walkBook(inr(bk.bids), INR_ORDER_SIZE);
+     md.askFillInr = a.full ? a.vwap : null;
+     md.bidFillInr = b.full ? b.vwap : null;
+     md.depthWalked = true;
+    }
+    function bookStats(raw, size = INR_ORDER_SIZE) {
     const { bids, asks } = normalizeBook(raw), bb = bids[0], ba = asks[0];
     const sell = walkBook(bids, size), buy = walkBook(asks, size), total = lv => lv.reduce((t, [p, q]) => t + p * q, 0);
     const mid = bb && ba ? (bb[0] + ba[0]) / 2 : null;
@@ -4502,7 +4509,8 @@ lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRank
     if (!md || md.notFound || md.deadBook) {
      return { price: null, source: 'Binance ask (INR-converted)', available: false, state: 'offline', venue: 'binance', book: null };
     }
-    const ask = Number(md.askInr), topAskDepth = Number(md.askDepthInr);
+    if (md.depthWalked) return md.askFillInr > 0 ? { price: md.askFillInr, source: 'Binance ask (INR-converted)', available: true, state: 'ok', venue: 'binance', book: null } : { price: null, source: 'Binance ask (INR-converted)', available: false, state: 'thin', venue: 'binance', book: null };
+     const ask = Number(md.askInr), topAskDepth = Number(md.askDepthInr);
     if (Number.isFinite(ask) && ask > 0 && Number.isFinite(topAskDepth) && topAskDepth >= INR_ORDER_SIZE) {
      return { price: ask, source: 'Binance ask (INR-converted)', available: true, state: 'ok', venue: 'binance', book: null };
     }
@@ -4526,7 +4534,8 @@ lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRank
     if (!md || md.notFound || md.deadBook) {
      return { price: null, source: 'Binance bid (INR-converted)', available: false, state: 'offline', venue: 'binance', book: null };
     }
-    const bid = Number(md.bidInr), topBidDepth = Number(md.bidDepthInr);
+    if (md.depthWalked) return md.bidFillInr > 0 ? { price: md.bidFillInr, source: 'Binance bid (INR-converted)', available: true, state: 'ok', venue: 'binance', book: null } : { price: null, source: 'Binance bid (INR-converted)', available: false, state: 'thin', venue: 'binance', book: null };
+     const bid = Number(md.bidInr), topBidDepth = Number(md.bidDepthInr);
     if (Number.isFinite(bid) && bid > 0 && Number.isFinite(topBidDepth) && topBidDepth >= INR_ORDER_SIZE) {
      return { price: bid, source: 'Binance bid (INR-converted)', available: true, state: 'ok', venue: 'binance', book: null };
     }
@@ -4572,73 +4581,44 @@ lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRank
    function targetBidPrice(id) {
     return targetBidInfo(id).price;
    }
-   function targetBookThin(id) {
-    const info = targetBidInfo(id);
-    return (info.venue !== 'binance' && info.state === 'thin') ? info.book : null;
-   }
 
    // Execution checks for the coin's assigned Indian book (not "best of both").
-   function venueSellCheck(id, fair, mdOverride = null) {
-    if (!(fair > 0)) return null;
-    const fill = exitBidFillInfo(id, mdOverride);
-    const pref = fill.venue !== 'binance' ? fill.venue : null;
-    const md = mdOverride ?? marketDataCache[id];
-    const storedFx = md?._fx > 0 ? md._fx : fxForCoin(id);
-    const binUsdt = md?.binUsdt || (fair > 0 && storedFx > 0 ? fair / storedFx : null);
-    const vUsdt = pref ? getVenueUsdtRate(pref) : null;
-    const venueFair = (pref && vUsdt > 0 && binUsdt > 0) ? (binUsdt * vUsdt) : fair;
-    const vName = pref ? VENUES[pref] : 'Binance';
-    if (!fill.available) {
-     let msg = `${vName} ₹${INR_ORDER_SIZE} sell fill unavailable`;
-     if (fill.state === 'unlisted') msg = `${vName} does not list in INR — sell execution unverified`;
-     else if (fill.state === 'offline') msg = `${vName} book offline — ₹${INR_ORDER_SIZE} sell fill unavailable`;
-     else if (fill.state === 'no-depth') msg = `${vName} order-book depth unavailable — ₹${INR_ORDER_SIZE} sell fill unverified`;
-     else if (fill.state === 'thin') {
-      msg = pref
-       ? `${vName} total bid depth is only ${formatINR(fill.book?.totalBidInr, 0)} (< ₹${INR_ORDER_SIZE}) — too thin to sell into`
-       : `Binance top bid depth is only ${formatINR(md?.bidDepthInr, 0)} (< ₹${INR_ORDER_SIZE}) — ₹${INR_ORDER_SIZE} sell fill unverified`;
+   function venueExecCheck(side, id, fair, mdOverride = null) {
+     const buy = side === 'buy';
+     if (!(fair > 0)) return null;
+     const fill = buy ? entryAskFillInfo(id, mdOverride) : exitBidFillInfo(id, mdOverride);
+     const pref = buy ? coinVenueOf(id) : (fill.venue !== 'binance' ? fill.venue : null);
+     if (buy && !pref) return null;
+     const md = mdOverride ?? marketDataCache[id];
+     const storedFx = md?._fx > 0 ? md._fx : fxForCoin(id);
+     const binUsdt = md?.binUsdt || (fair > 0 && storedFx > 0 ? fair / storedFx : null);
+     const vUsdt = pref ? getVenueUsdtRate(pref) : null;
+     const venueFair = (pref && vUsdt > 0 && binUsdt > 0) ? (binUsdt * vUsdt) : fair;
+     const vName = pref ? VENUES[pref] : 'Binance', sz = `₹${INR_ORDER_SIZE}`;
+     const px = v => formatINR(v, pricePrecisionFor(v));
+     if (!fill.available) {
+      const st = fill.state;
+      const tail = buy ? ' Place a limit bid near fair value.' : '';
+      const total = buy ? fill.book?.totalAskInr : fill.book?.totalBidInr;
+      const msg = st === 'unlisted' ? (buy ? `${vName} does not list in INR — local ask unverified.${tail}` : `${vName} does not list in INR — sell execution unverified`)
+       : st === 'offline' ? (buy ? `${vName} book offline — local ask unverified.${tail}` : `${vName} book offline — ${sz} sell fill unavailable`)
+       : st === 'no-depth' ? (buy ? `${vName} order-book depth unverified — ${sz} ask fill unavailable.${tail}` : `${vName} order-book depth unavailable — ${sz} sell fill unverified`)
+       : st === 'thin' ? (buy ? `${vName} total ask depth is only ${formatINR(total, 0)} (< ${sz}) — too thin for a ${sz} buy fill.${tail}`
+         : pref ? `${vName} total bid depth is only ${formatINR(total, 0)} (< ${sz}) — too thin to sell into` : `Binance top bid depth is only ${formatINR(md?.bidDepthInr, 0)} (< ${sz}) — ${sz} sell fill unverified`)
+       : (buy ? `${vName} ${sz} ask fill unavailable —${tail}` : `${vName} ${sz} sell fill unavailable`);
+      return { side, pref, state: st, book: fill.book, ok: false, fallback: buy && (st === 'offline' || st === 'unlisted'), unlisted: st === 'unlisted', thin: st === 'thin', overDisc: false, ask: null, over: null, bid: null, fillBid: null, diffPct: null, venueFair, msg };
      }
-     return { pref, state: fill.state, book: fill.book, ok: false, fallback: false, unlisted: fill.state === 'unlisted', thin: fill.state === 'thin', overDisc: false, bid: null, fillBid: null, diffPct: null, venueFair, msg };
+     if (buy) {
+      const ask = fill.price, over = (ask / venueFair - 1) * 100;
+      if (!(over > INR_GUARD_PCT)) return null;
+      return { side, pref, state: 'ok', book: fill.book, ok: false, fallback: false, ask, over, venueFair, msg: `${vName} ${sz} ask fill is ~${px(ask)} (+${over.toFixed(1)}% above ${vName} fair value ${px(venueFair)}) — place a limit bid near fair value instead of market buying.` };
+     }
+     const fillBid = fill.price, under = (1 - fillBid / venueFair) * 100, overDisc = under > INR_GUARD_PCT;
+     return { side, pref, state: 'ok', book: fill.book, ok: !overDisc, fallback: false, unlisted: false, thin: false, overDisc, bid: fillBid, fillBid, diffPct: (fillBid - venueFair) / venueFair * 100, venueFair,
+      msg: overDisc ? `${vName} ${sz} sell fill is only ${px(fillBid)}, ${under.toFixed(1)}% below ${vName} fair value (${px(venueFair)}) — selling here now would be into a weak book` : null };
     }
-    const fillBid = fill.price;
-    const diffPct = (fillBid - venueFair) / venueFair * 100;
-    const under = (1 - fillBid / venueFair) * 100;
-    const overDisc = under > INR_GUARD_PCT;
-    const ok = !overDisc;
-    const msg = overDisc
-     ? `${vName} ₹${INR_ORDER_SIZE} sell fill is only ${formatINR(fillBid, pricePrecisionFor(fillBid))}, ${under.toFixed(1)}% below ${vName} fair value (${formatINR(venueFair, pricePrecisionFor(venueFair))}) — selling here now would be into a weak book`
-     : null;
-    return { pref, state: 'ok', book: fill.book, ok, fallback: false, unlisted: false, thin: false, overDisc, bid: fillBid, fillBid, diffPct, venueFair, msg };
-   }
-   function venueBuyCheck(id, fair, mdOverride = null) {
-    const pref = coinVenueOf(id);
-    if (!pref || !(fair > 0)) return null;
-    const fill = entryAskFillInfo(id, mdOverride);
-    const md = mdOverride ?? marketDataCache[id];
-    const storedFx = md?._fx > 0 ? md._fx : fxForCoin(id);
-    const binUsdt = md?.binUsdt || (fair > 0 && storedFx > 0 ? fair / storedFx : null);
-    const vUsdt = getVenueUsdtRate(pref);
-    const venueFair = (vUsdt > 0 && binUsdt > 0) ? (binUsdt * vUsdt) : fair;
-    if (!fill.available) {
-     let msg = `${VENUES[pref]} ₹${INR_ORDER_SIZE} ask fill unavailable — place a limit bid near fair value.`;
-     if (fill.state === 'unlisted') msg = `${VENUES[pref]} does not list in INR — local ask unverified. Place a limit bid near fair value.`;
-     else if (fill.state === 'offline') msg = `${VENUES[pref]} book offline — local ask unverified. Place a limit bid near fair value.`;
-     else if (fill.state === 'no-depth') msg = `${VENUES[pref]} order-book depth unverified — ₹${INR_ORDER_SIZE} ask fill unavailable. Place a limit bid near fair value.`;
-     else if (fill.state === 'thin') msg = `${VENUES[pref]} total ask depth is only ${formatINR(fill.book?.totalAskInr, 0)} (< ₹${INR_ORDER_SIZE}) — too thin for a ₹${INR_ORDER_SIZE} buy fill. Place a limit bid near fair value.`;
-     return { pref, state: fill.state, book: fill.book, ask: null, over: null, fallback: fill.state === 'offline' || fill.state === 'unlisted', venueFair, msg };
-    }
-    const ask = fill.price;
-    const over = (ask / venueFair - 1) * 100;
-    if (over > INR_GUARD_PCT) {
-     return {
-      pref, state: 'ok', book: fill.book, ask, over, fallback: false, venueFair,
-      msg: `${VENUES[pref]} ₹${INR_ORDER_SIZE} ask fill is ~${formatINR(ask, pricePrecisionFor(ask))} (+${over.toFixed(1)}% above ${VENUES[pref]} fair value ${formatINR(venueFair, pricePrecisionFor(venueFair))}) — place a limit bid near fair value instead of market buying.`
-     };
-    }
-    return null;
-   }
 
-   // ── CoinDCX: public REST through the Worker ──
+    // ── CoinDCX: public REST through the Worker ──
    const DCX_MARKETS_KEY = 'dcx_markets_v1', DCX_MARKETS_TTL_MS = 6 * 3600000;
    let dcxMarkets = loadJSON(DCX_MARKETS_KEY, null), dcxLastTickerAt = 0, dcxBackoffUntil = 0, dcxLastTickerRows = null, dcxLatestUsdt = null, dcxTickerInFlight = null, dcxMarketsInFlight = null, dcxBookBusy = new Set(), dcxSweeping = false, dcxTimer = null;
    const workerGet = path => navigator.onLine === false ? Promise.reject(new Error('OFFLINE')) : fetchWithTimeout(`${VENUE_WORKER}${path}`, 17500);
@@ -4698,7 +4678,7 @@ lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRank
      return dcxLastTickerRows;
     }
     dcxTickerInFlight = (async () => {
-     const rows = await workerGet('/coindcx-ticker');
+     const rows = await workerGet('/coindcx-ticker?bases=' + [...new Set([...basesForVenue('dcx'), 'USDT'])].filter(x => /^[A-Z0-9]{1,15}$/.test(x)).join(','));
      if (!Array.isArray(rows)) throw new Error('Unexpected CoinDCX ticker response');
      dcxLastTickerRows = rows;
      dcxLastTickerAt = Date.now();
@@ -4720,46 +4700,60 @@ lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRank
     await fetchDcxTickers({ force: force && !recentlyFetched });
     return true;
    }
-   async function dcxFetchBook(base) { // true when it changed what the popup should show
-    const b = String(base).toUpperCase(), now = Date.now();
-    if (dcxBookBusy.has(b)) return false;
-    if (!dcxMarkets) {
-     try { await dcxLoadMarkets(); } catch (e) { venueErr.dcx = netFail('dcx', e); return true; }
-    }
-    const pair = dcxMarkets?.map?.[b];
-    if (!pair) {
-     inrBooks.dcx.set(b, { at: now, atBook: now, listed: false });
-     return true;
-    }
-    dcxBookBusy.add(b);
-    try {
-     const prev = inrBooks.dcx.get(b);
-     inrBooks.dcx.set(b, { vol24Inr: prev?.vol24Inr ?? null, ...bookStats(await workerGet(`/coindcx-book?pair=${encodeURIComponent(pair)}`)), at: now, atBook: now, listed: true, depth: true });
-     venueErr.dcx = null; netOk('dcx');
-} catch (e) {
-if (/HTTP_ERROR:(422|404)/.test(String(e?.message))) inrBooks.dcx.set(b, { at: now, atBook: now, listed: false }); // no INR book for this pair
-     else { venueErr.dcx = netFail('dcx', e); inrBooks.dcx.set(b, { ...(inrBooks.dcx.get(b) || {}), atBook: now }); } // back off 30s before retrying
-    } finally { dcxBookBusy.delete(b); }
-    return true;
-   }
-   async function dcxSweep() {
-    const targets = basesForVenue('dcx');
-    if (!targets.size || dcxSweeping || document.hidden) return;
-    dcxSweeping = true;
-    try {
+   async function dcxFetchBooks(bases) { // one Worker call per 12 coins; true when it changed what the popup should show
+     const now = Date.now(), due = [];
      let changed = false;
-     for (const b of targets) {
-      if (document.hidden) break;
-      const prev = inrBooks.dcx.get(b);
-      if (prev?.atBook && Date.now() - prev.atBook < 25000) continue;
-      if (await dcxFetchBook(b)) changed = true;
-      await wait(250);
+     if (!dcxMarkets) {
+      try { await dcxLoadMarkets(); } catch (e) { venueErr.dcx = netFail('dcx', e); return true; }
      }
-     if (changed) venueRefreshSoon();
-    } finally { dcxSweeping = false; }
-   }
+     for (const raw of bases) {
+      const b = String(raw).toUpperCase();
+      if (dcxBookBusy.has(b)) continue;
+      const pair = dcxMarkets?.map?.[b];
+      if (!pair) { inrBooks.dcx.set(b, { at: now, atBook: now, listed: false }); changed = true; continue; }
+      due.push([b, pair]);
+     }
+     for (let i = 0; i < due.length; i += 12) {
+      const chunk = due.slice(i, i + 12);
+      chunk.forEach(([b]) => dcxBookBusy.add(b));
+      try {
+       let res;
+       try { res = await workerGet('/coindcx-books?pairs=' + chunk.map(([, pr]) => encodeURIComponent(pr)).join(',')); }
+       catch (e) {
+        if (!/HTTP_ERROR:404/.test(String(e?.message))) throw e; // an older Worker without the batch route: one call per coin
+        res = {};
+        for (const [, pr] of chunk) {
+         try { res[pr] = { s: 200, b: await workerGet('/coindcx-book?pair=' + encodeURIComponent(pr)) }; }
+         catch (e2) { res[pr] = { s: Number(/HTTP_ERROR:(\d+)/.exec(String(e2?.message))?.[1]) || 502 }; }
+        }
+       }
+       if (chunk.every(([, pr]) => ![200, 404, 422].includes(res[pr]?.s))) throw new Error('HTTP_ERROR:' + (res[chunk[0][1]]?.s || 502));
+       for (const [b, pr] of chunk) {
+        const r = res[pr], prev = inrBooks.dcx.get(b);
+        if (r?.s === 200 && r.b) inrBooks.dcx.set(b, { vol24Inr: prev?.vol24Inr ?? null, ...bookStats(r.b), at: now, atBook: now, listed: true, depth: true });
+        else if (r?.s === 404 || r?.s === 422) inrBooks.dcx.set(b, { at: now, atBook: now, listed: false }); // no INR book for this pair
+        else inrBooks.dcx.set(b, { ...(prev || {}), atBook: now }); // back off before retrying this coin
+       }
+       venueErr.dcx = null; netOk('dcx');
+      } catch (e) {
+       venueErr.dcx = netFail('dcx', e);
+       chunk.forEach(([b]) => inrBooks.dcx.set(b, { ...(inrBooks.dcx.get(b) || {}), atBook: now }));
+      } finally { chunk.forEach(([b]) => dcxBookBusy.delete(b)); }
+      changed = true;
+     }
+     return changed;
+    }
+    async function dcxSweep() {
+     const targets = basesForVenue('dcx');
+     if (!targets.size || dcxSweeping || document.hidden) return;
+     dcxSweeping = true;
+     try {
+      const due = [...targets].filter(b => { const prev = inrBooks.dcx.get(b); return !(prev?.atBook && Date.now() - prev.atBook < 25000); });
+      if (due.length && await dcxFetchBooks(due)) venueRefreshSoon();
+     } finally { dcxSweeping = false; }
+    }
 
-   // ── CoinSwitch PRO: Socket.IO order books straight from the browser (no key) ──
+    // ── CoinSwitch PRO: Socket.IO order books straight from the browser (no key) ──
    const csx = { sock: null, loading: null, connecting: null, ok: false, subs: new Set(), pinned: null, waiters: new Map(), sweeping: false, timer: null };
    const csxSub = (b, on) => { if (csx.sock?.connected) csx.sock.emit('FETCH_ORDER_BOOK_CS_PRO', { event: on ? 'subscribe' : 'unsubscribe', pair: `${b},INR` }); };
    function csxOnBook(msg) {
@@ -4834,7 +4828,7 @@ if (/HTTP_ERROR:(422|404)/.test(String(e?.message))) inrBooks.dcx.set(b, { at: n
     }
     if (venueRefreshTimer) { clearTimeout(venueRefreshTimer); venueRefreshTimer = null; }
     venueRefreshAt = Date.now();
-    try { updateFxBadge(); } catch (e) {}
+    try { updateFxBadge(); } catch (e) { console.warn('FX badge update failed', e); }
     try { recomputeHoldingSignals(); } catch (e) { console.warn('venueRefreshSoon signals', e); }
     try { updatePricesInTable(); } catch (e) { console.warn('venueRefreshSoon table', e); }
    }
@@ -4847,7 +4841,7 @@ if (/HTTP_ERROR:(422|404)/.test(String(e?.message))) inrBooks.dcx.set(b, { at: n
     csxPin(pref === 'csx' ? base : null);
     if (pref === 'dcx') {
      const x = inrBooks.dcx.get(String(base).toUpperCase());
-     if (!x?.atBook || Date.now() - x.atBook > 30000) dcxFetchBook(base).then(changed => { if (changed) venueRefreshSoon(); });
+     if (!x?.atBook || Date.now() - x.atBook > 30000) dcxFetchBooks([base]).then(changed => { if (changed) venueRefreshSoon(); });
     }
    }
    function venueResume() { if (csx.pinned) { const b = csx.pinned; csx.pinned = null; csxPin(b); } csxSweep(); refreshInrVenues(true); dcxSweep(); }
@@ -4865,31 +4859,22 @@ if (/HTTP_ERROR:(422|404)/.test(String(e?.message))) inrBooks.dcx.set(b, { at: n
    }
    function venueStart() { refreshInrVenues(true); setTimeout(csxSweep, 3000); setTimeout(dcxSweep, 1500); clearInterval(csx.timer); csx.timer = setInterval(csxSweep, 30000); clearInterval(dcxTimer); dcxTimer = setInterval(dcxTickCycle, 30000); }
 
-   // Popup: assign this coin to CoinSwitch or CoinDCX (or Binance only), then show only the chosen venue's live quotes.
-   function venuePickerHTML(id) {
-    const pref = coinVenueOf(id);
-    return `<span class="venue-picker-lbl">Venue</span><div class="venue-picker-btns">`
-     + ['binance', 'csx', 'dcx'].map(k => {
-        const on = (k === 'binance' && !pref) || k === pref;
-        const label = k === 'binance' ? 'Binance' : VENUES[k];
-        return `<button type="button" class="dlg-chip venue-set-btn${on ? ' on' : ''}" data-venue-set="${k}" data-id="${escHtml(id)}" style="min-height:20px;padding:1px 7px;font-size:9.5px">${label}</button>`;
-      }).join('')
-     + `</div>`;
-   }
    function venueMetricsHTML(id, base) {
+     if (venueGuard(id)) return '';
     const b = String(base || '').toUpperCase(), v = venueView(b);
     const pref = coinVenueOf(id);
     if (!pref) return '';
     const x = v[pref];
     if (!x) return '';
-    const spread = Number.isFinite(x.uiSpreadPct) ? x.uiSpreadPct : null;
+    const fa = entryAskFillInfo(id), fb = exitBidFillInfo(id);
+     const spread = (fa.available && fb.available) ? (fa.price - fb.price) / ((fa.price + fb.price) / 2) * 100 : (Number.isFinite(x.uiSpreadPct) ? x.uiSpreadPct : null);
     const bidDepth = Number.isFinite(x.totalBidInr) ? x.totalBidInr : null;
     const wide = spread != null && spread >= INR_WIDE_SPREAD_PCT;
     const shallow = x.depth && bidDepth != null && bidDepth < INR_THIN_BID_DEPTH;
     const subFill = x.depth && !x.usableBidFull;
     if (!wide && !shallow) return '';
-    const evidence = [spread != null ? `spread <b>${spread.toFixed(2)}%</b>` : '', bidDepth != null ? `bid depth <b>${formatINR(bidDepth, 0, true)}</b>` : ''].filter(Boolean).join(' · ');
-    return `<div class="dx-warning"><span>⚠</span><span><b>${VENUES[pref]} INR order book is thin</b>${evidence ? ` — ${evidence}` : ''}.${subFill ? ` Less than a complete ₹${INR_ORDER_SIZE} sell fill is available; sell-side signals are held back.` : ''}</span></div>`;
+    const evidence = [spread != null ? `${formatINR(INR_ORDER_SIZE, 0)} fill spread <b>${spread.toFixed(2)}%</b>` : '', bidDepth != null ? `bid depth <b>${formatINR(bidDepth, 0, true)}</b>` : ''].filter(Boolean).join(' · ');
+    return alertBox('warn', `<b>${VENUES[pref]} INR order book is thin</b>${evidence ? ` — ${evidence}` : ''}.${subFill ? ` Less than a complete ₹${INR_ORDER_SIZE} sell fill is available; sell-side signals are held back.` : ''}`);
    }
    let dcaLogCache = loadJSON('binance_dca_log', {});
    const DCA_HISTORY_MAX = 50; // log entries kept per coin (the newest-dated one is the gap-check anchor)
@@ -4997,7 +4982,8 @@ if (/HTTP_ERROR:(422|404)/.test(String(e?.message))) inrBooks.dcx.set(b, { at: n
      statusQueueBadge.hidden = queue.length === 0;
      if (queue.length > 0) statusQueueBadge.textContent = `+${queue.length}`;
     }
-    function ambientClass() {
+    let lastAmbientCls = null;
+     function ambientClass() {
      if (!saved.length) return connDown ? 'error' : 'ok';
      const pxAge = lastPriceTime ? (Date.now() - lastPriceTime) : Infinity;
      const pxStale = pxAge >= STALE_PRICE_MS;
@@ -5008,15 +4994,20 @@ if (/HTTP_ERROR:(422|404)/.test(String(e?.message))) inrBooks.dcx.set(b, { at: n
     }
     function renderAmbient() {
      statusLineText.textContent = ambientText;
-     statusLine.className = `status-line has-log ambient ${ambientClass()}`;
+     const ambCls = ambientClass();
+      statusLine.className = `status-line has-log ambient ${ambCls}`;
+      if (lastAmbientCls !== null && ambCls !== lastAmbientCls && (ambCls === 'warn' || ambCls === 'error')) showLogToast(ambientText, ambCls, { key: 'ambient:' + ambCls });
+      lastAmbientCls = ambCls;
      syncQueueBadge();
     }
     function setPill(text, type = 'info') {
      if (text === pillText && type === pillType) return;
-     pillText = text;
+      const prevPillType = pillType;
+      pillText = text;
      pillType = type;
      currentStatus.innerHTML = `<span class="dot"></span><span class="pill-txt">${escHtml(text)}</span>`;
      currentStatus.className = 'pill ' + type;
+      if (prevPillType && type !== prevPillType && (type === 'warn' || type === 'error')) showLogToast(text, type, { key: 'pill:' + type });
     }
     function formatLiveLabel() {
      const ms = lastLatencyMs != null ? ` · ${Math.round(lastLatencyMs)}ms` : '';
@@ -5058,10 +5049,10 @@ if (/HTTP_ERROR:(422|404)/.test(String(e?.message))) inrBooks.dcx.set(b, { at: n
     }
     const toastStack = document.getElementById('logToastStack');
     const toastSeen = new Map();
-    function showLogToast(text, type) {
+    function showLogToast(text, type, opts = {}) {
      if (!toastStack || (type !== 'warn' && type !== 'error')) return;
      const now = Date.now();
-     const key = `${type}:${text}`;
+     const key = opts.key || `${type}:${text.replace(/\d+(\.\d+)?/g, '#')}`;
      const lastShown = toastSeen.get(key) || 0;
      if (now - lastShown < 8000) return;
      toastSeen.set(key, now);
@@ -5078,12 +5069,16 @@ if (/HTTP_ERROR:(422|404)/.test(String(e?.message))) inrBooks.dcx.set(b, { at: n
      toastStack.appendChild(toast);
      while (toastStack.children.length > 2) toastStack.removeChild(toastStack.firstElementChild);
      requestAnimationFrame(() => toast.classList.add('show'));
-     setTimeout(() => {
-      toast.classList.remove('show');
-      setTimeout(() => toast.remove(), 220);
-     }, 4500);
+     const hide = () => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 220); };
+      toast.addEventListener('click', () => { hide(); if (opts.onTap) opts.onTap(); });
+      setTimeout(hide, type === 'error' ? 10000 : 5000);
     }
-    function recordLog(time, text, type) {
+    const listeners = new Set();
+     function recordLog(time, text, type) {
+      recordLogCore(time, text, type);
+      listeners.forEach(f => { try { f(); } catch (e) { console.error('log listener failed', e); } });
+     }
+     function recordLogCore(time, text, type) {
      if (history.length && history[0].text === text && history[0].type === type) {
       history[0].time = time;
       return;
@@ -5106,7 +5101,7 @@ if (/HTTP_ERROR:(422|404)/.test(String(e?.message))) inrBooks.dcx.set(b, { at: n
       return;
      }
      recordLog(time, text, type);
-     showLogToast(text, type);
+     showLogToast(opts.short || text, type, opts);
      if (active && !active.progress && active.text === text && active.type === type) {
       active.time = time;
       statusLineText.textContent = `${time} — ${text}`;
@@ -5190,39 +5185,44 @@ if (/HTTP_ERROR:(422|404)/.test(String(e?.message))) inrBooks.dcx.set(b, { at: n
      setConnection,
      classifyError,
      getHistory: () => history.slice(),
-     clearHistory: () => { history = []; }
+     clearHistory: () => { history = []; listeners.forEach(f => f()); },
+      subscribe: f => { listeners.add(f); return () => listeners.delete(f); }
     };
    })();
    const setActivityStatus = (text, type = 'info') => statusCenter.notify(text, type);
    const updateScheduledStatus = () => statusCenter.refreshAmbient();
    function openStatusLogDialog() {
-    const renderList = () => {
-const items = statusCenter.getHistory();
-if (!items.length) return '<p class="dlg-msg">No activity logged yet in this session.</p>' + netSourcesHTML();
-     return '<div class="dlg-chips" style="margin-top:0"><button type="button" class="dlg-chip" id="dlgClearLogBtn">Clear log</button></div><div class="sl-log-list">' +
-      items.map(it => `<div class="sl-log-row ${escHtml(it.type)}"><span class="sl-log-dot"></span><span class="sl-log-t">${escHtml(it.time)}</span><span class="sl-log-m">${escHtml(it.text)}</span></div>`).join('') +
-      '</div>' + netSourcesHTML();
-    };
-    openDialog({
-     title: 'Recent activity',
-     bodyHtml: renderList(),
-     okLabel: 'Close',
-     onReady: () => {
-      dlgCancel.hidden = true;
+     const listHtml = () => {
+      const items = statusCenter.getHistory().filter(it => !issuesOnly || it.type === 'warn' || it.type === 'error');
+      const chips = `<div class="dlg-chips" style="margin-top:0"><button type="button" class="dlg-chip" data-f="all" aria-pressed="${!issuesOnly}">All</button><button type="button" class="dlg-chip" data-f="issues" aria-pressed="${issuesOnly}">Issues</button><button type="button" class="dlg-chip" id="dlgClearLogBtn">Clear</button></div>`;
+      return chips + (items.length
+       ? '<div class="sl-log-list">' + items.map(it => `<div class="sl-log-row ${escHtml(it.type)}"><span class="sl-log-dot"></span><span class="sl-log-t">${escHtml(it.time)}</span><span class="sl-log-m">${escHtml(it.text)}</span></div>`).join('') + '</div>'
+       : '<p class="dlg-msg">' + (issuesOnly ? 'No warnings or errors this session.' : 'No activity logged yet in this session.') + '</p>');
+     };
+     let unsub = null, issuesOnly = false;
+     const wire = () => {
+      const box = dlgEl('dlgLogBox');
+      if (!box) return;
+      box.innerHTML = listHtml();
       const clr = dlgEl('dlgClearLogBtn');
-      if (clr) clr.addEventListener('click', () => {
-       statusCenter.clearHistory();
-       dlgBody.innerHTML = renderList();
-const r2 = dlgEl('dlgRetryNetBtn');
-if (r2) r2.addEventListener('click', () => { r2.disabled = true; r2.textContent = 'Retrying…'; netRetryAll(); });
-});
-      const retry = dlgEl('dlgRetryNetBtn');
-if (retry) retry.addEventListener('click', () => { retry.disabled = true; retry.textContent = 'Retrying…'; netRetryAll(); });
-dlgOk.focus({ preventScroll: true });
-}
-});
-}
-statusLine.addEventListener('click', openStatusLogDialog);
+      if (clr) clr.addEventListener('click', () => statusCenter.clearHistory());
+      box.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { issuesOnly = b.dataset.f === 'issues'; wire(); }));
+     };
+     openDialog({
+      title: 'Recent activity',
+      bodyHtml: netSourcesHTML() + '<div id="dlgLogBox"></div>',
+      okLabel: 'Close',
+      onReady: () => {
+       dlgCancel.hidden = true;
+       wire();
+       unsub = statusCenter.subscribe(wire);
+       const retry = dlgEl('dlgRetryNetBtn');
+       if (retry) retry.addEventListener('click', () => { retry.disabled = true; retry.textContent = 'Retrying…'; netRetryAll(); });
+       dlgOk.focus({ preventScroll: true });
+      }
+     }).then(() => { if (unsub) unsub(); });
+    }
+    statusLine.addEventListener('click', openStatusLogDialog);
    
    
    function calcEMASeries(values, period) {
@@ -5396,7 +5396,7 @@ statusLine.addEventListener('click', openStatusLogDialog);
       lastTs: k[6] || now,
       fetchedAt: now
      };
-    } catch (err) {
+    } catch (err) { console.error('Day candle fetch failed', err);
      return undefined;
     }
    }
@@ -5425,7 +5425,11 @@ statusLine.addEventListener('click', openStatusLogDialog);
     }
    }
    
-   function getDayCandle(id) {
+   function prefetchDayCandles() { // every coin's UTC candle in parallel, so the table and popup never wait for it
+     if (document.hidden) return;
+     Promise.all(saved.map(x => x.id && ensureDayCandle(x.id))).then(() => updatePricesInTable());
+    }
+    function getDayCandle(id) {
     const c = dayCandleCache[id];
     return (c && !c.invalid && c.dayKey === utcDayKey(Date.now()) && c.open > 0) ? c : null;
    }
@@ -5452,21 +5456,21 @@ statusLine.addEventListener('click', openStatusLogDialog);
     const t = getTodayChangePct(id);
     return t != null ? { pct: t, rolling: false } : null;
    }
-async function fetchTaHistory(id) {
-    fetchTaHistory.lastErr = null;
+async function fetchTaHistory(id, errOut = {}) {
+    errOut.err = null;
     try {
      const baseRate = await ensureActiveUsdtInr();
      const fxNow = (baseRate > 0) ? (fxForCoin(id) || baseRate) : null;
-     if (!(fxNow > 0)) { fetchTaHistory.lastErr = 'FX rate unavailable'; return null; }
+     if (!(fxNow > 0)) { errOut.err = 'FX rate unavailable'; return null; }
      await paceHeavyCall();
      const { res } = await binanceFetch(`/api/v3/klines?symbol=${encodeURIComponent(id)}&interval=1d&limit=${TA_HISTORY_DAYS + 1}`, { timeoutMs: 10000 });
      const ks = await res.json();
-     if (!Array.isArray(ks) || !ks.length) { fetchTaHistory.lastErr = 'empty history'; return null; }
+     if (!Array.isArray(ks) || !ks.length) { errOut.err = 'empty history'; return null; }
      const todayUtc = new Date().toISOString().slice(0, 10);
      const lastTs = ks[ks.length - 1][0];
      const lastIsToday = new Date(lastTs).toISOString().slice(0, 10) === todayUtc;
      const usable = lastIsToday ? ks.slice(0, -1) : ks;
-     if (!usable.length) { fetchTaHistory.lastErr = 'empty history'; return null; }
+     if (!usable.length) { errOut.err = 'empty history'; return null; }
      const out = [];
      const highs = [];
      const lows = [];
@@ -5474,7 +5478,7 @@ async function fetchTaHistory(id) {
      out._fx = fxNow;
      for (const k of usable) {
       const fx = fxNow;
-      if (!(fx > 0)) { fetchTaHistory.lastErr = 'FX rate unavailable'; return null; }
+      if (!(fx > 0)) { errOut.err = 'FX rate unavailable'; return null; }
       out.push(Number(k[4]) * fx);
       highs.push(Number(k[2]) * fx);
       lows.push(Number(k[3]) * fx);
@@ -5488,7 +5492,7 @@ async function fetchTaHistory(id) {
      out.lastTs = usable[usable.length - 1][0];
      return out;
     } catch (err) {
-     fetchTaHistory.lastErr = err.name === 'AbortError' ? 'timeout' : (err.message || 'network error');
+     errOut.err = err.name === 'AbortError' ? 'timeout' : (err.message || 'network error');
      return null;
     }
    }
@@ -5548,15 +5552,16 @@ async function fetchTaHistory(id) {
    }
    
    async function fetchAndBuildTa(id, { epoch = dataEpoch, onRateLimit = null } = {}) {
-    let closes = await fetchTaHistory(id);
-    if (!closes && (fetchTaHistory.lastErr === 'HTTP_ERROR:429' || fetchTaHistory.lastErr === 'HTTP_ERROR:418')) {
+    const taErr = {};
+     let closes = await fetchTaHistory(id, taErr);
+     if (!closes && (taErr.err === 'HTTP_ERROR:429' || taErr.err === 'HTTP_ERROR:418')) {
      if (onRateLimit) onRateLimit();
      await new Promise(r => setTimeout(r, 15000));
      if (epoch !== dataEpoch) return { status: 'aborted' };
-     closes = await fetchTaHistory(id);
+     closes = await fetchTaHistory(id, taErr);
     }
     if (epoch !== dataEpoch) return { status: 'aborted' };
-    if (!closes) return { status: 'failed', err: fetchTaHistory.lastErr || '' };
+    if (!closes) return { status: 'failed', err: taErr.err || '' };
     if (closes.lastTs == null || Date.now() - closes.lastTs > TA_MAX_DATA_AGE_MS) {
      return { status: 'stale', lastTs: closes.lastTs };
     }
@@ -5603,7 +5608,7 @@ async function fetchTaHistory(id) {
        taCache[id] = recomputedTa;
        recomputed++;
       } else {
-       setActivityStatus(`TA audit failed recomputing ${id} — one or more indicators returned NaN, keeping previous values.`, 'warn');
+       setActivityStatus(`TA audit failed recomputing ${symOf(id)} — one or more indicators returned NaN, keeping previous values.`, 'warn');
       }
      }
     });
@@ -5643,47 +5648,48 @@ const stale = ids.filter(id => {
       failed = 0,
       lastErr = '';
       const epoch = dataEpoch;
-      for (let i = 0; i < stale.length; i++) {
-      const id = stale[i];
-      if (id !== MACRO_COIN_ID && !portfolioMap[id]) continue;
-      taLastAttempt[id] = Date.now();
-      setActivityStatus(`Updating TA (${i + 1}/${stale.length}: ${id})…`, 'info');
-      const built = await fetchAndBuildTa(id, {
-       epoch,
-       onRateLimit: () => setActivityStatus(`Rate limited on ${id} — pausing 15s…`, 'warn')
-      });
-      if (built.status === 'aborted') return; // data was cleared while this request was in flight
-      if (id !== MACRO_COIN_ID && !portfolioMap[id]) continue;
-      if (built.status === 'failed') {
-       failed++;
-       lastErr = built.err || lastErr;
-       continue;
-      }
-      if (built.status === 'stale') {
-       staleFeeds++;
-       setActivityStatus(`Daily history for ${id} ends ${built.lastTs ? new Date(built.lastTs).toISOString().slice(0, 10) : 'at an unknown date'} — too old, discarded.`, 'warn');
-       continue;
-      }
-      if (built.status === 'ok') {
-       taCache[id] = built.ta;
-       updated++;
-       refreshAthAtlFromMcap();
-       saveTaData();
-       lastTaTime = Date.now();
-       lsSet('binance_ta_time', lastTaTime);
-       recomputeHoldingSignals();
-       updatePricesInTable();
-       updateScheduledStatus();
-      } else {
-       auditFailures++;
-       setActivityStatus(`TA ${built.tooShort ? 'history too short' : 'audit failed'} for ${id} — keeping previous values.`, 'warn');
-      }
-     }
-     const incomplete = failed + auditFailures + staleFeeds;
+      let next = 0, aborted = false, renderQueued = false;
+      const flush = () => { renderQueued = false; recomputeHoldingSignals(); updatePricesInTable(); updateScheduledStatus(); };
+      const queueFlush = () => { if (!renderQueued) { renderQueued = true; requestAnimationFrame(flush); } };
+      const runOne = async i => {
+       const id = stale[i];
+       if (id !== MACRO_COIN_ID && !portfolioMap[id]) return;
+       taLastAttempt[id] = Date.now();
+       setActivityStatus(`Updating TA (${i + 1}/${stale.length}: ${symOf(id)})…`, 'info');
+       const built = await fetchAndBuildTa(id, {
+        epoch,
+        onRateLimit: () => setActivityStatus(`Rate limited on ${symOf(id)} — pausing 15s…`, 'warn')
+       });
+       if (built.status === 'aborted') { aborted = true; return; } // data was cleared while this request was in flight
+       if (id !== MACRO_COIN_ID && !portfolioMap[id]) return;
+       if (built.status === 'failed') { failed++; lastErr = built.err || lastErr; return; }
+       if (built.status === 'stale') {
+        staleFeeds++;
+        setActivityStatus(`Daily history for ${symOf(id)} ends ${built.lastTs ? new Date(built.lastTs).toISOString().slice(0, 10) : 'at an unknown date'} — too old, discarded.`, 'warn');
+        return;
+       }
+       if (built.status === 'ok') {
+        taCache[id] = built.ta;
+        updated++;
+        refreshAthAtlFromMcap();
+        saveTaData();
+        lastTaTime = Date.now();
+        lsSet('binance_ta_time', lastTaTime);
+        queueFlush();
+       } else {
+        auditFailures++;
+        setActivityStatus(`TA ${built.tooShort ? 'history too short' : 'audit failed'} for ${symOf(id)} — keeping previous values.`, 'warn');
+       }
+      };
+      const pool = async () => { while (!aborted && next < stale.length) await runOne(next++); };
+      await Promise.all(Array.from({ length: Math.min(TA_CONCURRENCY, stale.length) }, pool));
+      if (aborted) return;
+      flush();
+      const incomplete = failed + auditFailures + staleFeeds;
      taLastSummaryNote = incomplete ? ` (${updated}/${stale.length} ok)` : '';
      updateScheduledStatus();
      setActivityStatus(`TA history updated (${updated}/${stale.length}).${failed ? ` ${failed} failed${lastErr ? ` (${lastErr})` : ''}.` : ''}${auditFailures ? ` ${auditFailures} discarded on audit failure.` : ''}${staleFeeds ? ` ${staleFeeds} discarded as stale (history ended >3d ago).` : ''}`, updated > 0 && !failed ? 'ok' : 'warn');
-    } catch (err) {
+    } catch (err) { console.error('TA refresh failed', err);
      setActivityStatus('TA refresh hit an unexpected error — will retry on the next cycle.', 'warn');
     } finally {
      taFetchInFlight = false;
@@ -6018,6 +6024,8 @@ const stale = ids.filter(id => {
       const aboveLow = entryAskPx != null ? (entryAskPx - gateLow) / gateLow * 100 : null;
       const nearLowThresholdPct = ta.nearLowThresholdPct ?? DCA_DIP_NEAR_PCT;
       const nearLow = aboveLow != null && aboveLow <= nearLowThresholdPct;
+       const aboveLowFair = cur != null ? (cur - gateLow) / gateLow * 100 : null;
+       const nearLowFair = aboveLowFair != null && aboveLowFair <= nearLowThresholdPct;
       const rsiThreshold = ta.rsiOversoldThreshold ?? RSI_OVERSOLD;
       // Both the live reading AND the last closed daily RSI must be oversold: the live RSI includes
       // today's unfinished price, so an intraday spike down alone isn't enough to add.
@@ -6038,12 +6046,12 @@ const stale = ids.filter(id => {
         signal = 'ACCUMULATE';
         colorKey = 'dca';
         strength = Math.round(strength + 30 + relStrengthBonus);
-        const dcaBasisNote = entryAskPx != null ? ' at the current ₹1,000 buy fill' : ' at market price (₹1,000 buy fill unavailable)';
+        const dcaBasisNote = ` at the current ${formatINR(INR_ORDER_SIZE, 0)} buy fill`;
         const gapNote = lastLog == null ? '' : ` Also ${gapPct.toFixed(2)}% below last DCA (${formatINR(lastLog.price, pricePrecisionFor(lastLog.price))})${dcaBasisNote} — a real step down.`;
         reason = `${depth.toFixed(2)}% below ATH${yrNote}, ${aboveLow.toFixed(2)}% above its ${gateWindow}d low (within this coin's own ≤${nearLowThresholdPct.toFixed(2)}% band), RSI ${liveRsi.toFixed(2)} (oversold vs this coin's own ≤${rsiThreshold.toFixed(2)} bottom zone) — conditions met.${gapNote}${relStrengthNote}`;
        } else {
         const nextDcaPrice = dcaGap.nextDcaPrice;
-        const dcaBasisNote = entryAskPx != null ? ' at the current ₹1,000 buy fill' : ' at market price (₹1,000 buy fill unavailable)';
+        const dcaBasisNote = ` at the current ${formatINR(INR_ORDER_SIZE, 0)} buy fill`;
         const positionNote = gapPct >= 0 ?
          `only ${gapPct.toFixed(2)}% below last DCA (${formatINR(lastLog.price, pricePrecisionFor(lastLog.price))})${dcaBasisNote}` :
          `${Math.abs(gapPct).toFixed(2)}% above last DCA (${formatINR(lastLog.price, pricePrecisionFor(lastLog.price))})${dcaBasisNote}, not below it`;
@@ -6051,8 +6059,12 @@ const stale = ids.filter(id => {
        }
       } else {
        if (entryAskPx == null) {
-        reason = `Cannot verify proximity to its ${gateWindow}d low: a complete ₹${INR_ORDER_SIZE} ask-side fill is unavailable from ${entryAskInfo.source}.`;
-       } else if (nearLow && rsiLiveOversold && !rsiClosedOversold) {
+         reason = nearLowFair && rsiOversold
+          ? `Dip met at market (${aboveLowFair.toFixed(2)}% above its ${gateWindow}d low, RSI oversold), but a complete ${formatINR(INR_ORDER_SIZE, 0)} ask fill is unavailable from ${entryAskInfo.source} — not tradable now.`
+          : `Cannot verify proximity to its ${gateWindow}d low: a complete ${formatINR(INR_ORDER_SIZE, 0)} ask-side fill is unavailable from ${entryAskInfo.source}.`;
+        } else if (!nearLow && nearLowFair && rsiOversold) {
+         reason = `Dip met at market (${aboveLowFair.toFixed(2)}% above its ${gateWindow}d low, RSI oversold), but the ${formatINR(INR_ORDER_SIZE, 0)} ask fill is ${aboveLow.toFixed(2)}% above it (spread/slippage) — outside the ≤${nearLowThresholdPct.toFixed(2)}% band, not tradable at this price now.`;
+        } else if (nearLow && rsiLiveOversold && !rsiClosedOversold) {
         reason = `${depth.toFixed(2)}% below ATH${yrNote}, near its ${gateWindow}d low, live RSI ${liveRsi.toFixed(2)} is oversold (≤${rsiThreshold.toFixed(2)}), but the last daily close (RSI ${ta.rsi == null ? '—' : ta.rsi.toFixed(2)}) hasn't confirmed it yet — waiting for a daily close.`;
        } else if (nearLow && !rsiOversold) {
         reason = `${depth.toFixed(2)}% below ATH${yrNote}, near its ${gateWindow}d low, but RSI (${liveRsi == null ? '—' : liveRsi.toFixed(2)}) hasn't reached this coin's own oversold zone (≤${rsiThreshold.toFixed(2)}) yet.`;
@@ -6082,9 +6094,13 @@ const stale = ids.filter(id => {
     const surge30dPct = calcReturnPct(liveCloses, 30);
     const preSwing = { signal, colorKey, strength, reason };
     if (swingHigh != null && cur != null && signal !== 'EXIT' && signal !== 'ACCUMULATE' && signal !== 'TRIM') {
-     const belowHighPct = (swingHigh - cur) / swingHigh * 100;
-     const nearHighThresholdPct = ta?.nearLowThresholdPct ?? DCA_DIP_NEAR_PCT;
-     nearHigh = belowHighPct <= nearHighThresholdPct;
+     const swBidInfo = exitBidFillInfo(item.id, md);
+      const swBidPx = swBidInfo.available ? swBidInfo.price : null;
+      const belowHighFair = (swingHigh - cur) / swingHigh * 100;
+      const belowHighPct = (swingHigh - (swBidPx ?? cur)) / swingHigh * 100;
+      const nearHighThresholdPct = ta?.nearLowThresholdPct ?? DCA_DIP_NEAR_PCT;
+      const nearHighFair = belowHighFair <= nearHighThresholdPct;
+      nearHigh = swBidPx != null && belowHighPct <= nearHighThresholdPct;
      const rsiOverboughtThreshold = ta?.rsiOverboughtThreshold ?? RSI_OVERBOUGHT;
      const rsiLiveOverbought = liveRsi != null && liveRsi >= rsiOverboughtThreshold;
      const rsiClosedOverbought = ta?.rsi != null && ta.rsi >= rsiOverboughtThreshold;
@@ -6110,7 +6126,11 @@ const stale = ids.filter(id => {
       reason = !aboveEmaFloor && surgeStretched
        ? `${belowHighPct.toFixed(2)}% below its ${windowLabel}d high with extreme RSI (${liveRsi.toFixed(2)}) and +${surge30dPct.toFixed(2)}% in 30d, but still ${Math.abs(emaStretchPct).toFixed(2)}% below EMA-200 — holding to avoid trimming a downtrend bounce.`
        : `${belowHighPct.toFixed(2)}% below its ${windowLabel}d high with extreme RSI (${liveRsi.toFixed(2)}), but not parabolic enough yet (needs above EMA-200 and ≥+${SWING_TRIM_EMA_STRETCH_PCT.toFixed(2)}% EMA or ≥+${SWING_TRIM_SURGE_30D_PCT.toFixed(2)}% 30d) — holding to avoid trimming early.`;
-     } else if (lean === 'swing' && ((addReasonShown && signal === 'WAIT') || (athPct != null && athPct > athTiers.watch))) {
+     } else if (nearHighFair && !nearHigh && rsiOverbought && parabolicStretched) {
+       reason = swBidPx == null
+        ? `Peak conditions met at market (${belowHighFair.toFixed(2)}% below its ${windowLabel}d high, RSI extreme, stretched), but a complete ${formatINR(INR_ORDER_SIZE, 0)} sell fill is unavailable from ${swBidInfo.source} — not tradable now.`
+        : `Peak conditions met at market (${belowHighFair.toFixed(2)}% below its ${windowLabel}d high, RSI extreme, stretched), but the ${formatINR(INR_ORDER_SIZE, 0)} sell fill is ${belowHighPct.toFixed(2)}% below the high (spread/slippage) — outside the ≤${nearHighThresholdPct.toFixed(2)}% band, not tradable at this price now.`;
+      } else if (lean === 'swing' && ((addReasonShown && signal === 'WAIT') || (athPct != null && athPct > athTiers.watch))) {
       const lead = `${belowHighPct.toFixed(1)}% below its ${windowLabel}d high`;
       reason = nearHigh ?
        `${lead} (within this coin's own ≤${nearHighThresholdPct.toFixed(2)}% band), but RSI (${liveRsi == null ? '—' : liveRsi.toFixed(2)}) hasn't reached this coin's own overbought zone (≥${rsiOverboughtThreshold.toFixed(2)}) yet.` :
@@ -6124,15 +6144,15 @@ const stale = ids.filter(id => {
     // ACCUMULATE stays visible so global dips aren't hidden, and warns if the local ask is >5% above fair value.
     const itemVenue = COIN_VENUE_OK.has(item.venue) ? item.venue : null;
     if (signal === 'SWING TRIM') {
-     const sc = venueSellCheck(item.id, cur, md);
+     const sc = venueExecCheck('sell', item.id, cur, md);
      if (sc && !sc.ok) {
       ({ signal, colorKey, strength } = preSwing);
       reason = `${preSwing.reason} (Swing trim held back: ${sc.msg}.)`;
      }
     }
     if (signal === 'ACCUMULATE') {
-     const bc = venueBuyCheck(item.id, cur, md);
-     if (bc) reason = `${reason} ⚠ ${bc.msg}`;
+     const bc = venueExecCheck('buy', item.id, cur, md);
+     
     }
     const tInfo = targetBidInfo(item.id, md);
     const execPx = tInfo.price;
@@ -6261,7 +6281,7 @@ const stale = ids.filter(id => {
        if (wsEngineStarted) syncPortfolioWebSocket();
        addBtn.disabled = true;
        symbolInput.placeholder = 'Type a coin symbol or name to add it…';
-       setActivityStatus('Coin list loaded from cache.', 'ok');
+       
        return;
       }
      } catch { localStorage.removeItem(CACHE_KEY); }
@@ -6295,7 +6315,7 @@ const stale = ids.filter(id => {
      setActivityStatus(`Binance coin list loaded (${coinList.length} USDT pairs).`, 'ok');
     } catch (err) {
      symbolInput.placeholder = 'Coin list unavailable (API failed)';
-     setActivityStatus('Coin list failed to load — cannot add new coins right now.', 'error');
+     setActivityStatus('Coin list unavailable — cannot add new coins right now.', 'error');
     }
    }
    
@@ -6425,12 +6445,13 @@ const stale = ids.filter(id => {
     };
    }
    
-   function applyBinanceTickers(tickers, validIds, usdInr) {
+   function applyBinanceTickers(tickers, validIds, usdInr, startedAt = 0) {
     const foundIds = new Set();
     let updated = 0;
     tickers.forEach(t => {
      if (!t || !t.symbol) return;
      foundIds.add(t.symbol);
+      if (startedAt && marketDataCache[t.symbol]?._wsAt > startedAt) { updated++; return; } // a live tick arrived while this request was in flight
      const normalized = normalizeBinanceTicker(t, fxForCoin(t.symbol) || usdInr, marketDataCache[t.symbol]);
      if (normalized.current_price != null) {
       pricesCache[t.symbol] = normalized.current_price;
@@ -6447,34 +6468,39 @@ const stale = ids.filter(id => {
    }
    
    async function fetchPricesChunk(validIds, usdInr, attempt = 0) {
-    const maxRetries = 1;
+     const startedAt = Date.now();
+     const live = validIds.filter(id => !(badSymbolUntil[id] > startedAt)); // symbols Binance rejected recently are not asked again
+     const maxRetries = 1;
     let lastErr = '';
     while (attempt <= maxRetries) {
      try {
-      const q = encodeURIComponent(JSON.stringify(validIds));
-      const { res } = await binanceFetch(`/api/v3/ticker/24hr?symbols=${q}`, { timeoutMs: 4000 });
+      if (!live.length) return { updated: applyBinanceTickers([], validIds, usdInr, startedAt), total: validIds.length, err: '' };
+       const q = encodeURIComponent(JSON.stringify(live));
+       const { res } = await binanceFetch(`/api/v3/ticker/24hr?symbols=${q}`, { timeoutMs: 4000 });
       const data = await res.json();
       const list = Array.isArray(data) ? data : [data];
-      const updated = applyBinanceTickers(list, validIds, usdInr);
+      const updated = applyBinanceTickers(list, validIds, usdInr, startedAt);
       return { updated, total: validIds.length, err: '' };
      } catch (err) {
       const msg = err.message || '';
-      if (msg.includes('400') && validIds.length > 1) {
+      if (msg.includes('400')) {
        // One invalid/delisted symbol causes Binance to reject the whole batch; isolate per symbol.
-       const singles = [];
-       for (const id of validIds) {
-        try {
-         const { res: r1 } = await binanceFetch(`/api/v3/ticker/24hr?symbol=${encodeURIComponent(id)}`, { timeoutMs: 6000 });
+       const singles = [], transient = new Set();
+        for (const id of live) {
+         try {
+          const { res: r1 } = await binanceFetch(`/api/v3/ticker/24hr?symbol=${encodeURIComponent(id)}`, { timeoutMs: 6000 });
          const d1 = await r1.json();
          if (d1 && d1.symbol) singles.push(d1);
         } catch (e1) {
          if ((e1.message || '').includes('429') || (e1.message || '').includes('418')) {
           return { updated: 0, total: validIds.length, err: '429' };
+          }
+          if ((e1.message || '').includes('400')) badSymbolUntil[id] = Date.now() + 10 * 60000; // rejected: skip for 10 minutes
+          else transient.add(id); // network/timeout: keep the old data
          }
         }
-       }
-       const updated = applyBinanceTickers(singles, validIds, usdInr);
-       return { updated, total: validIds.length, err: '' };
+        const updated = applyBinanceTickers(singles, validIds.filter(id => !transient.has(id)), usdInr, startedAt);
+        return { updated, total: validIds.length, err: transient.size ? 'network' : '' };
       }
       const isNet = msg === 'OFFLINE' || msg.includes('fetch') || err.name === 'TypeError' || err.name === 'AbortError';
       lastErr = msg === 'OFFLINE' ? 'OFFLINE' : (msg.includes('429') || msg.includes('418')) ? '429' : (/403|5\d{2}/.test(msg) ? '5xx' : (isNet ? 'network' : 'error'));
@@ -6502,10 +6528,8 @@ const stale = ids.filter(id => {
     for (let i = 0; i < validIds.length; i += MAX_IDS_PER_PRICE_CALL) chunks.push(validIds.slice(i, i + MAX_IDS_PER_PRICE_CALL));
     
     const start = performance.now();
-    const [results] = await Promise.all([
-     Promise.all(chunks.map(chunk => fetchPricesChunk(chunk, usdInr))),
-     checkUsdtPegRest()
-    ]);
+    checkUsdtPegRest().catch(e => console.warn('USDT peg check failed', e)); // fire-and-forget: never delays prices
+    const results = await Promise.all(chunks.map(chunk => fetchPricesChunk(chunk, usdInr)));
     const updated = results.reduce((a, r) => a + r.updated, 0);
     
     saveMarketData();
@@ -6573,7 +6597,8 @@ const stale = ids.filter(id => {
       autoCalibrateUsdtRate({ silent: true });
       recomputeHoldingSignals();
       updatePricesInTable();
-      fetchTaForPortfolio([...new Set([...ids, MACRO_COIN_ID])]);
+       prefetchDayCandles();
+       fetchTaForPortfolio([...new Set([...ids, MACRO_COIN_ID])]);
      } else {
       updatePricesInTable();
       if (refreshPriceTimer) {
@@ -6659,8 +6684,9 @@ const stale = ids.filter(id => {
      askQty: d.A
     }, usdInr, marketDataCache[d.s], true);
     if (normalized.current_price != null) pricesCache[d.s] = normalized.current_price;
-    marketDataCache[d.s] = normalized;
-    wsDirtyIds.add(d.s);
+    normalized._wsAt = Date.now();
+     marketDataCache[d.s] = normalized;
+     wsDirtyIds.add(d.s);
     if (!wsFlushTimer) wsFlushTimer = setTimeout(flushWsUpdates, 1000);
    }
 
@@ -6718,7 +6744,10 @@ const stale = ids.filter(id => {
      try {
       const msg = JSON.parse(ev.data);
       handleWsTickerMessage(msg.data || msg);
-     } catch (e) {}
+      } catch (e) {
+       console.error('Live price message failed', e);
+       if (Date.now() - wsErrNoteAt > 60000) { wsErrNoteAt = Date.now(); setActivityStatus('Live price update error — polling continues.', 'warn'); }
+      }
     };
     sock.onerror = () => { try { sock.close(); } catch (e) {} };
     sock.onclose = () => {
@@ -7221,14 +7250,13 @@ const stale = ids.filter(id => {
    function priceCellHTML(id, cur, { compact = true } = {}) {
     const health = healthOf(id);
     const entry = marketDataCache[id];
-    const dotTitle = health.pending ? 'Loading price…' : health.fresh ? `Price fresh (${formatTime(entry?.timestamp)})` : (health.shortLabel || 'No fresh price data');
-    const dotHtml = compact ? '' : `<span class="health-dot" style="background:${health.color}" title="${dotTitle}"></span>`;
+    const dotHtml = compact ? '' : `<span class="health-dot" style="background:${health.color}"></span>`;
     const staleTag = (!compact && !health.fresh && !health.pending && health.shortLabel) ? `<span class="cp-stale-tag">${health.shortLabel}</span>` : '';
     if (!cur) return `<span class="px-main">${dotHtml}<span class="gain-na">—</span>${staleTag}</span>`;
     const chg = getDisplayChange(id);
     const chgHtml = chg == null ? '' : chg.rolling ?
-     `<span class="price-change-24h ${chg.pct >= 0 ? 'gain-pos' : 'gain-neg'}" title="Rolling 24h change (same as exchanges)">${formatPct(chg.pct)}</span>` :
-     `<span class="price-change-24h chg-roll" title="24h figure unavailable - showing today's UTC candle move">${formatPct(chg.pct)} <em>today</em></span>`;
+     `<span class="price-change-24h ${chg.pct >= 0 ? 'gain-pos' : 'gain-neg'}">${formatPct(chg.pct)}</span>` :
+     `<span class="price-change-24h chg-roll">${formatPct(chg.pct)} <em>today</em></span>`;
     return `<span class="px-main">${dotHtml}<span>${formatINR(cur, pricePrecisionFor(cur), compact)}</span>${staleTag}</span>${chgHtml}`;
    }
 
@@ -7258,7 +7286,7 @@ const stale = ids.filter(id => {
      isWarn = true;
      title = `${VENUES[pref]} total bids only ${formatINR(info.book?.totalBidInr, 0)} (< ₹${INR_ORDER_SIZE}) — To target unavailable and TRIM held`;
     }
-    return `${nameHtml}<span class="coin-venue-sub${isWarn ? ' thin' : ''}" title="${escHtml(title)}">${sub}</span>`;
+    return `${nameHtml}<span class="coin-venue-sub${isWarn ? ' thin' : ''}">${sub}</span>`;
    }
 
    function gainCellHTML(id, item, bidPx, gain) {
@@ -7316,7 +7344,7 @@ const stale = ids.filter(id => {
       buildPortfolioMap();
       holdingSignalCache[id] = classifyHolding(marketDataCache[id] || null, item, taCache[id] || null, taCache[MACRO_COIN_ID] || null);
       saveHoldingSignals();
-      setActivityStatus(`Target updated for ${item.symbol}.`, 'info');
+      
       updatePricesInTable();
       if (sortOrderIsStale()) applyCurrentSort();
      }
@@ -7461,7 +7489,7 @@ const stale = ids.filter(id => {
      delete cleanedState[NAV_HISTORY_KEY];
      history.replaceState(cleanedState, '');
     }
-   } catch (e) {}
+   } catch (e) { console.warn('Non-critical UI step failed', e); }
    
    function lockPageScroll() {
     if (popupScrollLocked) return;
@@ -7520,7 +7548,34 @@ const stale = ids.filter(id => {
     popupCloseTimer = setTimeout(() => { if (!coinPopupOpen && popupContent) popupContent.innerHTML = ''; }, 320);
    }
    
-   function updateCpBidAndFillLines(id) {
+   function venueGuard(id) {
+     const pref = coinVenueOf(id), curPx = pricesCache[id] ?? marketDataCache[id]?.current_price ?? null;
+     let guardMsg = null;
+     let isDanger = false;
+     if (pref && curPx > 0) {
+      const sc = venueExecCheck('sell', id, curPx);
+      const bc = venueExecCheck('buy', id, curPx);
+      if (sc && !sc.ok) {
+       if (sc.thin) {
+        guardMsg = `Thin sell depth: ${VENUES[pref]} bids ${formatINR(sc.book?.totalBidInr, 0)}; a complete ₹${INR_ORDER_SIZE} sell fill is unavailable — avoid market selling.`;
+        isDanger = true;
+       } else if (sc.overDisc) {
+        const under = (1 - (sc.fillBid / sc.venueFair)) * 100;
+        guardMsg = `Weak sell fill: ${VENUES[pref]} ₹${INR_ORDER_SIZE} fill ${formatINR(sc.fillBid, pricePrecisionFor(sc.fillBid))} vs fair ${formatINR(sc.venueFair, pricePrecisionFor(sc.venueFair))} (−${under.toFixed(1)}%) — avoid market selling.`;
+        isDanger = true;
+       } else if (sc.state === 'no-depth') {
+        guardMsg = `Unverified sell depth: ${VENUES[pref]} order-book depth is unavailable — a complete ₹${INR_ORDER_SIZE} sell fill is unverified.`;
+        isDanger = true;
+       }
+      } else if (bc && bc.over != null && bc.over > INR_GUARD_PCT) {
+       guardMsg = `Ask Premium: ${VENUES[pref]} ₹${INR_ORDER_SIZE} ask fill is +${bc.over.toFixed(1)}% above fair value — use limit orders`;
+      } else if (bc && (bc.state === 'thin' || bc.state === 'no-depth')) {
+       guardMsg = bc.msg;
+      }
+     }
+     return guardMsg ? { msg: guardMsg, danger: isDanger } : null;
+    }
+    function updateCpBidAndFillLines(id) {
     const fmtP = p => {
      if (p == null || !isFinite(p)) return '—';
      const decimals = Math.abs(p) >= 1000 ? 0 : pricePrecisionFor(p);
@@ -7581,38 +7636,11 @@ const stale = ids.filter(id => {
     }
     syncCpMarketLine();
 
-    if (cpGuardBanner && cpGuardBannerTxt) {
-     let guardMsg = null;
-     let isDanger = false;
-     if (pref && curPx > 0) {
-      const sc = venueSellCheck(id, curPx);
-      const bc = venueBuyCheck(id, curPx);
-      if (sc && !sc.ok) {
-       if (sc.thin) {
-        guardMsg = `Thin sell depth: ${VENUES[pref]} bids ${formatINR(sc.book?.totalBidInr, 0)}; a complete ₹${INR_ORDER_SIZE} sell fill is unavailable — avoid market selling.`;
-        isDanger = true;
-       } else if (sc.overDisc) {
-        const under = (1 - (sc.fillBid / sc.venueFair)) * 100;
-        guardMsg = `Weak sell fill: ${VENUES[pref]} ₹${INR_ORDER_SIZE} fill ${formatINR(sc.fillBid, pricePrecisionFor(sc.fillBid))} vs fair ${formatINR(sc.venueFair, pricePrecisionFor(sc.venueFair))} (−${under.toFixed(1)}%) — avoid market selling.`;
-        isDanger = true;
-       } else if (sc.state === 'no-depth') {
-        guardMsg = `Unverified sell depth: ${VENUES[pref]} order-book depth is unavailable — a complete ₹${INR_ORDER_SIZE} sell fill is unverified.`;
-        isDanger = true;
-       }
-      } else if (bc && bc.over != null && bc.over > INR_GUARD_PCT) {
-       guardMsg = `Ask Premium: ${VENUES[pref]} ₹${INR_ORDER_SIZE} ask fill is +${bc.over.toFixed(1)}% above fair value — use limit orders`;
-      } else if (bc && (bc.state === 'thin' || bc.state === 'no-depth')) {
-       guardMsg = bc.msg;
-      }
+    if (cpGuardBanner) {
+      const g = venueGuard(id);
+      cpGuardBanner.innerHTML = g ? alertBox(g.danger ? 'danger' : 'warn', escHtml(g.msg)) : '';
+      cpGuardBanner.className = 'cp-guard-banner' + (g ? ' is-active' : '');
      }
-     if (guardMsg) {
-      cpGuardBannerTxt.textContent = guardMsg;
-      cpGuardBanner.className = 'cp-guard-banner is-active' + (isDanger ? ' is-danger' : '');
-     } else {
-      cpGuardBanner.className = 'cp-guard-banner';
-      cpGuardBannerTxt.textContent = '';
-     }
-    }
    }
 
    function formatCpMeta(id) {
@@ -7633,7 +7661,7 @@ const stale = ids.filter(id => {
      const toTgt = pctToTarget(tInfo.price, tNum);
      let pctStr;
      if (toTgt != null) {
-      pctStr = ` <span class="${toTgt >= 0 ? 'up' : 'dn'}">(${formatPctShort(toTgt)})</span>`;
+      pctStr = ` <span class="${{ 'gain-pos': 'up', 'gain-near': 'near', 'gain-neg': 'dn' }[targetGainClass(toTgt)]}">(${formatPctShort(toTgt)})</span>`;
      } else {
       const stateTag = tInfo.state === 'thin' ? 'thin' : tInfo.state === 'no-depth' ? 'no depth' : tInfo.state === 'offline' ? 'offline' : tInfo.state === 'unlisted' ? 'unlisted' : '';
       pctStr = stateTag ? ` <span class="muted">(${stateTag})</span>` : '';
@@ -7645,13 +7673,13 @@ const stale = ids.filter(id => {
      if (side === 'buy') {
       const buyInfo = entryAskFillInfo(item.id);
       const buyFill = buyInfo.available && buyInfo.price > 0 ? formatINR(buyInfo.price, pricePrecisionFor(buyInfo.price)) : '—';
-      return `Wrt 1k fill buy <b>${buyFill}</b>`;
+      return `${formatINR(INR_ORDER_SIZE, 0)} buy fill <b>${buyFill}</b>`;
      }
      const sellInfo = exitBidFillInfo(item.id);
      const sellFill = sellInfo.available && sellInfo.price > 0 ? formatINR(sellInfo.price, pricePrecisionFor(sellInfo.price)) : '—';
      const v = sellInfo.book;
      const isWeak = sellInfo.available && v && v.bestBid && sellInfo.price < v.bestBid * 0.95;
-     return `Wrt 1k fill sell <b class="${isWeak ? 'trim' : ''}">${sellFill}</b>`;
+     return `${formatINR(INR_ORDER_SIZE, 0)} sell fill <b class="${isWeak ? 'trim' : ''}">${sellFill}</b>`;
     }
 
    function syncCpMarketLine() {
@@ -7753,24 +7781,10 @@ const stale = ids.filter(id => {
    cpNext.addEventListener('click', () => navigateExpandedRow(1, popupContent.querySelector('.detail-box')));
    
    function handleVenueBtnClick(btn) {
-    const { id } = btn.dataset;
-    const next = btn.dataset.venueSet === 'binance' ? null : btn.dataset.venueSet;
-    if (setCoinVenue(id, next)) {
-      syncCoinFx(id);
-      if (next === 'dcx') { refreshInrVenues(true); setTimeout(dcxSweep, 100); }
-      if (next === 'csx') setTimeout(csxSweep, 100);
-      if (!basesForVenue('csx').size && !csx.pinned) csxPause();
-      recomputeHoldingSignals();
-      applyCurrentSort();
-      updatePricesInTable({ refreshPopupBody: true });
-      const item = portfolioMap[id];
-      const tr = tableBody.querySelector(`tr[data-id="${id}"]`);
-      if (tr && item) expandRowCore(tr, item, true);
-      const label = next ? VENUES[next] : 'Binance';
-      setActivityStatus(`${item?.symbol || id}: holding venue → ${label}`, 'ok');
+     const { id } = btn.dataset;
+     applyCoinVenue(id, btn.dataset.venueSet === 'binance' ? null : btn.dataset.venueSet);
     }
-   }
-   document.getElementById('coinPopup')?.querySelector('.cp-header')?.addEventListener('click', (e) => {
+    document.getElementById('coinPopup')?.querySelector('.cp-header')?.addEventListener('click', (e) => {
     const btn = e.target.closest('.venue-set-btn');
     if (btn) handleVenueBtnClick(btn);
    });
@@ -8189,7 +8203,7 @@ const stale = ids.filter(id => {
       <td data-col="coin">${coinCellHTML(item.id, item)}</td>
       <td class="numeric price-cell" data-id="${escHtml(item.id)}">${priceCellHTML(item.id, cur)}</td>
       <td class="numeric target-cell" data-id="${escHtml(item.id)}">${targetCellHTML(item)}</td>
-      <td class="numeric gain-cell ${gain == null ? 'gain-na' : gain >= 0 ? 'gain-pos' : 'gain-neg'}">${gainCellHTML(item.id, item, bidPx, gain)}</td>
+      <td class="numeric gain-cell ${targetGainClass(gain)}">${gainCellHTML(item.id, item, bidPx, gain)}</td>
       <td class="center signal-cell">${signalHtml}</td>
     `;
      
@@ -8240,7 +8254,7 @@ const stale = ids.filter(id => {
      const gainCell = row.querySelector('.gain-cell');
      if (gainCell) {
       gainCell.innerHTML = gainCellHTML(id, item, bidPx, gain);
-      gainCell.className = `numeric gain-cell ${gain == null ? 'gain-na' : gain >= 0 ? 'gain-pos' : 'gain-neg'}`;
+      gainCell.className = `numeric gain-cell ${targetGainClass(gain)}`;
       row.dataset.gain = gain ?? 0;
      }
      
@@ -8325,7 +8339,8 @@ else if (expandedRowId) {
     const aboveLow = (ta.effectiveLow != null && cmp != null) ? (cmp - ta.effectiveLow) / ta.effectiveLow * 100 : null;
     const sHigh = ta.gateHigh ?? ta.effectiveHigh,
      sHWd = ta.gateHighWindow ?? wd;
-    const sBelow = (sHigh != null && cmp != null) ? (sHigh - cmp) / sHigh * 100 : null;
+    const swBidInfoP = exitBidFillInfo(item.id), swBidPxP = swBidInfoP.available ? swBidInfoP.price : null;
+     const sBelow = (sHigh != null && swBidPxP != null) ? (sHigh - swBidPxP) / sHigh * 100 : null; // same executable-price rule as the signal
     const sHLvl = sHigh != null ? sHigh * (1 - nearThr / 100) : null;
     const gLow = ta.gateLow ?? ta.effectiveLow,
      gWd = ta.gateLowWindow ?? wd;
@@ -8339,15 +8354,11 @@ else if (expandedRowId) {
     const dynGap = dcaGap.requiredGapPct;
     const gapPct = dcaGap.gapPct;
     const gapOk = dcaGap.cleared;
-    const toNextPct = (dcaComparePx != null && dcaComparePx > 0 && dcaGap.nextDcaPrice != null) ? (dcaGap.nextDcaPrice - dcaComparePx) / dcaComparePx * 100 : null;
     const tgtBid = targetBidPrice(item.id);
     const tgtPref = coinVenueOf(item.id);
-    const tgtThin = targetBookThin(item.id);
     const nearTarget = tgt != null && tgtBid != null ? tgtBid >= tgt * (1 - TARGET_PROXIMITY_PCT / 100) : false;
-    const effRate = getActiveUsdtInr() || 0;
     // Gate 1 = the volume-vs-norm rule; Gate 2 = the absolute volume floor — both read from the signal's shared liquidity verdict.
     const volOk = ta.volOk !== false, microOk = ta.microOk !== false;
-    const athWatch = ta.athTiers?.watch ?? DCA_WATCH_PCT;
     const athModerate = ta.athTiers?.moderate ?? DCA_MODERATE_PCT;
     const buyZone = ta.yearTiers?.moderate ?? DCA_YEAR_MODERATE_PCT;
     
@@ -8393,16 +8404,18 @@ else if (expandedRowId) {
     if (fam === 'safe') {
      head = ta.signal === 'EXIT' ? 'Exit reasons' : 'Risk drivers';
      const riskWarnings = [];
-     if (ta.cgRel != null && !volOk) riskWarnings.push(`<div class="dx-warning"><span>⚠</span><span><b>Global volume fading</b> — ${(ta.cgRel * 100).toFixed(1)}% of its prior median; needs ≥${(CG_FADING_RATIO * 100).toFixed(0)}% (or ≥$${(CG_FADING_CEIL_USD / 1e6).toFixed(0)}M/day).</span></div>`);
-     if (ta.cgTurnover != null && !microOk) riskWarnings.push(`<div class="dx-warning"><span>⚠</span><span><b>Thin market turnover</b> — ${(ta.cgTurnover * 100).toFixed(2)}% of market cap trades daily; needs ≥${(CG_TURNOVER_THIN * 100).toFixed(2)}%.</span></div>`);
-     if (ta.spreadDead || ta.spreadAtRisk) riskWarnings.push(`<div class="dx-warning is-danger"><span>⚠</span><span><b>${ta.spreadDead ? 'Severely widened order book' : 'Wide order-book spread'}</b> — ${ta.spreadPct == null ? 'no usable spread' : `${ta.spreadPct.toFixed(2)}% spread${ta.spreadTicks == null ? '' : ` · ${ta.spreadTicks} ticks`}`}; needs <${SPREAD_RISK_PCT.toFixed(2)}% (or ≤${SPREAD_MIN_TICKS} ticks).</span></div>`);
-     if (ta.volDeadDays != null && ta.volDeadDays >= VOL_EXIT_DAYS) riskWarnings.push(`<div class="dx-warning is-danger"><span>⚠</span><span><b>Trading volume stayed dead</b> — ${ta.volDeadDays}/${VOL_EXIT_DAYS} last closed days; EXIT threshold is ${VOL_EXIT_DAYS}/${VOL_EXIT_DAYS}.</span></div>`);
-     if (!riskWarnings.length && ta.signal === 'EXIT') riskWarnings.push(`<div class="dx-warning is-danger"><span>⚠</span><span><b>Market liquidity failure confirmed</b> — no active usable order book or sustained dead-market condition. Verify the exchange manually before acting.</span></div>`);
+     if (ta.cgRel != null && !volOk) riskWarnings.push(alertBox('warn', `<b>Global volume fading</b> — ${(ta.cgRel * 100).toFixed(1)}% of its prior median; needs ≥${(CG_FADING_RATIO * 100).toFixed(0)}% (or ≥$${(CG_FADING_CEIL_USD / 1e6).toFixed(0)}M/day).`));
+     if (ta.cgTurnover != null && !microOk) riskWarnings.push(alertBox('warn', `<b>Thin market turnover</b> — ${(ta.cgTurnover * 100).toFixed(2)}% of market cap trades daily; needs ≥${(CG_TURNOVER_THIN * 100).toFixed(2)}%.`));
+     if (ta.spreadDead || ta.spreadAtRisk) riskWarnings.push(alertBox('danger', `<b>${ta.spreadDead ? 'Severely widened order book' : 'Wide order-book spread'}</b> — ${ta.spreadPct == null ? 'no usable spread' : `${ta.spreadPct.toFixed(2)}% spread${ta.spreadTicks == null ? '' : ` · ${ta.spreadTicks} ticks`}`}; needs <${SPREAD_RISK_PCT.toFixed(2)}% (or ≤${SPREAD_MIN_TICKS} ticks).`));
+     if (ta.volDeadDays != null && ta.volDeadDays >= VOL_EXIT_DAYS) riskWarnings.push(alertBox('danger', `<b>Trading volume stayed dead</b> — ${ta.volDeadDays}/${VOL_EXIT_DAYS} last closed days; EXIT threshold is ${VOL_EXIT_DAYS}/${VOL_EXIT_DAYS}.`));
+     if (!riskWarnings.length && ta.signal === 'EXIT') riskWarnings.push(alertBox('danger', `<b>Market liquidity failure confirmed</b> — no active usable order book or sustained dead-market condition. Verify the exchange manually before acting.`));
      gates = riskWarnings.join('');
     } else if (fam === 'target') {
      head = 'Trim reason';
      const targetDistance = tgt != null && tgtBid != null ? (tgtBid - tgt) / tgt * 100 : null;
-     gates = `<div class="dx-warning is-positive"><span>↗</span><span><b>Your sell target has been reached.</b> Target ${fmt(tgt)}${targetDistance == null ? '' : ` · ₹${INR_ORDER_SIZE} sell fill ${fmt(tgtBid)} (${sgn(targetDistance)} vs target)`}. The target is within the configured sell threshold.</span></div>`;
+     gates = alertBox('good', targetDistance != null && targetDistance < 0
+       ? `<b>Within ${TARGET_PROXIMITY_PCT}% of your sell target.</b> Target ${fmt(tgt)} · ${Math.abs(targetDistance).toFixed(2)}% to go on the sell fill.`
+       : `<b>Your sell target has been reached.</b> Target ${fmt(tgt)}.`);
     } else if (fam === 'swing') {
      const emaOk = ta.emaStretchPct != null && ta.emaStretchPct >= SWING_TRIM_EMA_STRETCH_PCT;
      const surgeOk = ta.swingSurge30d != null && ta.swingSurge30d >= SWING_TRIM_SURGE_30D_PCT;
@@ -8413,19 +8426,19 @@ else if (expandedRowId) {
       : (emaOk ? `${sgn(ta.emaStretchPct)} vs EMA-200` : (surgeOk ? `${sgn(ta.swingSurge30d)} in 30d` : (ta.emaStretchPct != null ? `${sgn(ta.emaStretchPct)} vs EMA-200` : (ta.swingSurge30d != null ? `${sgn(ta.swingSurge30d)} in 30d` : '—'))));
      if (ta.signal === 'SWING TRIM') {
       head = 'Swing-trim reason';
-      const sellCheck = venueSellCheck(item.id, cmp);
+      const sellCheck = venueExecCheck('sell', item.id, cmp);
       const sellEvidence = sellCheck && sellCheck.fillBid != null
        ? `₹${INR_ORDER_SIZE} sell fill ${fmt(sellCheck.fillBid)} · ${sellCheck.diffPct >= 0 ? '+' : '−'}${Math.abs(sellCheck.diffPct).toFixed(1)}% vs fair value`
        : 'Sell-side liquidity data unavailable';
-      gates = `<div class="dx-warning is-positive"><span>↗</span><span><b>Price and momentum conditions triggered a swing trim.</b> ${sHWd}-day high ${fmt(sHigh)} · current price ${fmt(cmp)} (${awayTxt(sHigh)}). RSI ${ta.rsi == null ? '—' : ta.rsi.toFixed(2)} · stretch ${stretchLabel}. ${sellEvidence}.</span></div>`;
+      gates = alertBox('good', `<b>Price and momentum conditions triggered a swing trim.</b> ${sHWd}-day high ${fmt(sHigh)} · current price ${fmt(cmp)} (${awayTxt(sHigh)}). RSI ${ta.rsi == null ? '—' : ta.rsi.toFixed(2)} · stretch ${stretchLabel}. ${sellEvidence}.`);
      } else {
       head = 'Should I trim some? (range high nearby)';
-      gates = gate(sBelow != null && sBelow <= nearThr ? 'ok' : 'no', `Close to ${sHWd}-day high`, awayTxt(sHigh), `${DOT}high ${fmt(sHigh)}`, `needs ≥${fmt(sHLvl)} (≤${nearThr.toFixed(2)}%)`) +
+      gates = gate(sBelow != null && sBelow <= nearThr ? 'ok' : 'no', `Close to ${sHWd}-day high`, sBelow == null ? 'no fill' : `${Math.abs(sBelow).toFixed(2)}% ${sBelow >= 0 ? 'below' : 'above'}`, `${DOT}high ${fmt(sHigh)}`, `needs ≥${fmt(sHLvl)} (≤${nearThr.toFixed(2)}%)`) +
        gate(ta.rsi != null && ta.rsi >= obThr ? 'ok' : 'no', 'Overbought now (RSI)', ta.rsi == null ? '—' : ta.rsi.toFixed(2), (ta.rsi == null ? '' : `current${DOT}`) + `needs ≥${obThr.toFixed(2)}`) +
        gate(closedRsi == null ? 'na' : closedRsi >= obThr ? 'ok' : 'no', 'Overbought at last close', closedRsi == null ? '—' : closedRsi.toFixed(2), (closedRsi == null ? '' : `last close${DOT}`) + `needs ≥${obThr.toFixed(2)}`) +
        gate(stretchOk ? 'ok' : (ta.emaStretchPct == null && ta.swingSurge30d == null ? 'na' : 'no'), 'Stretched / parabolic', stretchLabel, '', !aboveEma && surgeOk ? 'held: still below EMA-200 (needs ≥EMA-200)' : `above EMA-200 & ≥+${SWING_TRIM_EMA_STRETCH_PCT.toFixed(2)}% EMA or ≥+${SWING_TRIM_SURGE_30D_PCT.toFixed(2)}% 30d`) +
        (() => {
-        const sc = venueSellCheck(item.id, cmp);
+        const sc = venueExecCheck('sell', item.id, cmp);
         if (!sc) return '';
         const vLabel = sc.pref ? VENUES[sc.pref] : 'Binance';
         if (sc.fillBid == null) {
@@ -8449,7 +8462,7 @@ else if (expandedRowId) {
      head = 'Should I add?';
      const dcaGateState = !lastLog ? 'ok' : (dcaComparePx == null ? 'na' : (gapOk ? 'ok' : 'no'));
      const dcaGateVal = !lastLog ? 'no DCA logged' : (dcaComparePx == null ? 'ask fill unavailable' : `${Math.abs(gapPct).toFixed(2)}% ${gapPct >= 0 ? 'below' : 'above'}`);
-     gates = gate(gAbove != null && gAbove <= nearThr ? 'ok' : (entryAskPx == null ? 'na' : 'no'), `Close to ${gWd}-day low`, entryAskPx == null ? 'ask fill unavailable' : `${Math.abs(gAbove).toFixed(2)}% ${gAbove >= 0 ? 'above' : 'below'}`, `${DOT}low ${fmt(gLow)}`, entryAskPx == null ? `needs a complete ₹${INR_ORDER_SIZE} ask-side fill` : `needs ≤${fmt(gLvl)} (≤${nearThr.toFixed(2)}%)`) +
+     gates = gate(gAbove != null && gAbove <= nearThr ? 'ok' : (entryAskPx == null ? 'na' : 'no'), `Close to ${gWd}-day low`, entryAskPx == null ? 'ask fill unavailable' : `${Math.abs(gAbove).toFixed(2)}% ${gAbove >= 0 ? 'above' : 'below'} (fill)`, `${DOT}low ${fmt(gLow)}`, entryAskPx == null ? `needs a complete ₹${INR_ORDER_SIZE} ask-side fill` : `needs ≤${fmt(gLvl)} (≤${nearThr.toFixed(2)}%)`) +
       gate(ta.rsi != null && ta.rsi <= osThr ? 'ok' : 'no', 'Oversold now (RSI)', ta.rsi == null ? '—' : ta.rsi.toFixed(2), (ta.rsi == null ? '' : `current${DOT}`) + `needs ≤${osThr.toFixed(2)}`) +
       gate(closedRsi == null ? 'na' : closedRsi <= osThr ? 'ok' : 'no', 'Oversold at last close', closedRsi == null ? '—' : closedRsi.toFixed(2), (closedRsi == null ? '' : `last close${DOT}`) + `needs ≤${osThr.toFixed(2)}`) +
       gate(dcaGateState, 'Below last DCA price', dcaGateVal, lastLog ? `${DOT}last ${fmt(lastLog.price)}` : '', lastLog ? `needs ≥${dynGap.toFixed(2)}% below (≤${fmt(dcaGap.nextDcaPrice)})${dcaGap.stepCount > 1 ? ` · DCA #${dcaGap.stepCount + 1}` : ''}` : '');
@@ -8457,9 +8470,6 @@ else if (expandedRowId) {
     const signalFillHtml = fam === 'add'
      ? renderUnifiedFill(item, 'buy')
      : (fam === 'target' || (fam === 'swing' && ta.signal === 'SWING TRIM')) ? renderUnifiedFill(item, 'sell') : '';
-    const chk = (l, v) => `${l} <b class="${v == null ? 'muted' : v ? 'buy' : 'sell'}">${v == null ? '—' : v ? '✓' : '✕'}</b>`;
-    const addBuyWarn = fam === 'add' ? venueBuyCheck(item.id, cmp) : null;
-    const others = `Other checks: ${chk('Safe', volOk && microOk && !ta.spreadDead && !ta.spreadAtRisk)} · ${chk('Target hit', tgt == null ? null : (nearTarget && !tgtThin))} · ${chk('Add', ta.signal === 'ACCUMULATE')} · ${chk('Swing trim', ta.signal === 'SWING TRIM')}`;
     
     // ---- price-position sliders ----
     ensureDayCandle(item.id);
@@ -8607,7 +8617,7 @@ else if (expandedRowId) {
     if (cmp != null && cmp > 0 && !ta.taStale) {
      if (fam === 'add' && ta.signal === 'WAIT' && gLow != null) {
       if (entryAskPx == null) {
-       verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="Complete ₹${INR_ORDER_SIZE} buy fill unavailable"><span class="dx-hlbl">Fill</span><b class="muted">N/A</b></span></div>`;
+       verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap"><span class="dx-hlbl">Fill</span><b class="muted">N/A</b></span></div>`;
       } else {
        const ceilTargets = [];
        if (gLvl != null && entryAskPx > gLvl) ceilTargets.push(gLow);
@@ -8616,9 +8626,9 @@ else if (expandedRowId) {
         const neededPrice = Math.min(...ceilTargets);
         const hLbl = neededPrice === gLow ? `To ${gWd}d low` : 'To next DCA';
         const pctChg = (neededPrice - entryAskPx) / entryAskPx * 100;
-        verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="Buy-fill change needed to clear all unmet price hurdles"><span class="dx-hlbl">${hLbl}</span><b class="sell">${sgn(pctChg)}</b><span class="dx-hpx">(${fmt(neededPrice)})</span></span></div>`;
+        verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap"><span class="dx-hlbl">${hLbl}</span><b class="sell">${sgn(pctChg)}</b><span class="dx-hpx">(${fmt(neededPrice)})</span></span></div>`;
        } else {
-        verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="All price hurdles are currently met"><span class="dx-hlbl">Hurdle</span><b class="buy">0.00%</b><span class="dx-hpx">(met)</span></span></div>`;
+        verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap"><span class="dx-hlbl">Hurdle</span><b class="buy">0.00%</b><span class="dx-hpx">(met)</span></span></div>`;
        }
       }
      } else if (fam === 'hold' && ta.signal === 'HOLD' && ta.athValue != null) {
@@ -8630,9 +8640,9 @@ else if (expandedRowId) {
       if (ceilTargets.length) {
        const neededPrice = Math.min(...ceilTargets);
        const pctChg = (neededPrice - cmp) / cmp * 100;
-       verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="Price change needed to clear all unmet price hurdles"><span class="dx-hlbl">Need</span><b class="sell">${sgn(pctChg)}</b><span class="dx-hpx">(≤${fmt(neededPrice)})</span></span></div>`;
+       verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap"><span class="dx-hlbl">Need</span><b class="sell">${sgn(pctChg)}</b><span class="dx-hpx">(≤${fmt(neededPrice)})</span></span></div>`;
       } else {
-       verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="All price hurdles are currently met"><span class="dx-hlbl">Hurdle</span><b class="buy">0.00%</b><span class="dx-hpx">(met)</span></span></div>`;
+       verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap"><span class="dx-hlbl">Hurdle</span><b class="buy">0.00%</b><span class="dx-hpx">(met)</span></span></div>`;
       }
      } else if (fam === 'swing' && (ta.signal === 'WAIT' || ta.signal === 'HOLD') && sHigh != null) {
       const floorTargets = [];
@@ -8663,22 +8673,22 @@ else if (expandedRowId) {
        const neededPrice = Math.max(...floorTargets);
        const hLbl = neededPrice === sHigh ? `To ${sHWd}d high` : 'To stretch';
        const pctChg = (neededPrice - cmp) / cmp * 100;
-       verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="Price change needed to clear all unmet price hurdles"><span class="dx-hlbl">${hLbl}</span><b class="buy">${sgn(pctChg)}</b><span class="dx-hpx">(${fmt(neededPrice)})</span></span></div>`;
+       verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap"><span class="dx-hlbl">${hLbl}</span><b class="${pctChg <= TARGET_PROXIMITY_PCT ? 'trim' : 'sell'}">${sgn(pctChg)}</b><span class="dx-hpx">(${fmt(neededPrice)})</span></span></div>`;
       } else {
-       verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap" title="All price hurdles are currently met"><span class="dx-hlbl">Hurdle</span><b class="buy">0.00%</b><span class="dx-hpx">(met)</span></span></div>`;
+       verdictHurdleHtml = `<div class="dx-vhurdle"><span class="dx-vhwrap"><span class="dx-hlbl">Hurdle</span><b class="buy">0.00%</b><span class="dx-hpx">(met)</span></span></div>`;
       }
      }
     }
     presentCoinPopup(item, `<div class="detail-box"><div class="dx">
       <div class="dx-verdict${verdictHurdleHtml ? ' has-h' : ''}${(ta.colorKey && ta.colorKey !== 'hold' && ta.colorKey !== 'na') ? ' act' : ''}" style="--vc:${vc}"><div class="dx-vsig"><span class="dx-vd"></span><span class="dx-vname">${ta.signal}</span></div>${verdictHurdleHtml}<div class="dx-vmeta"><span class="dx-vs">${verdictHurdleHtml ? 'Str' : 'Strength'} <b>${ta.strength}%</b></span><span class="dx-vbar"><i style="width:${Math.max(0, Math.min(100, ta.strength))}%"></i></span></div></div>
-      <div><div class="dx-question-row"><h3>${head}</h3>${signalFillHtml ? `<span class="dx-question-fill">${signalFillHtml}</span>` : ''}</div>${gates}<div class="dx-oth">${others}</div></div>
+      <div><div class="dx-question-row"><h3>${head}</h3>${signalFillHtml ? `<span class="dx-question-fill">${signalFillHtml}</span>` : ''}</div>${gates}</div>
       <div>${todayHtml}${d90Html}${d180Html}${yrHtml}${allHtml}</div>
       <div class="dx-grid">${dcaPillHtml}${momentum}</div>
       ${supplyLine}
       <div id="cpMarketLine" class="cp-market-line" hidden></div>
       ${venueMetricsHTML(item.id, item.symbol)}
       ${supplyMetaLine}
-      ${ta.taStale ? '<div class="dx-hint">TA history for this coin hasn\'t loaded yet.</div>' : ''}
+      ${ta.taStale ? alertBox('info', 'TA history for this coin hasn\'t loaded yet.') : ''}
       ${actsHtml}
     </div></div>`, vc);
     return false;
@@ -8756,9 +8766,11 @@ else if (expandedRowId) {
     delete symbolInput.dataset.selectedName;
     addBtn.disabled = true;
     
-    await addCoinToPortfolio(chosenId, rawSymbol, chosenName);
-   };
+    try { await addCoinToPortfolio(chosenId, rawSymbol, chosenName); }
+     catch (e) { console.error('Add coin failed', e); addBtn.disabled = false; setActivityStatus(`Could not add ${rawSymbol} — ${describeFetchError(e)}.`, 'error'); }
+    };
    let discoverInFlight = false;
+    const setScanLabel = busy => { (discoverBtn.querySelector('.btn-lbl') || discoverBtn).textContent = busy ? 'Scanning…' : 'Scan for ADD'; };
    let discoverQueue = [];
    let discoverPassing = [];
    let discoverCheckedCount = 0;
@@ -8799,7 +8811,9 @@ else if (expandedRowId) {
       btn.disabled = true;
       btn.textContent = 'Adding…';
       const hit = byId[card.dataset.id];
-      const ok = await addCoinToPortfolio(card.dataset.id, card.dataset.symbol, card.dataset.name, hit?.ta || null);
+      let ok = false;
+       try { ok = await addCoinToPortfolio(card.dataset.id, card.dataset.symbol, card.dataset.name, hit?.ta || null); }
+       catch (e) { console.error('Add coin failed', e); setActivityStatus(`Could not add ${card.dataset.symbol} — ${describeFetchError(e)}.`, 'error'); }
       if (ok) {
        discoverPassing = discoverPassing.filter(c => c.id !== card.dataset.id);
        card.remove();
@@ -8819,7 +8833,7 @@ else if (expandedRowId) {
     discoverInFlight = true;
     const epoch = dataEpoch;
     discoverBtn.disabled = true;
-    (discoverBtn.querySelector('.btn-lbl') || discoverBtn).textContent = 'Scanning…';
+    setScanLabel(true);
     const existingMore = document.getElementById('discoverMoreBtn');
     if (existingMore) existingMore.disabled = true;
     let processedCount = 0;
@@ -8850,12 +8864,16 @@ else if (expandedRowId) {
       if (built.status === 'failed') {
        discoverFailedCount++;
        discoverLastErr = built.err || discoverLastErr;
-      } else if (built.status === 'ok' && built.ta.rollingLow != null) {
+      } else if (built.status !== 'ok' || built.ta.rollingLow == null) {
+        discoverFailedCount++;
+        discoverLastErr = built.status === 'stale' ? 'history too old' : built.status === 'ok' ? 'no price range' : 'invalid history';
+       } else {
        const ta = built.ta;
        const md = coin.md;
        const item = { id: coin.id, symbol: (coin.symbol || '').toUpperCase(), name: coin.name, target: null };
        Object.assign(md, resolveAthAtlForId(coin.id, coin.symbol, coin.binUsdt, md.current_price, usdInr, md, ta));
-       const sig = classifyHolding(md, item, ta, macroTa);
+       await attachBinanceDepthFill(coin.id, md, usdInr).catch(e => console.warn('Depth fetch failed for ' + coin.id + '; using top-of-book fill', e));
+        const sig = classifyHolding(md, item, ta, macroTa);
        if (sig.signal === 'ACCUMULATE') {
         discoverPassing.push({ id: coin.id, symbol: item.symbol, name: coin.name, rank: coin.rank, mcapRank: coin.mcapRank, sig, ta });
        }
@@ -8866,17 +8884,17 @@ else if (expandedRowId) {
      if (processedCount) discoverQueue.splice(0, processedCount);
      discoverCheckedCount += processedCount;
      renderDiscoverResults();
-    } catch (err) {
+    } catch (err) { console.error('Scan error', err);
      if (epoch === dataEpoch) {
       if (processedCount) discoverQueue.splice(0, processedCount);
       discoverCheckedCount += processedCount;
       renderDiscoverResults();
-      discoverResults.insertAdjacentHTML('afterbegin', '<div class="discover-empty">Scan interrupted — network error or API rate limit. Unchecked candidates have been kept for the next attempt.</div>');
+      discoverResults.insertAdjacentHTML('afterbegin', `<div class="discover-empty">Scan interrupted — ${escHtml(scanErrText(err))}. Unchecked candidates have been kept for the next attempt.</div>`);
      }
     } finally {
      discoverInFlight = false;
      discoverBtn.disabled = false;
-     (discoverBtn.querySelector('.btn-lbl') || discoverBtn).textContent = 'Scan for ADD';
+     setScanLabel(false);
     }
    }
    
@@ -8885,21 +8903,23 @@ else if (expandedRowId) {
     discoverInFlight = true;
     const epoch = dataEpoch;
     discoverBtn.disabled = true;
-    (discoverBtn.querySelector('.btn-lbl') || discoverBtn).textContent = 'Scanning…';
+    setScanLabel(true);
     discoverResults.innerHTML = `<div class="discover-empty">Fetching top ${DISCOVER_TOP_N} by CoinGecko market-cap rank (Binance spot pairs)…</div>`;
     
     let ready = false;
     try {
      if (!coinListLoaded) await loadCoinList(true);
      if (epoch !== dataEpoch) return;
-     const [usdInr, tickRes] = await Promise.all([
-      ensureActiveUsdtInr(),
-      binanceFetch('/api/v3/ticker/24hr', { timeoutMs: 15000 })
-     ]);
+     const reuse = discoverTickerCache && Date.now() - discoverTickerCache.at < 60000;
+      const [usdInr, tickRes] = await Promise.all([
+       ensureActiveUsdtInr(),
+       reuse ? null : binanceFetch('/api/v3/ticker/24hr', { timeoutMs: 15000 })
+      ]);
      if (epoch !== dataEpoch) return;
      if (!(usdInr > 0)) throw new Error('FX_UNAVAILABLE');
-     const tickers = await tickRes.res.json();
-     if (!Array.isArray(tickers)) throw new Error('TICKERS_INVALID');
+     const tickers = reuse ? discoverTickerCache.data : await tickRes.res.json();
+      if (!Array.isArray(tickers)) throw new Error('TICKERS_INVALID');
+      if (!reuse) discoverTickerCache = { at: Date.now(), data: tickers };
      await loadMcapRanks(); // mcapRankMap stays null when CoinGecko is unreachable -> volume order below
      if (epoch !== dataEpoch) return;
      const byMcap = !!mcapRankMap;
@@ -8922,7 +8942,6 @@ else if (expandedRowId) {
      matched.sort(byMcap ? (a, b) => a.mcapRank - b.mcapRank : (a, b) => b.md.total_volume - a.md.total_volume);
      matched.forEach((c, i) => { c.rank = i + 1; });
      const top100 = matched.slice(0, DISCOVER_TOP_N);
-     const effRateD = usdInr;
      
      const ownedIds = new Set(saved.map(s => s.id));
      const pctAbove24hLow = c => (c.low_24h > 0 && c.current_price > 0) ? (c.current_price - c.low_24h) / c.low_24h * 100 : null;
@@ -8950,16 +8969,16 @@ else if (expandedRowId) {
       return;
      }
      ready = true;
-    } catch (err) {
+    } catch (err) { console.error('Scan error', err);
      if (epoch === dataEpoch) {
-      discoverResults.innerHTML = '<div class="discover-empty">Scan failed — network error or API rate limit. Try again shortly.</div>';
+      discoverResults.innerHTML = `<div class="discover-empty">Scan failed — ${escHtml(scanErrText(err))}. Try again shortly.</div>`;
      }
     } finally {
      discoverInFlight = false;
      if (epoch !== dataEpoch) ready = false;
      if (!ready) {
       discoverBtn.disabled = false;
-      (discoverBtn.querySelector('.btn-lbl') || discoverBtn).textContent = 'Scan for ADD';
+      setScanLabel(false);
      }
     }
     if (ready) await runDiscoverBatch();
@@ -9151,7 +9170,8 @@ else if (expandedRowId) {
       validate: () => ({ ok: true, value: { key: (dlgEl('dlgCgKey')?.value || '').trim() } })
      });
      if (!res) return;
-     try { if (res.key) localStorage.setItem(CG_KEY_STORE, res.key); else localStorage.removeItem(CG_KEY_STORE); } catch (e) {}
+     try { if (res.key) localStorage.setItem(CG_KEY_STORE, res.key); else localStorage.removeItem(CG_KEY_STORE); }
+      catch (e) { console.error('CoinGecko key storage failed', e); setActivityStatus('Could not save the CoinGecko key — browser storage is unavailable or full.', 'error'); return; }
      setActivityStatus(res.key ? 'CoinGecko key saved — refreshing liquidity data.' : 'CoinGecko key removed.', 'ok');
      refreshPortfolioCoinGecko({ resetRetry: true });
     });
@@ -9446,7 +9466,10 @@ buildPortfolioMap();
    const startTaIds = [...new Set([...startIds, MACRO_COIN_ID])];
    
    statusCenter.setConnection('refreshing');
-   const isApiReachable = startIds.length ? await fetchPrices(startIds) : await checkApiStatus();
+    loadMcapRanks().then(() => { refreshAthAtlFromMcap(); if (expandedRowId && coinPopupOpen) updatePricesInTable(); }).catch(e => console.warn('Market-cap ranks failed', e));
+    refreshPortfolioCoinGecko({ resetRetry: true });
+    venueStart();
+    const isApiReachable = startIds.length ? await fetchPrices(startIds) : await checkApiStatus();
    
    if (isApiReachable) {
     refreshPriceTimer = setInterval(schedulePriceFetch, PRICE_REFRESH_INTERVAL);
@@ -9456,7 +9479,8 @@ buildPortfolioMap();
     applyCurrentSort();
     updateScheduledStatus();
     startRealtimeSync();
-    fetchTaForPortfolio(startTaIds);
+     prefetchDayCandles();
+     fetchTaForPortfolio(startTaIds);
    } else {
     initialPriceFetchComplete = true;
     signalsHydrated = true;
@@ -9465,9 +9489,7 @@ buildPortfolioMap();
    }
    
    loadCoinList(isApiReachable);
-   loadMcapRanks().then(() => { refreshAthAtlFromMcap(); if (expandedRowId && coinPopupOpen) updatePricesInTable(); }).catch(() => {});
-   refreshPortfolioCoinGecko({ resetRetry: true });
-   venueStart();
+   
    
   })();
  </script>
