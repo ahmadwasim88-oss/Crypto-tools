@@ -5781,11 +5781,7 @@ const stale = ids.filter(id => {
       onReady: () => { renderList(); dlgCancel.focus({ preventScroll: true }); }
      });
     } finally {
-     dlgBody.removeEventListener('click', onBodyClick);
-     if (backBtn) { backBtn.remove(); backBtn = null; }
-     dlgCancel.textContent = 'Cancel';
-     dlgCancel.hidden = false;
-     dlgOk.classList.remove('danger');
+     dlgBody.removeEventListener('click', onBodyClick); // footer is reset by closeDialog after the fade
     }
    }
 
@@ -6553,6 +6549,15 @@ const stale = ids.filter(id => {
    }
    window.addEventListener('resize', syncDialogViewport);
    
+   // The footer (Cancel/Done label, hidden Cancel, extra Back button, danger OK) is shared by every dialog.
+   // Reset it only while the dialog is NOT visible: on open and after the fade-out, never during it.
+   function resetDialogFooter() {
+    dlgCard.querySelectorAll('.dlg-actions .dlg-cancel:not(#dlgCancel)').forEach(b => b.remove());
+    dlgCancel.textContent = 'Cancel';
+    dlgCancel.hidden = false;
+    dlgOk.classList.remove('danger');
+   }
+
    function openDialog({ title, sub = '', bodyHtml = '', okLabel = 'Save', danger = false, validate = null, onReady = null }) {
     if (dlgOpen) return Promise.resolve(null);
     clearTimeout(dlgCloseTimer);
@@ -6561,6 +6566,7 @@ const stale = ids.filter(id => {
      dlgDone = resolve;
      dlgValidate = validate;
      dlgBackdropDown = false;
+     resetDialogFooter();
      syncNavHistory();
      dlgLastFocus = document.activeElement;
      dlgTitle.textContent = title;
@@ -6584,7 +6590,6 @@ const stale = ids.filter(id => {
    
    function closeDialog(result) {
     if (!dlgOpen) return;
-    dlgCancel.hidden = false;
     const done = dlgDone,
      back = dlgLastFocus;
     dlgOpen = false;
@@ -6598,6 +6603,7 @@ const stale = ids.filter(id => {
     clearTimeout(dlgCloseTimer);
     dlgCloseTimer = setTimeout(() => {
      if (!dlgOpen) {
+      resetDialogFooter();
       dlgBody.innerHTML = '';
       dlgOverlay.style.top = '';
       dlgOverlay.style.left = '';
