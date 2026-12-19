@@ -13,7 +13,6 @@
    --border: rgba(255, 255, 255, 0.07);
    --text: #e6edf3;
    --muted: #7d8998;
-   --muted-2: #566374;
    --accent: #4c8dff;
    --accent-dim: rgba(76, 141, 255, 0.12);
    --buy: #2fd576;
@@ -27,21 +26,21 @@
    --hold: #7d8998;
    --target: #f5d90a;
    --rsi: #c792ea;
-   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Roboto Mono", Consolas, monospace;
+   --track: #222d3a;
+   --ring: rgba(76, 141, 255, 0.55);
    --font-ui: -apple-system, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
    --r-sm: 6px;
    --r-md: 10px;
   }
-  
-  * {
-   box-sizing: border-box;
-  }
-  
+
+  * { box-sizing: border-box; }
+
   html,
   body {
    height: 100%;
    margin: 0;
    font-family: var(--font-ui);
+   font-variant-numeric: tabular-nums;
    font-size: 13px;
    background: var(--bg);
    color: var(--text);
@@ -50,39 +49,39 @@
    overflow-x: hidden;
    overflow-anchor: none;
   }
-  
+
   body {
    padding: 8px 8px calc(52px + env(safe-area-inset-bottom, 0px));
   }
-  
+
   .app {
    max-width: min(100%, 1400px);
    margin: 0 auto;
   }
-  
+
+  /* Header & Settings bar */
   header {
    display: flex;
    justify-content: space-between;
    align-items: center;
    gap: 8px;
    flex-wrap: nowrap;
-   padding: 12px 12px;
+   padding: 12px;
    margin-bottom: 8px;
    border-radius: var(--r-md);
    border: 1px solid var(--border);
    background: radial-gradient(circle at 0% 0%, rgba(76, 141, 255, 0.14), transparent 58%), linear-gradient(135deg, var(--panel-2) 0%, var(--panel) 100%);
    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   }
-  
+
   .brand {
    display: flex;
-   flex-direction: row;
    align-items: flex-start;
    gap: 9px;
    flex: 1 0 auto;
    min-width: 0;
   }
-  
+
   .brand-mark {
    width: 34px;
    height: 34px;
@@ -94,7 +93,7 @@
    place-items: center;
    flex-shrink: 0;
   }
-  
+
   .brand-mark svg {
    width: 18px;
    height: 18px;
@@ -104,13 +103,13 @@
    stroke-linecap: round;
    stroke-linejoin: round;
   }
-  
+
   .brand-copy {
    display: flex;
    flex-direction: column;
    min-width: 0;
   }
-  
+
   .brand h1 {
    margin: 0;
    font-size: 15.5px;
@@ -120,9 +119,9 @@
    color: var(--text);
    white-space: nowrap;
   }
-  
+
   .brand-sub {
-   font-size: 10px;
+   font-size: 9.5px;
    font-weight: 600;
    letter-spacing: 0.06em;
    text-transform: uppercase;
@@ -130,7 +129,7 @@
    margin-top: 3px;
    white-space: nowrap;
   }
-  
+
   .status-panel {
    display: flex;
    flex-direction: column;
@@ -139,9 +138,9 @@
    flex: 0 1 auto;
    min-width: 0;
   }
-  
+
   .pill {
-   font-size: 10.5px;
+   font-size: 10px;
    font-weight: 600;
    line-height: 1.2;
    display: inline-flex;
@@ -154,7 +153,7 @@
    max-width: 100%;
    overflow: hidden;
   }
-  
+
   .pill-txt {
    flex: 1 1 auto;
    min-width: 0;
@@ -162,64 +161,92 @@
    text-overflow: ellipsis;
    white-space: nowrap;
   }
-  
+
   .pill .dot {
    width: 6px;
    height: 6px;
    border-radius: 50%;
    flex-shrink: 0;
   }
-  
-  .pill.ok {
-   color: var(--buy);
-   background: var(--buy-dim);
-   border-color: rgba(47, 213, 118, 0.25);
+
+  .pill.ok { color: var(--buy); background: var(--buy-dim); border-color: rgba(47, 213, 118, 0.25); }
+  .pill.ok .dot { background: var(--buy); }
+  .pill.warn { color: var(--trim); background: var(--trim-dim); border-color: rgba(232, 166, 59, 0.25); }
+  .pill.warn .dot { background: var(--trim); }
+  .pill.error { color: var(--sell); background: var(--sell-dim); border-color: rgba(255, 92, 114, 0.25); }
+  .pill.error .dot { background: var(--sell); }
+  .pill.info { color: var(--muted); background: var(--panel-2); }
+  .pill.info .dot { background: var(--muted); }
+
+  .settings-bar {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 8px;
+   margin-bottom: 8px;
+   padding: 4px 8px;
+   border-radius: 8px;
+   border: 1px solid var(--border);
+   background: rgba(18, 24, 32, 0.42);
   }
-  
-  .pill.ok .dot {
-   background: var(--buy);
+
+  .data-group {
+   display: flex;
+   align-items: center;
+   gap: 6px;
+   min-width: 0;
+   flex-shrink: 0;
   }
-  
-  .pill.warn {
-   color: var(--trim);
-   background: var(--trim-dim);
-   border-color: rgba(232, 166, 59, 0.25);
-  }
-  
-  .pill.warn .dot {
-   background: var(--trim);
-  }
-  
-  .pill.error {
-   color: var(--sell);
-   background: var(--sell-dim);
-   border-color: rgba(255, 92, 114, 0.25);
-  }
-  
-  .pill.error .dot {
-   background: var(--sell);
-  }
-  
-  .pill.info {
+
+  .data-title {
+   font-size: 9.5px;
+   font-weight: 600;
+   letter-spacing: 0.05em;
+   text-transform: uppercase;
    color: var(--muted);
-   background: var(--panel-2);
+   white-space: nowrap;
   }
-  
-  .pill.info .dot {
-   background: var(--muted);
+
+  .data-actions {
+   display: flex;
+   align-items: center;
+   gap: 4px;
+   flex-shrink: 0;
   }
-  
+
+  .data-actions button {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 26px;
+   height: 25px;
+   padding: 0;
+   background: transparent;
+   color: var(--muted);
+   border: 1px solid var(--border);
+   border-radius: 6px;
+  }
+
+  .data-actions button:hover { color: var(--text); background: var(--panel); }
+  .data-actions button.data-clear-btn:hover,
+  .data-actions button.data-clear-btn:active {
+   color: var(--sell);
+   border-color: rgba(255, 92, 114, 0.35);
+   background: var(--sell-dim);
+  }
+
+  .badge-group { display: flex; gap: 6px; min-width: 0; flex: 0 1 auto; }
+
   button.fx-badge {
    display: inline-flex;
    align-items: center;
    flex: 0 1 auto;
    min-width: 0;
-   height: 24px;
-   font-family: var(--font-mono);
-   font-size: 9.5px;
+   height: 25px;
+   font-size: 10px;
    font-weight: 600;
    line-height: 1;
-   padding: 0 7px;
+   padding: 0 8px;
    border-radius: 6px;
    background: transparent;
    color: var(--muted);
@@ -230,31 +257,14 @@
    text-overflow: ellipsis;
    white-space: nowrap;
   }
-  
-  button.fx-badge:hover {
-   color: var(--text);
-   background: var(--panel);
-  }
-  
-  button.fx-badge.calibrated {
-   color: var(--accent);
-   background: var(--accent-dim);
-   border-color: rgba(76, 141, 255, 0.3);
-  }
-  
-  button.fx-badge.peg-warn {
-   color: var(--trim);
-   background: var(--trim-dim);
-   border-color: rgba(232, 166, 59, 0.35);
-  }
-  
-  .toolbar {
-   display: flex;
-   gap: 8px;
-   margin-bottom: 8px;
-   position: relative;
-  }
-  
+
+  button.fx-badge:hover { color: var(--text); background: var(--panel); }
+  button.fx-badge.calibrated { color: var(--accent); background: var(--accent-dim); border-color: rgba(76, 141, 255, 0.3); }
+  button.fx-badge.peg-warn { color: var(--trim); background: var(--trim-dim); border-color: rgba(232, 166, 59, 0.35); }
+
+  /* Toolbar & Suggestions */
+  .toolbar { display: flex; gap: 8px; margin-bottom: 8px; position: relative; }
+
   input[type="text"] {
    font-family: var(--font-ui);
    padding: 7px 10px;
@@ -265,21 +275,15 @@
    outline: none;
    font-size: 13px;
   }
-  
+
   input[type="text"]:focus {
    border-color: var(--accent);
    box-shadow: 0 0 0 3px var(--accent-dim);
   }
-  
-  input::placeholder {
-   color: var(--muted-2);
-  }
-  
-  .symbol-input {
-   flex: 1;
-   min-width: 0;
-  }
-  
+
+  input::placeholder { color: var(--muted); }
+  .symbol-input { flex: 1; min-width: 0; }
+
   button {
    font-family: var(--font-ui);
    background: var(--accent);
@@ -293,328 +297,10 @@
    white-space: nowrap;
    transition: filter 0.12s ease, opacity 0.12s ease;
   }
-  
-  button:hover:not(:disabled) {
-   filter: brightness(1.1);
-  }
-  
-  button:disabled {
-   opacity: 0.4;
-   cursor: not-allowed;
-  }
-  
-  .table-scroll-wrapper {
-   overflow-x: auto;
-   overflow-y: visible;
-   max-height: none;
-   border: 1px solid var(--border);
-   border-radius: var(--r-md);
-   -webkit-overflow-scrolling: touch;
-  }
-  
-  table {
-   width: 100%;
-   border-collapse: collapse;
-   background: var(--panel);
-   font-size: 11px;
-  }
-  
-  th,
-  td {
-   padding: 6px 7px;
-   text-align: left;
-   white-space: nowrap;
-   font-size: 10.5px;
-  }
-  
-  th.numeric,
-  td.numeric {
-   text-align: right;
-   font-family: var(--font-mono);
-   font-variant-numeric: tabular-nums;
-  }
-  
-  th.center,
-  td.center {
-   text-align: center;
-  }
-  
-  th {
-   background: var(--panel-2);
-   font-weight: 600;
-   font-size: 9px;
-   text-transform: uppercase;
-   letter-spacing: 0.04em;
-   color: var(--muted);
-   position: sticky;
-   top: 0;
-   border-bottom: 1px solid var(--border);
-   padding: 8px 10px;
-  }
-  
-  th.sortable {
-   cursor: pointer;
-   user-select: none;
-  }
-  
-  th.sortable:hover {
-   color: var(--text);
-  }
-  
-  .sort-arrow {
-   margin-left: 4px;
-   color: var(--accent);
-   font-weight: 700;
-  }
-  
-  tbody tr.main-row {
-   border-bottom: 1px solid var(--border);
-   cursor: pointer;
-   transition: background 0.12s ease;
-   scroll-margin-top: 6px;
-  }
-  
-  tbody tr.main-row:hover {
-   background: rgba(255, 255, 255, 0.025);
-  }
-  
-  tbody tr.main-row:last-child {
-   border-bottom: none;
-  }
-  
-  td[data-col="coin"] {
-   overflow: hidden;
-   text-overflow: ellipsis;
-   line-height: 1.15;
-  }
-  .coin-venue-sub {
-   display: block;
-   font-size: 8.5px;
-   font-weight: 600;
-   margin-top: 1px;
-   line-height: 1.1;
-   color: var(--muted);
-   overflow: hidden;
-   text-overflow: ellipsis;
-  }
-  .coin-venue-sub.thin {
-   color: var(--trim);
-  }
-  .venue-picker-row {
-   display: flex;
-   align-items: center;
-   justify-content: flex-start;
-   gap: 6px;
-   flex-wrap: wrap;
-   font-size: 9px;
-   color: var(--muted);
-   width: 100%;
-   margin-top: 3px;
-  }
-  .venue-picker-row .venue-picker-lbl {
-   font-size: 8.5px;
-   font-weight: 700;
-   text-transform: uppercase;
-   letter-spacing: .04em;
-   color: var(--muted-2);
-  }
-  .venue-picker-btns {
-   display: inline-flex;
-   align-items: center;
-   gap: 5px;
-   flex-wrap: wrap;
-  }
-  
-  .coin-name {
-   font-weight: 600;
-   font-size: 10px;
-   overflow: hidden;
-   text-overflow: ellipsis;
-  }
-  
-  .health-dot {
-   width: 6px;
-   height: 6px;
-   border-radius: 50%;
-   display: inline-block;
-   margin-right: 4px;
-   vertical-align: 1px;
-   flex-shrink: 0;
-  }
-  
-  .target-input {
-   width: 82px;
-   text-align: right;
-   padding: 3px 4px;
-   font-size: 10px;
-   font-family: inherit;
-   line-height: normal;
-   box-sizing: border-box;
-   -webkit-text-size-adjust: 100%;
-   text-size-adjust: 100%;
-  }
-  
-  .target-display {
-   display: inline-block;
-   padding: 3px 2px;
-   cursor: pointer;
-   border-bottom: 1px dashed var(--border);
-  }
-  
-  .target-display.target-unset {
-   color: var(--muted-2);
-  }
-  
-  .gain-pos {
-   color: var(--buy);
-   font-weight: 600;
-  }
-  
-  .gain-neg {
-   color: var(--sell);
-   font-weight: 600;
-  }
- .gain-near { color: var(--trim); font-weight: 600; }
-  
-  .gain-na {
-   color: var(--muted-2);
-  }
-  
-  .signal-cell {
-   min-width: 0;
-  }
-  
-  .signal-wrap {
-   display: flex;
-   align-items: center;
-   justify-content: center;
-   gap: 3px;
-  }
-  
-  .empty-row td {
-   text-align: center;
-   color: var(--muted-2);
-   padding: 32px 12px;
-  }
-  
-  .detail-box {
-   padding: 10px;
-   transition: opacity 0.1s ease;
-   touch-action: pan-y;
-  }
-  
-  .detail-box.swipe-out {
-   opacity: 0.3;
-  }
-  
-  .detail-reason {
-   font-size: 11.5px;
-   color: var(--muted);
-   line-height: 1.5;
-   padding-top: 10px;
-   border-top: 1px solid var(--border);
-   overflow-wrap: anywhere;
-  }
-  
-  .detail-remove-btn {
-   display: block;
-   width: 100%;
-   margin-top: 12px;
-   background: var(--sell-dim);
-   color: var(--sell);
-   border: 1px solid rgba(255, 92, 114, 0.25);
-  }
-  
-  .dca-log-row {
-   display: flex;
-   align-items: center;
-   justify-content: space-between;
-   gap: 10px;
-   margin-top: 10px;
-   padding-top: 10px;
-   border-top: 1px solid var(--border);
-   flex-wrap: wrap;
-  }
-  
-  .dca-log-status {
-   font-size: 11px;
-   color: var(--muted-2);
-  }
-  
-  .dca-log-actions {
-   display: flex;
-   gap: 6px;
-   flex-shrink: 0;
-  }
-  
-  .dca-log-btn {
-   background: var(--panel);
-   color: var(--dca);
-   border: 1px solid rgba(34, 193, 217, 0.35);
-   font-size: 11.5px;
-   padding: 6px 12px;
-  }
-  
-  .dca-log-clear-btn {
-   background: transparent;
-   color: var(--muted-2);
-   border: 1px solid var(--border);
-   font-size: 11.5px;
-   padding: 6px 12px;
-  }
-  
-  .chart-toggle-row {
-   display: flex;
-   align-items: center;
-   justify-content: space-between;
-   gap: 10px;
-   margin-top: 10px;
-   padding-top: 10px;
-   border-top: 1px solid var(--border);
-   flex-wrap: wrap;
-  }
-  
-  .chart-toggle-btn {
-   background: var(--panel);
-   color: var(--accent);
-   border: 1px solid rgba(76, 141, 255, 0.3);
-   font-size: 11.5px;
-   padding: 6px 12px;
-  }
-  
-  .chart-external-link {
-   font-size: 11px;
-   color: var(--muted-2);
-   text-decoration: none;
-   white-space: nowrap;
-  }
-  
-  .chart-external-link:hover {
-   color: var(--accent);
-  }
-  
-  .chart-container {
-   display: none;
-   margin-top: 10px;
-   border-radius: var(--r-sm);
-   overflow: hidden;
-   border: 1px solid var(--border);
-   min-height: 60px;
-   max-width: 100%;
-  }
-  
-  .chart-container>div {
-   max-width: 100%;
-   overflow: hidden;
-  }
-  
-  .chart-loading {
-   padding: 24px 12px;
-   text-align: center;
-   font-size: 11.5px;
-   color: var(--muted-2);
-  }
-  
+
+  button:hover:not(:disabled) { filter: brightness(1.1); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
   #suggestBox {
    position: absolute;
    top: calc(100% + 4px);
@@ -629,28 +315,233 @@
    display: none;
    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   }
-  
+
   .suggestion-item {
    padding: 8px 12px;
    cursor: pointer;
    font-size: 12.5px;
    border-bottom: 1px solid var(--border);
   }
-  
-  .suggestion-item:last-child {
-   border-bottom: none;
+
+  .suggestion-item:last-child { border-bottom: none; }
+  .suggestion-item:hover { background: var(--accent-dim); }
+  .suggestion-no-result { padding: 10px 12px; color: var(--muted); font-size: 12px; }
+
+  /* Main Table */
+  .table-scroll-wrapper {
+   overflow-x: auto;
+   overflow-y: visible;
+   max-height: none;
+   border: 1px solid var(--border);
+   border-radius: var(--r-md);
+   -webkit-overflow-scrolling: touch;
   }
-  
-  .suggestion-item:hover {
-   background: var(--accent-dim);
+
+  table {
+   width: 100%;
+   border-collapse: collapse;
+   table-layout: fixed;
+   background: var(--panel);
   }
-  
-  .suggestion-no-result {
+
+  th,
+  td {
+   padding: 5.5px 3px;
+   text-align: left;
+   white-space: nowrap;
+   font-size: 10px;
+  }
+
+  th:first-child,
+  td:first-child { padding-left: 7px; }
+  th:last-child,
+  td:last-child { padding-right: 6px; }
+
+  th {
+   background: var(--panel-2);
+   font-weight: 600;
+   font-size: 9px;
+   text-transform: uppercase;
+   letter-spacing: 0;
+   color: var(--muted);
+   position: sticky;
+   top: 0;
+   border-bottom: 1px solid var(--border);
+   padding: 7px 3px;
+  }
+
+  th.numeric,
+  td.numeric {
+   text-align: right;
+   font-variant-numeric: tabular-nums;
+   font-size: 10px;
+   letter-spacing: 0;
+  }
+
+  th.center,
+  td.center { text-align: center; }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--text); }
+  .sort-arrow { margin-left: 4px; color: var(--accent); font-weight: 700; }
+
+  tbody tr.main-row {
+   border-bottom: 1px solid var(--border);
+   cursor: pointer;
+   transition: background 0.12s ease;
+   scroll-margin-top: 6px;
+  }
+
+  tbody tr.main-row:hover { background: rgba(255, 255, 255, 0.025); }
+  tbody tr.main-row:last-child { border-bottom: none; }
+  tbody tr.main-row.open > td { background: var(--panel-2); }
+  tbody tr.main-row.open .coin-name { color: var(--accent); }
+  tbody tr.main-row.row-unhealthy td:not(.signal-cell) { opacity: 0.48; transition: opacity 0.2s ease; }
+
+  td[data-col="coin"] { overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
+  .coin-name { font-weight: 600; font-size: 10px; overflow: hidden; text-overflow: ellipsis; }
+  .coin-venue-sub {
+   display: block;
+   font-size: 9px;
+   font-weight: 400;
+   margin-top: 1px;
+   line-height: 1.1;
+   color: var(--muted);
+   overflow: hidden;
+   text-overflow: ellipsis;
+  }
+  .coin-venue-sub.thin { color: var(--trim); }
+
+  td.price-cell { line-height: 1.15; }
+  .px-main { display: block; font-size: 10px; font-weight: 600; }
+  .price-change-24h { display: block; font-size: 9px; font-weight: 400; margin-top: 1px; line-height: 1.1; }
+  .price-change-24h em { font-style: normal; color: var(--muted); font-weight: 400; }
+  .price-change-24h.chg-roll { color: var(--muted); }
+
+  .health-dot {
+   width: 6px;
+   height: 6px;
+   border-radius: 50%;
+   display: inline-block;
+   margin-right: 4px;
+   vertical-align: 1px;
+   flex-shrink: 0;
+  }
+
+  .target-cell { cursor: pointer; }
+  .target-display {
+   display: inline-block;
+   font-size: 10px;
+   font-weight: 400;
+   border-bottom: 1px dashed var(--muted);
+   padding: 2px 0 1px;
+   cursor: pointer;
+  }
+  .target-display.target-unset {
+   font-size: 9px;
+   font-weight: 400;
+   border-bottom-color: var(--border);
+   color: var(--muted);
+  }
+  .target-input {
+   width: 100%;
+   min-width: 0;
+   text-align: right;
+   padding: 5px 4px;
+   font-size: 13px;
+   font-family: inherit;
+   line-height: normal;
+   box-sizing: border-box;
+   -webkit-text-size-adjust: 100%;
+   text-size-adjust: 100%;
+  }
+
+  .gain-cell { font-weight: 600; line-height: 1.15; }
+  .gain-pos { color: var(--buy); font-weight: 600; }
+  .gain-neg { color: var(--sell); font-weight: 600; }
+  .gain-near { color: var(--trim); font-weight: 600; }
+  .gain-na { color: var(--muted); }
+
+  .signal-cell { min-width: 0; }
+  .signal-wrap { display: flex; align-items: center; justify-content: center; gap: 3px; }
+  .sig-pill {
+   display: inline-block;
+   padding: 3px 6px;
+   border-radius: 999px;
+   font-weight: 700;
+   font-size: 8.5px;
+   line-height: 1.15;
+   letter-spacing: 0.01em;
+   white-space: nowrap;
+   background: color-mix(in srgb, var(--vc) 24%, transparent);
+   color: #c7d2df;
+   border: 1px solid color-mix(in srgb, var(--vc) 55%, transparent);
+  }
+  .sig-pill.act {
+   background: var(--vc);
+   color: #06101f;
+   border-color: var(--vc);
+   font-weight: 800;
+   box-shadow: 0 0 8px color-mix(in srgb, var(--vc) 32%, transparent);
+  }
+  .sig-pill.na { background: none; border: 0; color: var(--muted); padding: 0; font-weight: 600; }
+  .empty-row td { text-align: center; color: var(--muted); padding: 32px 12px; }
+
+  /* Discover Section */
+  .discover-section {
+   margin-top: 10px;
    padding: 10px 12px;
-   color: var(--muted-2);
+   border-radius: var(--r-md);
+   border: 1px solid var(--border);
+   background: var(--panel);
+  }
+  .discover-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .discover-copy { min-width: 0; }
+  .discover-title { font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .discover-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  #discoverBtn {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 6px;
+   padding: 7px 12px;
+   border-radius: 8px;
+   background: linear-gradient(135deg, rgba(34, 193, 217, 0.14), var(--panel-2));
+   color: var(--dca);
+   border: 1px solid rgba(34, 193, 217, 0.36);
    font-size: 12px;
   }
-  
+  #discoverBtn svg,
+  .data-actions button svg {
+   width: 14px;
+   height: 14px;
+   fill: none;
+   stroke: currentColor;
+   stroke-width: 2;
+   stroke-linecap: round;
+   stroke-linejoin: round;
+   flex-shrink: 0;
+  }
+  #discoverBtn:disabled { color: var(--muted); border-color: var(--border); }
+  .discover-card { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-top: 8px; background: var(--panel); }
+  .discover-card .dc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .discover-card .dc-symbol { font-size: 11px; font-weight: 700; }
+  .discover-card .dc-name { color: var(--muted); font-size: 10.5px; margin-left: 6px; }
+  .discover-card .dc-add { padding: 4px 10px; font-size: 10.5px; border-radius: 6px; }
+  .discover-card .dc-reason { color: var(--muted); font-size: 10.5px; margin-top: 5px; line-height: 1.38; }
+  .discover-card .dc-reason b { color: var(--text); font-weight: 700; }
+  .discover-empty { color: var(--muted); font-size: 11px; padding: 8px 2px; }
+  .discover-more-btn {
+   width: 100%;
+   margin-top: 8px;
+   padding: 7px 12px;
+   border-radius: 8px;
+   background: var(--panel-2);
+   color: var(--dca);
+   border: 1px solid rgba(34, 193, 217, 0.35);
+   font-size: 10.5px;
+  }
+
+  /* Bottom Status Bar & Floating Toasts */
   .activity-log-container {
    position: fixed;
    bottom: 0;
@@ -658,21 +549,39 @@
    width: 100%;
    z-index: 50;
    padding: 9px 14px calc(9px + env(safe-area-inset-bottom, 0px));
-   background: rgba(6, 10, 15, 0.97);
+   background: var(--panel);
    border-top: 1px solid var(--border);
    backdrop-filter: blur(6px);
   }
-  
   .status-line {
    display: flex;
    align-items: center;
    gap: 8px;
-   font-family: var(--font-mono);
-   font-size: 11px;
-   color: var(--muted-2);
+   font-size: 10.5px;
+   color: var(--muted);
    white-space: nowrap;
    overflow: hidden;
   }
+  .status-line.has-log { cursor: pointer; }
+  .status-line .sl-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); flex-shrink: 0; transition: background 0.3s ease, box-shadow 0.3s ease; }
+  .status-line span#statusLineText { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; transition: color 0.3s ease; }
+  .sl-q {
+   flex: none;
+   padding: 1px 6px;
+   border-radius: 999px;
+   font-size: 10px;
+   font-weight: 700;
+   background: var(--accent-dim);
+   color: var(--accent);
+   border: 1px solid rgba(76, 141, 255, 0.3);
+  }
+  .status-line.ok .sl-dot { background: var(--buy); box-shadow: 0 0 6px rgba(47, 213, 118, 0.6); }
+  .status-line.ok span#statusLineText { color: var(--buy); }
+  .status-line.warn .sl-dot { background: var(--trim); box-shadow: 0 0 6px rgba(232, 166, 59, 0.6); }
+  .status-line.warn span#statusLineText { color: var(--trim); }
+  .status-line.error .sl-dot { background: var(--sell); box-shadow: 0 0 6px rgba(255, 92, 114, 0.6); }
+  .status-line.error span#statusLineText { color: var(--sell); }
+  .status-line.ambient span#statusLineText { color: var(--muted); }
 
   .log-toast-stack {
    position: fixed;
@@ -688,981 +597,42 @@
    transform: translateX(-50%);
    pointer-events: none;
   }
-
   .log-toast {
    display: flex;
    align-items: center;
    justify-content: center;
-   gap: 9px;
+   gap: 7px;
    width: fit-content;
    max-width: 100%;
-   padding: 12px 17px;
-   border: 1px solid rgba(255, 255, 255, .08);
-   border-radius: 24px;
-   background: rgba(30, 32, 36, .98);
-   color: #fff;
-   box-shadow: 0 4px 16px rgba(0, 0, 0, .32);
-   font-size: 13px;
-   line-height: 1.4;
+   padding: 8px 12px;
+   border: 1px solid var(--border);
+   border-radius: 10px;
+   background: var(--panel-2);
+   color: var(--text);
+   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+   font-size: 11px;
+   line-height: 1.38;
    overflow-wrap: anywhere;
    opacity: 0;
    transform: translateY(12px);
-   transition: opacity .2s ease, transform .2s ease;
+   transition: opacity 0.2s ease, transform 0.2s ease;
+   pointer-events: auto;
+   cursor: pointer;
   }
-
   .log-toast.show { opacity: 1; transform: translateY(0); }
+  .log-toast.warn { border-color: color-mix(in srgb, var(--trim) 42%, transparent); }
+  .log-toast.error { border-color: color-mix(in srgb, var(--sell) 42%, transparent); }
   .log-toast-icon { flex: none; font-weight: 800; }
   .log-toast.warn .log-toast-icon { color: var(--trim); }
   .log-toast.error .log-toast-icon { color: var(--sell); }
   .log-toast-text { min-width: 0; text-align: left; }
-  @media (prefers-reduced-motion: reduce) {
-   .log-toast { transition: none; }
-  }
-  
-  .status-line .sl-dot {
-   width: 6px;
-   height: 6px;
-   border-radius: 50%;
-   background: var(--muted-2);
-   flex-shrink: 0;
-   transition: background 0.3s ease, box-shadow 0.3s ease;
-  }
-  
-  .status-line span#statusLineText {
-   flex: 1;
-   min-width: 0;
-   overflow: hidden;
-   text-overflow: ellipsis;
-   transition: color 0.3s ease;
-  }
-  
-  .status-line.has-log {
-   cursor: pointer
-  }
-  
-  .sl-q {
-   flex: none;
-   padding: 1px 6px;
-   border-radius: 999px;
-   font-size: 9.5px;
-   font-weight: 700;
-   background: var(--accent-dim);
-   color: var(--accent);
-   border: 1px solid rgba(76, 141, 255, 0.3)
-  }
-  
-  .sl-log-list {
-   display: flex;
-   flex-direction: column;
-   margin-top: 6px
-  }
-  
-  .sl-log-row {
-   display: flex;
-   align-items: flex-start;
-   gap: 8px;
-   padding: 6px 0;
-   border-top: 1px solid var(--border);
-   font-size: 11.5px;
-   line-height: 1.35
-  }
-  
-  .sl-log-row:first-child {
-   border-top: 0
-  }
-  
-  .sl-log-dot {
-   width: 6px;
-   height: 6px;
-   border-radius: 50%;
-   margin-top: 5px;
-   flex-shrink: 0;
-   background: var(--muted-2)
-  }
-  
-  .sl-log-row.ok .sl-log-dot { background: var(--buy) }
-  .sl-log-row.warn .sl-log-dot { background: var(--trim) }
-  .sl-log-row.error .sl-log-dot { background: var(--sell) }
-  
-  .sl-log-t {
-   font-family: var(--font-mono);
-   font-size: 10px;
-   color: var(--muted);
-   white-space: nowrap;
-   margin-top: 1px
-  }
-  
-  .sl-log-m {
-   flex: 1;
-   min-width: 0;
-   color: var(--text);
-   overflow-wrap: anywhere
-  }
-  
-  @keyframes taSpin {
-   to {
-    transform: rotate(360deg);
-   }
-  }
-  
-  .status-line.ok .sl-dot {
-   background: var(--buy);
-   box-shadow: 0 0 6px rgba(47, 213, 118, 0.6);
-  }
-  
-  .status-line.ok span#statusLineText {
-   color: var(--buy);
-  }
-  
-  .status-line.warn .sl-dot {
-   background: var(--trim);
-   box-shadow: 0 0 6px rgba(232, 166, 59, 0.6);
-  }
-  
-  .status-line.warn span#statusLineText {
-   color: var(--trim);
-  }
-  
-  .status-line.error .sl-dot {
-   background: var(--sell);
-   box-shadow: 0 0 6px rgba(255, 92, 114, 0.6);
-  }
-  
-  .status-line.error span#statusLineText {
-   color: var(--sell);
-  }
-  
-  .status-line.ambient span#statusLineText {
-   color: var(--muted-2);
-  }
-  
-  .discover-section {
-   margin-top: 10px;
-   padding: 10px 12px;
-   border-radius: var(--r-md);
-   border: 1px solid var(--border);
-   background: var(--panel);
-  }
-  
-  .discover-head {
-   display: flex;
-   align-items: center;
-   justify-content: space-between;
-   gap: 10px;
-   flex-wrap: wrap;
-  }
-  
-  .discover-copy {
-   min-width: 0;
-  }
-  
-  .discover-title {
-   font-size: 9.5px;
-   font-weight: 700;
-   letter-spacing: 0.06em;
-   text-transform: uppercase;
-   color: var(--muted);
-  }
-  
-  .discover-sub {
-   font-size: 11px;
-   color: var(--muted-2);
-   margin-top: 2px;
-  }
-  
-  #discoverBtn {
-   display: inline-flex;
-   align-items: center;
-   justify-content: center;
-   gap: 6px;
-   padding: 7px 12px;
-   border-radius: 8px;
-   background: linear-gradient(135deg, rgba(34, 193, 217, 0.14), var(--panel-2));
-   color: var(--dca);
-   border: 1px solid rgba(34, 193, 217, 0.36);
-   font-size: 12px;
-  }
-  
-  #discoverBtn svg,
-  .data-actions button svg {
-   width: 14px;
-   height: 14px;
-   fill: none;
-   stroke: currentColor;
-   stroke-width: 2;
-   stroke-linecap: round;
-   stroke-linejoin: round;
-   flex-shrink: 0;
-  }
-  
-  #discoverBtn:disabled {
-   color: var(--muted);
-   border-color: var(--border);
-  }
-  
-  .discover-card {
-   border: 1px solid var(--border);
-   border-radius: 10px;
-   padding: 10px 12px;
-   margin-top: 10px;
-   background: var(--panel);
-  }
-  
-  .discover-card .dc-top {
-   display: flex;
-   justify-content: space-between;
-   align-items: center;
-   gap: 8px;
-  }
-  
-  .discover-card .dc-symbol {
-   font-weight: 700;
-  }
-  
-  .discover-card .dc-name {
-   color: var(--muted);
-   font-size: 12px;
-   margin-left: 6px;
-  }
-  
-  .discover-card .dc-add {
-   padding: 4px 10px;
-   font-size: 13px;
-  }
-  
-  .discover-card .dc-reason {
-   color: var(--muted);
-   font-size: 12px;
-   margin-top: 6px;
-   line-height: 1.4;
-  }
-  
-  .discover-empty {
-   color: var(--muted);
-   font-size: 13px;
-   padding: 10px 2px;
-  }
-  
-  /* ===== v2 layout: compact table, signal chips, redesigned expanded row ===== */
-  :root {
-   --track: #222d3a;
-   --ring: rgba(76, 141, 255, 0.55);
-  }
-  
-  table {
-   table-layout: fixed
-  }
-  
-  th {
-   font-size: 8.5px;
-   letter-spacing: 0;
-   padding: 7px 4px
-  }
-  
-  td {
-   padding: 5px 4px
-  }
-  
-  th:first-child,
-  td:first-child {
-   padding-left: 9px
-  }
-  
-  th:last-child,
-  td:last-child {
-   padding-right: 8px
-  }
-  
-  td.price-cell {
-   line-height: 1.15
-  }
-  
-  .px-main {
-   display: block;
-   font-size: 10px;
-   font-weight: 600
-  }
-  
-  .price-change-24h {
-   display: block;
-   font-size: 8.5px;
-   font-weight: 600;
-   margin-top: 1px;
-   line-height: 1.1
-  }
-  
-  .price-change-24h em {
-   font-style: normal;
-   color: var(--muted-2);
-   font-weight: 500
-  }
-  
-  .price-change-24h.chg-roll {
-   color: var(--muted)
-  }
-  
-  td.numeric {
-   font-size: 10px
-  }
-  
-  .target-cell {
-   cursor: pointer
-  }
-  
-  tbody tr.main-row.row-unhealthy td:not(.signal-cell) {
-   opacity: 0.48;
-   transition: opacity 0.2s ease
-  }
-  .cp-sheet.cp-unhealthy .cp-titles,
-  .cp-sheet.cp-unhealthy #cpMetaText,
-  .cp-sheet.cp-unhealthy .cp-price .px-main > :not(.cp-stale-tag):not(.health-dot),
-  .cp-sheet.cp-unhealthy .cp-price .price-change-24h,
-  .cp-sheet.cp-unhealthy .cp-target,
-  .cp-sheet.cp-unhealthy .cp-body .dx > :not(.dx-acts):not(.chart-container),
-  .cp-sheet.cp-unhealthy .cp-body .detail-reason {
-   opacity: 0.48;
-   transition: opacity 0.2s ease
-  }
-  .cp-stale-tag {
-   margin-left: 6px;
-   font-size: 9.5px;
-   font-weight: 700;
-   color: var(--trim);
-   font-family: var(--font-ui)
-  }
-  
-  .target-display {
-   display: inline-block;
-   font-size: 10px;
-   font-weight: 600;
-   border-bottom: 1px dashed var(--muted-2);
-   padding: 2px 0 1px
-  }
-  
-  .target-display.target-unset {
-   font-size: 9.5px;
-   font-weight: 500;
-   font-family: var(--font-ui);
-   border-bottom-color: var(--border)
-  }
-  
-  .target-input {
-   width: 100%;
-   min-width: 0;
-   font-size: 13px;
-   padding: 5px 4px
-  }
-  
-  .settings-bar {
-   display: flex;
-   align-items: center;
-   justify-content: space-between;
-   gap: 8px;
-   margin-bottom: 8px;
-   padding: 4px 8px;
-   border-radius: 8px;
-   border: 1px solid var(--border);
-   background: rgba(18, 24, 32, 0.42);
-  }
-  
-  .data-group {
-   display: flex;
-   align-items: center;
-   gap: 6px;
-   min-width: 0;
-   flex-shrink: 0;
-  }
-  
-  .data-title {
-   font-size: 9px;
-   font-weight: 600;
-   letter-spacing: 0.05em;
-   text-transform: uppercase;
-   color: var(--muted);
-   white-space: nowrap;
-  }
-  
-  .data-actions {
-   display: flex;
-   align-items: center;
-   gap: 4px;
-   flex-shrink: 0;
-  }
-  
-  .data-actions button {
-   display: inline-flex;
-   align-items: center;
-   justify-content: center;
-   width: 26px;
-   height: 24px;
-   padding: 0;
-   background: transparent;
-   color: var(--muted);
-   border: 1px solid var(--border);
-   border-radius: 6px;
-  }
-  
-  .data-actions button:hover {
-   color: var(--text);
-   background: var(--panel);
-  }
-  
-  .data-actions button.data-clear-btn:hover,
-  .data-actions button.data-clear-btn:active {
-   color: var(--sell);
-   border-color: rgba(255, 92, 114, 0.35);
-   background: var(--sell-dim);
-  }
-  
-  .dlg-textarea {
-   width: 100%;
-   min-height: 68px;
-   padding: 8px;
-   border-radius: 9px;
-   border: 1px solid var(--border);
-   background: var(--panel);
-   color: var(--text);
-   font-family: var(--font-mono);
-   font-size: 11px;
-   resize: vertical;
-   outline: none
-  }
-  
-  .dlg-textarea:focus {
-   border-color: var(--accent);
-   box-shadow: 0 0 0 3px var(--accent-dim)
-  }
-  
-  .gain-cell {
-   font-weight: 600;
-   line-height: 1.15
-  }
-  .cp-vtag {
-   margin-left: 4px;
-   padding: 1px 4px;
-   border-radius: 4px;
-   font-size: 8.5px;
-   font-weight: 700;
-   color: var(--muted);
-   border: 1px solid var(--border);
-   vertical-align: 1px
-  }
-  
-  .sig-pill {
-   display: inline-block;
-   padding: 2px 5px;
-   border-radius: 999px;
-   font-weight: 700;
-   font-size: 9px;
-   letter-spacing: .02em;
-   white-space: nowrap;
-   background: color-mix(in srgb, var(--vc) 24%, transparent);
-   color: #c7d2df;
-   border: 1px solid color-mix(in srgb, var(--vc) 55%, transparent)
-  }
-  
-  .sig-pill.act {
-   background: var(--vc);
-   color: #06101f;
-   border-color: var(--vc);
-   font-weight: 800;
-   box-shadow: 0 0 8px color-mix(in srgb, var(--vc) 32%, transparent)
-  }
-  
-  .sig-pill.na {
-   background: none;
-   border: 0;
-   color: var(--muted-2);
-   padding: 0;
-   font-weight: 600
-  }
-  
-  tbody tr.main-row.open>td {
-   background: var(--panel-2)
-  }
-  
-  tbody tr.main-row.open .coin-name {
-   color: var(--accent)
-  }
-  
-  .detail-box {
-   padding: 0 8px 8px;
-   border-top: 1px dashed rgba(76, 141, 255, 0.35)
-  }
-  
-  .dx {
-   display: flex;
-   flex-direction: column;
-   gap: 7px;
-   padding-top: 7px
-  }
-  
-  .dx .buy {
-   color: var(--buy)
-  }
-  
-  .dx .sell {
-   color: var(--sell)
-  }
-  
-  .dx .muted {
-   color: var(--muted)
-  }
-  
-  .dx-verdict {
-   display: flex;
-   align-items: center;
-   justify-content: space-between;
-   gap: 8px;
-   padding: 5px 9px;
-   border-radius: 8px;
-   background: color-mix(in srgb, var(--vc) 14%, var(--bg));
-   border: 1px solid color-mix(in srgb, var(--vc) 38%, transparent)
-  }
-  
-  .dx-verdict.act {
-   background: color-mix(in srgb, var(--vc) 16%, var(--bg));
-   border-color: color-mix(in srgb, var(--vc) 50%, transparent);
-   border-left: 3px solid var(--vc)
-  }
-  
-  .dx-vp {
-   display: inline-flex;
-   align-items: center;
-   gap: 5px;
-   padding: 2.5px 9px;
-   border-radius: 999px;
-   font-weight: 700;
-   font-size: 10.5px;
-   letter-spacing: .03em;
-   background: color-mix(in srgb, var(--vc) 28%, transparent);
-   color: #d5dfeb;
-   border: 1px solid color-mix(in srgb, var(--vc) 60%, transparent);
-   white-space: nowrap
-  }
-  
-  .dx-verdict.act .dx-vp {
-   background: var(--vc);
-   color: #06101f;
-   border-color: var(--vc);
-   font-weight: 800;
-   box-shadow: 0 0 12px color-mix(in srgb, var(--vc) 38%, transparent)
-  }
-  
-  .dx-vd {
-   width: 7px;
-   height: 7px;
-   border-radius: 50%;
-   background: #c7d2df;
-   box-shadow: 0 0 6px rgba(255, 255, 255, 0.25)
-  }
-  
-  .dx-verdict.act .dx-vd {
-   background: #06101f;
-   box-shadow: none
-  }
-  
-  .dx-vmeta {
-   display: flex;
-   align-items: center;
-   gap: 7px;
-   min-width: 0
-  }
-  
-  .dx-vs {
-   font-family: var(--font-mono);
-   font-size: 10px;
-   color: var(--muted);
-   white-space: nowrap
-  }
-  
-  .dx-vs b {
-   color: var(--text);
-   font-weight: 700
-  }
-  
-  .dx-vbar {
-   width: 48px;
-   height: 5px;
-   border-radius: 3px;
-   background: var(--track);
-   overflow: hidden;
-   flex-shrink: 0
-  }
-  
-  .dx-vbar i {
-   display: block;
-   height: 100%;
-   border-radius: 3px;
-   background: var(--vc)
-  }
-  
-  .dx h3 {
-   margin: 0;
-   font-size: 8.5px;
-   letter-spacing: .06em;
-   text-transform: uppercase;
-   color: var(--muted);
-   font-weight: 700
-  }
 
-  .dx-question-row {
-   display: flex;
-   align-items: baseline;
-   justify-content: space-between;
-   gap: 8px;
-   min-width: 0;
-   margin-bottom: 2px;
-  }
+  @keyframes taSpin { to { transform: rotate(360deg); } }
 
-  .dx-question-row h3 {
-   min-width: 0;
-   flex: 1 1 auto;
-  }
-
-  .dx-question-fill {
-   flex: 0 0 auto;
-   white-space: nowrap;
-   font-family: var(--font-mono);
-   font-size: 9px;
-   color: var(--muted-2);
-   text-align: right;
-  }
-
-  .dx-question-fill b { color: var(--text); font-weight: 700 }
-  .dx-question-fill b.trim { color: var(--trim) }
-
-  .cp-market-line {
-   display: flex;
-   align-items: baseline;
-   flex-wrap: nowrap;
-   gap: 5px;
-   min-width: 0;
-   overflow: hidden;
-   white-space: nowrap;
-   font-family: var(--font-mono);
-   font-size: 8.5px;
-   line-height: 1.25;
-   color: var(--muted-2);
-   padding: 3px 0;
-   border-top: 0;
-   margin-top: 3px;
-  }
-
-  .cp-market-line[hidden] { display: none }
-  .cp-market-line > span { min-width: 0; }
-  .cp-market-line b { color: var(--text); font-weight: 700 }
-  .cp-market-line b.trim { color: var(--trim) }
-  .cp-market-sep { color: var(--muted); flex: 0 0 auto }
-  
-  .dx-gate {
-   display: grid;
-   grid-template-columns: 14px 1fr auto;
-   gap: 7px;
-   align-items: center;
-   padding: 3px 0;
-   border-top: 1px solid var(--border)
-  }
-  
-  .dx-gate:first-of-type {
-   border-top: 0
-  }
-  
-  .dx-ic {
-   width: 14px;
-   height: 14px;
-   border-radius: 50%;
-   display: grid;
-   place-items: center;
-   font-size: 9px;
-   font-weight: 700;
-   color: #06101f
-  }
-  
-  .dx-ic.ok {
-   background: var(--buy)
-  }
-  
-  .dx-ic.no {
-   background: var(--sell)
-  }
-  
-  .dx-ic.na {
-   background: var(--muted)
-  }
-  
-  .dx-l {
-   font-weight: 600;
-   font-size: 10px
-  }
-  
-  .dx-gs {
-   display: block;
-   font-family: var(--font-mono);
-   font-weight: 400;
-   font-size: 8.5px;
-   line-height: 1.22;
-   color: var(--muted);
-   text-align: right
-  }
-  
-  .dx-v {
-   font-family: var(--font-mono);
-   font-size: 10px;
-   text-align: right;
-   white-space: nowrap
-  }
-  
-  .dx-v b.na {
-   color: var(--muted)
-  }
-  
-  .dx-req {
-   color: var(--muted)
-  }
-  
-  .dx-oth {
-   font-size: 9px;
-   color: var(--muted);
-   margin-top: 2px
-  }
-  
-  .dx-blk {
-   padding: 5px 0 4px
-  }
-  
-  .dx-blk+.dx-blk {
-   border-top: 1px solid var(--border)
-  }
-  
-  .dx-blk .dx-rng {
-   margin-top: 0
-  }
-  
-  .dx-rng {
-   display: grid;
-   grid-template-columns: 45px auto 1fr auto;
-   gap: 5px;
-   align-items: center;
-   font-family: var(--font-mono);
-   font-size: 9px;
-   margin-top: 3px;
-   color: var(--muted)
-  }
-  
-  .dx-rng b {
-   font-family: var(--font-ui);
-   font-size: 9.5px;
-   color: var(--text);
-   white-space: nowrap
-  }
-  
-  .dx-bar {
-   position: relative;
-   height: 5px;
-   border-radius: 3px;
-   margin: 0 5px;
-   background: var(--track);
-   --mid: 50%;
-   background: linear-gradient(90deg, color-mix(in srgb, var(--sell) 50%, var(--track)) 0%, color-mix(in srgb, var(--sell) 22%, var(--track)) var(--mid), color-mix(in srgb, var(--buy) 22%, var(--track)) var(--mid), color-mix(in srgb, var(--buy) 50%, var(--track)) 100%)
-  }
-  
-  .dx-bar .m {
-   position: absolute;
-   top: 50%;
-   width: 11px;
-   height: 11px;
-   border-radius: 50%;
-   background: var(--accent);
-   border: 2px solid var(--panel-2);
-   transform: translate(-50%, -50%);
-   box-shadow: 0 0 0 1.5px var(--accent)
-  }
-  
-  .dx-met {
-   display: flex;
-   flex-wrap: wrap;
-   justify-content: space-between;
-   column-gap: 6px;
-   font-family: var(--font-mono);
-   font-size: 9px;
-   line-height: 1.24;
-   color: var(--muted);
-   margin: 1.5px 0 0 50px
-  }
-  
-  .dx-met b {
-   color: var(--text);
-   font-weight: 600
-  }
-  
-  .dx-met .dt {
-   font-style: normal;
-   margin: 0 .25em
-  }
-  
-  @media (max-width:380px) {
-   .dx-met {
-    font-size: 8.5px
-   }
-  }
-  
-  .dx-met div:last-child {
-   text-align: right;
-   margin-left: auto
-  }
-  
-  .dx-grid {
-   display: grid;
-   grid-template-columns: repeat(3, 1fr);
-   gap: 4px
-  }
-  
-  .dx-cell {
-   background: var(--bg);
-   border-radius: 8px;
-   padding: 6px 8px;
-   min-width: 0
-  }
-  
-  .dx-cell .k {
-   font-size: 8.5px;
-   color: var(--muted);
-   white-space: nowrap;
-   overflow: hidden;
-   text-overflow: ellipsis
-  }
-  
-  .dx-cell .n {
-   font-family: var(--font-mono);
-   font-weight: 700;
-   font-size: 10.5px;
-   margin-top: 1px
-  }
-  
-  .dx-cell .s {
-   font-size: 8.5px;
-   color: var(--muted);
-   margin-top: 0;
-   white-space: nowrap;
-   overflow: hidden;
-   text-overflow: ellipsis
-  }
-  
-  .dx-liq {
-   display: flex;
-   flex-wrap: wrap;
-   gap: 2px 8px;
-   font-size: 8.5px;
-   line-height: 1.3;
-   color: var(--muted)
-  }
-  
-  .dx-liq b {
-   color: var(--text);
-   font-weight: 600
-  }
-  .dx-liq b.buy { color: var(--buy); }
-  .dx-liq b.sell { color: var(--sell); }
-  .dx-liq b.trim { color: var(--trim); }
-  .badge-group {
-   display: flex;
-   gap: 6px;
-   min-width: 0;
-   flex: 0 1 auto
-  }
-  
-  .dx-warning {
-   display:flex; align-items:flex-start; gap:6px; box-sizing:border-box; width:100%;
-   padding:6px 8px; margin:5px 0 0; border:1px solid color-mix(in srgb,var(--trim) 38%,transparent);
-   border-radius:6px; background:color-mix(in srgb,var(--trim) 10%,var(--panel));
-   color:var(--trim,#e8a63b); font-size:9.5px; line-height:1.35; font-weight:500;
-  }
-  .dx-warning.is-danger { border-color:color-mix(in srgb,var(--sell) 42%,transparent); background:color-mix(in srgb,var(--sell) 10%,var(--panel)); color:var(--sell); }
-  .dx-warning.is-positive { border-color:color-mix(in srgb,var(--buy) 42%,transparent); background:color-mix(in srgb,var(--buy) 10%,var(--panel)); color:var(--buy); }
-  .dx-warning.is-warning { border-color:color-mix(in srgb,var(--trim) 42%,transparent); background:color-mix(in srgb,var(--trim) 10%,var(--panel)); color:var(--trim); }
-  .dx-warning b { color:var(--text); font-weight:700 }
-  .dx-warning > span:first-child { flex:0 0 auto; font-weight:800 }
-  
-  .dx-cell .n.rsi {
-   color: var(--rsi)
-  }
-  
-  .dx-cell .n.tgt {
-   color: var(--target)
-  }
-  
-  .dx-hint {
-   font-size: 9px;
-   color: var(--muted-2);
-   margin-top: 3px
-  }
-  
-  .dx-acts {
-   display: flex;
-   gap: 6px;
-   align-items: stretch
-  }
-  
-  .dx-acts>* {
-   flex: 1;
-   display: flex;
-   align-items: center;
-   justify-content: center;
-   text-align: center;
-   padding: 6px;
-   border-radius: 8px;
-   border: 1px solid var(--border);
-   font-weight: 600;
-   font-size: 10.5px;
-   background: transparent;
-   margin: 0;
-   width: auto;
-   text-decoration: none;
-   white-space: nowrap
-  }
-  
-  .dx-acts .chart-toggle-btn {
-   color: var(--text)
-  }
-  
-  .dx-acts .chart-external-link {
-   color: var(--text)
-  }
-  
-  .dx-acts .detail-remove-btn {
-   flex: none;
-   padding: 7px 10px;
-   color: var(--sell);
-   background: transparent;
-   border: 1px solid var(--border)
-  }
-  
-  .dx .dca-log-row {
-   margin-top: 0;
-   padding-top: 0;
-   border-top: 0
-  }
-  
-  .dx .dca-log-btn,
-  .dx .dca-log-clear-btn {
-   padding: 4px 10px
-  }
-  
-  .dx .chart-container {
-   margin-top: 0
-  }
-  
-  .activity-log-container {
-   background: var(--panel)
-  }
-  
-  /* ===== Android-style coin popup: bottom sheet on phones, centred dialog on wide screens ===== */
+  /* Coin Popup (Bottom Sheet on Phone, Dialog on Wide Screens) */
   html.cp-locked,
-  body.cp-locked {
-   overflow: hidden
-  }
-  
+  body.cp-locked { overflow: hidden; }
+
   .cp-overlay {
    position: fixed;
    inset: 0;
@@ -1674,22 +644,19 @@
    visibility: hidden;
    pointer-events: none;
    overscroll-behavior: contain;
-   transition: background .22s ease, visibility 0s linear .26s
+   transition: background .22s ease, visibility 0s linear .26s;
   }
-  
   .cp-overlay.open {
    background: rgba(2, 5, 9, .64);
    visibility: visible;
    pointer-events: auto;
-   transition: background .22s ease, visibility 0s
+   transition: background .22s ease, visibility 0s;
   }
-  
   .cp-sheet {
-   --vc: var(--muted-2);
+   --vc: var(--muted);
    position: relative;
    width: 100%;
    max-width: 620px;
-   max-height: 90vh;
    max-height: min(96dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 6px));
    display: flex;
    flex-direction: column;
@@ -1703,23 +670,11 @@
    transition: transform .28s cubic-bezier(.2, .8, .2, 1);
    padding-bottom: env(safe-area-inset-bottom, 0px);
    outline: none;
-   will-change: transform
+   will-change: transform;
   }
-  
-  .cp-overlay.open .cp-sheet {
-   transform: translateY(0)
-  }
-  
-  .cp-grab {
-   flex: none;
-   width: 34px;
-   height: 4px;
-   border-radius: 2px;
-   background: rgba(255, 255, 255, .24);
-   margin: 7px auto 2px;
-   touch-action: none
-  }
-  
+  .cp-overlay.open .cp-sheet { transform: translateY(0); }
+  .cp-grab { flex: none; width: 34px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .24); margin: 7px auto 2px; touch-action: none; }
+
   .cp-header {
    flex: none;
    display: flex;
@@ -1729,58 +684,22 @@
    padding: 2px 10px 8px 14px;
    border-bottom: 1px solid var(--border);
    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--vc) 60%, transparent);
-   touch-action: none
+   touch-action: none;
   }
-  
-  .cp-titles {
-   flex: 1 1 0;
-   min-width: 0;
-   display: flex;
-   align-items: baseline;
-   gap: 7px
-  }
-  
-  .cp-sym {
-   font-size: 16px;
-   font-weight: 700;
-   letter-spacing: -.01em;
-   line-height: 1.15;
-   white-space: nowrap
-  }
-  
-  .cp-name {
-   font-size: 10.5px;
-   color: var(--muted);
-   overflow: hidden;
-   text-overflow: ellipsis;
-   white-space: nowrap;
-   min-width: 0
-  }
-  
-  .cp-rank {
-   font-size: 10px;
-   color: var(--muted);
-   opacity: .75;
-   flex: none;
-   white-space: nowrap
-  }
-  
-  .cp-navs {
-   display: flex;
-   align-items: center;
-   gap: 0;
-   flex: none
-  }
+  .cp-titles { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; gap: 7px; }
+  .cp-sym { font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1.15; white-space: nowrap; }
+  .cp-name { font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .cp-rank { font-size: 10px; color: var(--muted); opacity: .75; flex: none; white-space: nowrap; }
+  .cp-navs { display: flex; align-items: center; gap: 0; flex: none; }
   .cp-venue-pill {
    flex: none;
    display: inline-flex;
    align-items: center;
    justify-content: center;
-   height: 24px;
+   height: 25px;
    padding: 0 8px;
    margin-right: 5px;
    border-radius: 999px;
-   font-family: var(--font-ui);
    font-size: 10px;
    font-weight: 700;
    color: var(--accent);
@@ -1790,40 +709,9 @@
    white-space: nowrap;
    transition: filter 0.12s ease, border-color 0.12s ease;
   }
-  .cp-venue-pill:hover {
-   filter: brightness(1.15);
-   border-color: var(--accent);
-  }
-  .cp-venue-pill:active {
-   transform: scale(0.96);
-  }
-  .cp-bid-line {
-   font-family: var(--font-mono);
-   font-size: 8.5px;
-   color: var(--muted-2);
-   line-height: 1.25;
-   display: flex;
-   flex-wrap: wrap;
-   align-items: baseline;
-   gap: 2px 4px;
-   width: 100%;
-   overflow: hidden;
-  }
-  .cp-bid-line b { font-weight: 700; color: var(--text) }
-  .cp-bid-line b.trim { color: var(--trim) }
-  .cp-bid-line b { font-weight: 700; color: var(--text) }
-  .cp-bid-line b.trim { color: var(--trim) }
-  .cp-bid-depth { color: var(--muted); }
-  .cp-bid-depth b { font-weight: 700; color: var(--text) }
-  
-  .cp-count {
-   min-width: 28px;
-   text-align: center;
-   font-family: var(--font-mono);
-   font-size: 10px;
-   color: var(--muted)
-  }
-  
+  .cp-venue-pill:hover { filter: brightness(1.15); border-color: var(--accent); }
+  .cp-venue-pill:active { transform: scale(0.96); }
+  .cp-count { min-width: 28px; text-align: center; font-size: 10px; color: var(--muted); }
   .cp-icon {
    flex: none;
    width: 28px;
@@ -1834,183 +722,127 @@
    place-items: center;
    background: rgba(255, 255, 255, .06);
    color: var(--text);
-   border: 1px solid var(--border)
+   border: 1px solid var(--border);
   }
-  
-  .cp-icon svg {
-   width: 13.5px;
-   height: 13.5px;
-   fill: none;
-   stroke: currentColor;
-   stroke-width: 2.2;
-   stroke-linecap: round;
-   stroke-linejoin: round
-  }
-  
-  .cp-icon:active:not(:disabled) {
-   background: rgba(255, 255, 255, .14)
-  }
-  
+  .cp-icon svg { width: 13.5px; height: 13.5px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .cp-icon:active:not(:disabled) { background: rgba(255, 255, 255, .14); }
+
   .cp-price {
    flex: 1 0 100%;
    display: flex;
-   align-items: baseline;
+   align-items: flex-end;
    justify-content: space-between;
-   gap: 6px 10px;
-   line-height: 1.25
+   gap: 6px 8px;
+   padding-top: 3px;
+   line-height: 1.25;
   }
-  
-  .cp-price-l {
-   display: inline-flex;
-   align-items: baseline;
-   min-width: 0;
-   flex: 1 1 auto;
-   overflow: hidden;
-  }
-  
-  .cp-price .px-main {
-   display: inline;
-   font-size: 14px;
-   font-weight: 700;
-   white-space: nowrap;
-  }
-  
-  .cp-price .price-change-24h {
-   display: inline;
-   margin: 0 0 0 6px;
-   font-size: 10px;
-   white-space: nowrap;
-  }
+  .cp-price-l { display: inline-flex; align-items: baseline; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+  .cp-price .px-main { display: inline; font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+  .cp-price .price-change-24h { display: inline; margin: 0 0 0 6px; font-size: 10px; font-weight: 600; white-space: nowrap; }
+  .cp-stale-tag { margin-left: 6px; font-size: 9.5px; font-weight: 700; color: var(--trim); }
 
   .cp-ta-footer {
-   flex: 1 0 100%;
-   display: flex;
+   flex: 0 1 auto;
+   min-width: 0;
+   padding: 0;
+   border: 0;
+   background: transparent;
+   display: inline-flex;
    align-items: center;
    justify-content: flex-end;
    gap: 5px;
-   padding: 2px 0 0;
-   border: 0;
-   background: transparent;
   }
-
   .cp-ta-footer span#cpMetaText {
-   font-size: 9px;
-   color: var(--muted-2);
-   font-family: var(--font-ui);
-   white-space: nowrap;
-  }
-  
-  .cp-target {
-   flex: none;
-   max-width: 56%;
-   font-family: var(--font-mono);
-   font-size: 10px;
+   font-size: 9.5px;
    color: var(--muted);
-   white-space: nowrap;
-   text-align: right
-  }
-  
-  .cp-target b {
-   color: var(--text);
-   font-weight: 600
-  }
-  
-  .cp-target .up {
-   color: var(--buy);
-   font-weight: 700
-  }
-  
-  .cp-target .dn {
-   color: var(--sell);
-   font-weight: 700
-  }
- .cp-target .near { color: var(--trim); font-weight: 700; }
-  
-  .cp-subrow {
-   flex: 1 0 100%;
-   display: flex;
-   align-items: center;
-   justify-content: space-between;
-   gap: 8px;
-   font-size: 9px;
-   color: var(--muted-2);
-   line-height: 1.22;
-   margin-top: 2.5px
-  }
-  .cp-guard-banner { display: none; }
-.cp-guard-banner.is-active { display: block; }
-.dx-warning.is-info { border-color: var(--line); background: var(--panel); color: var(--muted); }
-  .cp-guard-banner.is-active {
-   display: flex;
-  }
-  .cp-guard-banner svg {
-   width: 13px;
-   height: 13px;
-   fill: none;
-   stroke: currentColor;
-   stroke-width: 2.2;
-   stroke-linecap: round;
-   stroke-linejoin: round;
-   flex-shrink: 0;
-  }
-  .cp-subrow.r-align {
-   justify-content: flex-end;
-  }
-  .cp-subrow.r-align:empty {
-   display: none;
-  }
-  .cp-liq-line {
-   font-family: var(--font-mono);
    min-width: 0;
    overflow: hidden;
    text-overflow: ellipsis;
    white-space: nowrap;
   }
-  .cp-liq-line b { font-weight: 700; color: var(--text) }
-  .cp-liq-line b.trim { color: var(--trim) }
-  .cp-bid-line {
-   font-family: var(--font-mono);
-   min-width: 0;
-   overflow: hidden;
-   text-overflow: ellipsis;
-   white-space: nowrap
-  }
-  .cp-bid-line b { font-weight: 700; color: var(--text) }
-  .cp-bid-line b.trim { color: var(--trim) }
   .cp-ta-btn {
    flex: none;
    display: inline-flex;
    align-items: center;
    gap: 3px;
-   padding: 1.5px 6px;
+   padding: 2px 6.5px;
    border-radius: 999px;
    background: transparent;
    color: var(--accent);
    border: 1px solid rgba(76, 141, 255, 0.3);
-   font-size: 9px;
+   font-size: 10px;
    font-weight: 600;
    touch-action: manipulation;
    line-height: 1;
   }
-  
-  .cp-ta-btn svg {
-   width: 9px;
-   height: 9px;
-   fill: none;
-   stroke: currentColor;
-   stroke-width: 2.2;
-   stroke-linecap: round;
-   stroke-linejoin: round
+  .cp-ta-btn svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .cp-ta-btn.spinning { opacity: 0.75; }
+  .cp-ta-btn.spinning svg { animation: taSpin 0.9s linear infinite; }
+
+  /* Popup Subheader */
+  .cp-subheader {
+   flex: none;
+   display: flex;
+   flex-direction: column;
+   gap: 3.5px;
+   padding: 7px 12px;
+   border-bottom: 1px solid var(--border);
+   background: rgba(11, 15, 20, 0.35);
   }
-  
-  .cp-ta-btn.spinning {
-   opacity: 0.75
+  .cp-subheader[hidden] { display: none; }
+  .cp-subheader > .cp-target,
+  .cp-subheader > .cp-market-line,
+  .cp-subheader > .cp-fill-line {
+   display: block;
+   flex: none;
+   width: 100%;
+   max-width: none;
+   margin-top: 0;
+   padding: 0 0 0 12px;
+   text-indent: -12px;
+   text-align: left;
+   white-space: normal;
+   font-size: 10.5px;
+   line-height: 1.35;
+   color: var(--muted);
   }
-  
-  .cp-ta-btn.spinning svg {
-   animation: taSpin 0.9s linear infinite
+  .cp-subheader > .cp-target b,
+  .cp-subheader > .cp-target .up,
+  .cp-subheader > .cp-target .dn,
+  .cp-subheader > .cp-target .near,
+  .cp-subheader > .cp-market-line b,
+  .cp-subheader > .cp-fill-line b { font-weight: 700; }
+  .cp-subheader > .cp-target b,
+  .cp-subheader > .cp-market-line b,
+  .cp-subheader > .cp-fill-line b { color: var(--text); }
+  .cp-subheader > .cp-target .up,
+  .cp-subheader > .cp-target b.buy { color: var(--buy); }
+  .cp-subheader > .cp-target .dn,
+  .cp-subheader > .cp-target b.sell { color: var(--sell); }
+  .cp-subheader > .cp-target .near,
+  .cp-subheader > .cp-target b.trim,
+  .cp-subheader > .cp-target .trim,
+  .cp-subheader > .cp-market-line b.trim,
+  .cp-subheader > .cp-fill-line b.trim { color: var(--trim); }
+  .cp-subheader > .cp-fill-line b.fill-active {
+   text-decoration: underline;
+   text-underline-offset: 2px;
+   text-decoration-thickness: 1.5px;
   }
-  
+  .cp-subheader .cp-market-sep { margin: 0 4px; }
+
+  .cp-sheet.cp-unhealthy .cp-titles,
+  .cp-sheet.cp-unhealthy #cpMetaText,
+  .cp-sheet.cp-unhealthy .cp-price .px-main > :not(.cp-stale-tag):not(.health-dot),
+  .cp-sheet.cp-unhealthy .cp-price .price-change-24h,
+  .cp-sheet.cp-unhealthy .cp-subheader > *,
+  .cp-sheet.cp-unhealthy .cp-body .dx > :not(.dx-acts):not(.chart-container),
+  .cp-sheet.cp-unhealthy .cp-body .detail-reason {
+   opacity: 0.48;
+   transition: opacity 0.2s ease;
+  }
+
+  /* Popup Body & Detail Sheet (.dx) */
   .cp-body {
    flex: 1 1 auto;
    min-height: 0;
@@ -2018,611 +850,57 @@
    overflow-x: hidden;
    overscroll-behavior: contain;
    -webkit-overflow-scrolling: touch;
-   padding-bottom: 6px
+   padding-bottom: 6px;
   }
-  
-  .coin-popup:focus {
-   outline: none
-  }
-  
+  .coin-popup:focus { outline: none; }
   .coin-popup button:focus-visible,
-  .coin-popup a:focus-visible {
-   outline: 2px solid var(--ring);
-   outline-offset: 2px
-  }
-  
-  /* content keeps the original compact .dx sizes; only layout glue is adjusted for the popup */
-  .coin-popup .detail-box {
-   padding: 0 12px 4px;
-   border-top: 0;
-   touch-action: auto;
-   white-space: normal
-  }
-  
-  .coin-popup .detail-box.cp-fresh {
-   animation: cpFresh .18s ease-out
-  }
-  
-  @keyframes cpFresh {
-   from {
-    opacity: 0;
-    transform: translateY(6px)
-   }
-   
-   to {
-    opacity: 1;
-    transform: none
-   }
-  }
-  
-  .coin-popup .detail-reason {
-   border-top: 0;
-   padding-top: 10px
-  }
-  
-  .coin-popup .dx {
-   padding-top: 9px
-  }
-  
-  .coin-popup .dx>:not(.chart-container) {
-   touch-action: pan-y
-  }
-  
-  .coin-popup .dx-gate {
-   grid-template-columns: 14px minmax(0, 1fr) fit-content(64%)
-  }
+  .coin-popup a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
-  .coin-popup .dx-question-row + .dx-gate {
-   border-top: 0
-  }
-  
-  .coin-popup .dx-v {
-   white-space: normal;
-   min-width: 0
-  }
-  
-  .coin-popup .dx-v b {
-   white-space: nowrap
-  }
-  
-  .coin-popup .dx-gs {
-   white-space: normal;
-   overflow-wrap: anywhere
-  }
-  
-  .coin-popup .dx .dca-log-btn,
-  .coin-popup .dx .dca-log-clear-btn {
-   padding: 6px 12px;
-   min-height: 30px
-  }
-  
-  .coin-popup .dx-acts {
-   flex-wrap: wrap
-  }
-  
-  .coin-popup .dx-acts>* {
-   flex: 1 1 auto;
-   min-height: 34px
-  }
-  
-  .coin-popup .dx-acts .detail-remove-btn {
-   flex: 0 0 auto
-  }
-  
-  .coin-popup .chart-toggle-row {
-   margin-top: 10px
-  }
-  
-  /* compact popup: tighter vertical rhythm so the whole card fits on a phone without scrolling */
-  .coin-popup .dx {
-   gap: 6px;
-   padding-top: 6px
-  }
-  
-  .coin-popup .dx-grid {
-   gap: 5px
-  }
-  
-  .coin-popup .detail-reason {
-   padding-top: 6px
-  }
-  
-  .coin-popup .dx-gate {
-   padding: 2.5px 0;
-   gap: 5px
-  }
-  
-  .coin-popup .dx-oth {
-   margin-top: 2px
-  }
-  
-  .coin-popup .dx-blk {
-   padding: 3px 0 2.5px
-  }
-  
-  .coin-popup .dx-met {
-   margin-top: 1.5px
-  }
-  
-  .coin-popup .dx-cell {
-   padding: 5px 8px;
-   border: 1px solid var(--border);
-   display: flex;
-   flex-direction: column;
-   justify-content: center;
-  }
-  .dx-cell.dx-cell-split {
-   display: flex;
-   flex-direction: column;
-   justify-content: space-around;
-   gap: 2px;
-  }
-  .dx-split-row {
-   display: flex;
-   align-items: baseline;
-   justify-content: space-between;
-   gap: 4px;
-   width: 100%;
-  }
-  .dx-split-row .k {
-   font-size: 8.5px;
-   font-weight: 700;
-   color: var(--muted);
-   text-transform: uppercase;
-   letter-spacing: .03em;
-  }
-  .dx-split-row .n {
-   font-family: var(--font-mono);
-   font-size: 11px;
-   font-weight: 700;
-   line-height: 1.15;
-  }
-  .dx-cell .s b { font-family: var(--font-mono); font-weight: 600; }
-  .dx-cell.dca-pill-btn {
-   width: 100%;
-   text-align: left;
-   background: var(--bg);
-   color: var(--text);
-   border: 1px solid color-mix(in srgb, var(--dca) 28%, var(--border));
-   border-radius: 8px;
-   font-weight: 400;
-   cursor: pointer;
-   transition: border-color 0.12s ease;
-  }
-  .dx-cell.dca-pill-btn:hover {
-   border-color: color-mix(in srgb, var(--dca) 60%, transparent);
-   filter: none;
-  }
-  .dx-cell.dca-pill-btn .n.muted {
-   color: var(--muted);
-   font-weight: 500;
-  }
-  .dca-pill-k {
-   display: flex;
-   align-items: center;
-   justify-content: space-between;
-   gap: 4px;
-   width: 100%;
-  }
-  .dca-pill-chev {
-   color: var(--dca);
-   font-size: 11px;
-   line-height: 1;
-   font-weight: 700;
-  }
-  .dx-cell.dx-rsi {
-   border-color: color-mix(in srgb, var(--rsi) 42%, transparent);
-   background: color-mix(in srgb, var(--rsi) 8%, var(--bg));
-  }
-  .dx-cell.dx-rsi .k {
-   color: color-mix(in srgb, var(--rsi) 72%, var(--text));
-   font-weight: 600;
-  }
-  .dx-cell.dx-rsi .n {
-   font-size: 12.5px;
-   line-height: 1.15;
-  }
-  .dx-cell.dx-rsi.is-os {
-   border-color: color-mix(in srgb, var(--buy) 55%, transparent);
-   background: color-mix(in srgb, var(--buy) 9%, var(--bg));
-  }
-  .dx-cell.dx-rsi.is-os .k { color: var(--buy); }
-  .dx-cell.dx-rsi.is-ob {
-   border-color: color-mix(in srgb, var(--sell) 55%, transparent);
-   background: color-mix(in srgb, var(--sell) 9%, var(--bg));
-  }
-  .dx-cell.dx-rsi.is-ob .k { color: var(--sell); }
-  .dca-mgr-card { margin-top: 10px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
-  .dca-mgr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .dca-mgr-k { font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-  .dca-mgr-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
-  .dca-mgr-badge.buy { color: var(--buy); background: var(--buy-dim); border-color: rgba(47, 213, 118, 0.28); }
-  .dca-mgr-badge.dca { color: var(--dca); background: rgba(34, 193, 217, 0.12); border-color: rgba(34, 193, 217, 0.3); }
-  .dca-mgr-main { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text); margin-top: 4px; line-height: 1.25; }
-  .dca-mgr-sub { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
-  .dca-mgr-sub b { font-family: var(--font-mono); color: var(--text); font-weight: 600; }
-  .dca-mgr-bar { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 6px; }
-  .dca-mgr-bar .lbl { font-size: 9.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-  .dca-clear-link { background: transparent; border: 1px solid var(--border); padding: 2px 9px; font-size: 10.5px; font-weight: 600; color: var(--muted); border-radius: 999px; width: auto; min-height: 24px; }
-  .dca-clear-link:hover { color: var(--sell); border-color: rgba(255, 92, 114, 0.4); filter: none; }
-  .dca-mgr-list { max-height: 224px; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--border); }
-  .dca-mgr-row { display: grid; grid-template-columns: 52px auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
-  .dca-mgr-row:last-child { border-bottom: 0; }
-  .dca-mgr-date { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
-  .dca-mgr-px { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--text); }
-  .dca-mgr-vp { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); text-align: right; overflow: hidden; text-overflow: ellipsis; }
-  .dca-mgr-vp.buy { color: var(--buy); font-weight: 600; }
-  .dca-mgr-vp.sell { color: var(--sell); font-weight: 600; }
-  .dca-hist-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-  .dca-edit-btn, .dca-del-btn {
-   flex: none;
-   display: inline-flex;
-   align-items: center;
-   justify-content: center;
-   width: 26px;
-   height: 26px;
-   padding: 0;
-   border-radius: 50%;
-   background: transparent;
-   color: var(--muted);
-   border: 1px solid var(--border);
-   font-size: 10.5px;
-   line-height: 1;
-  }
-  .dca-edit-btn:hover { color: var(--accent); border-color: rgba(76, 141, 255, 0.45); filter: none; }
-  .dca-del-btn:hover { color: var(--sell); border-color: rgba(255, 92, 114, 0.45); filter: none; }
-  .dca-mgr-empty { margin-top: 10px; padding: 14px 12px; text-align: center; background: var(--panel); border: 1px dashed var(--border); border-radius: 9px; }
-  .dca-mgr-empty b { display: block; font-size: 12.5px; color: var(--text); margin-bottom: 3px; }
-  .dca-mgr-empty span { display: block; font-size: 10.5px; color: var(--muted); line-height: 1.4; }
-  @media (min-width:700px),
-  (max-height:520px) and (min-width:560px) {
-   .cp-overlay {
-    align-items: center
-   }
-   
-   .cp-sheet {
-    max-height: calc(100vh - 32px);
-    max-height: calc(100dvh - 32px);
-    border-radius: 20px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 0;
-    transform: translateY(14px) scale(.98);
-    opacity: 0;
-    transition: transform .2s ease, opacity .2s ease
-   }
-   
-   .cp-overlay.open .cp-sheet {
-    transform: none;
-    opacity: 1
-   }
-   
-   .cp-grab {
-    display: none
-   }
-   
-   .cp-header {
-    padding-top: 10px
-   }
-  }
-  
-  /* ===== In-app dialog (DCA entry + confirmations) — replaces browser prompt()/confirm() ===== */
-  .dlg-overlay {
-   position: fixed;
-   inset: 0;
-   z-index: 120;
-   display: flex;
-   align-items: center;
-   justify-content: center;
-   padding: 8px 12px;
-   background: rgba(2, 5, 9, 0);
-   visibility: hidden;
-   pointer-events: none;
-   overscroll-behavior: contain;
-   transition: background .18s ease, visibility 0s linear .2s
-  }
-  
-  .dlg-overlay.open {
-   background: rgba(2, 5, 9, .74);
-   visibility: visible;
-   pointer-events: auto;
-   transition: background .18s ease, visibility 0s
-  }
-  
-  .dlg {
-   width: 100%;
-   max-width: 360px;
-   max-height: calc(100dvh - 16px);
-   display: flex;
-   flex-direction: column;
-   background: var(--panel-2);
-   border: 1px solid var(--border);
-   border-radius: 14px;
-   box-shadow: 0 18px 48px rgba(0, 0, 0, .65);
-   padding: 12px 14px;
-   outline: none;
-   opacity: 0;
-   transform: translateY(8px) scale(.98);
-   transition: transform .18s ease, opacity .18s ease;
-   white-space: normal
-  }
-  
-  .dlg-overlay.open .dlg {
-   opacity: 1;
-   transform: none
-  }
-  
-  .dlg [hidden] {
-   display: none !important
-  }
-  
-  .dlg-head {
-   flex: none;
-   padding-bottom: 8px;
-   border-bottom: 1px solid var(--border)
-  }
-  
-  .dlg-body {
-   flex: 1 1 auto;
-   min-height: 0;
-   overflow-y: auto;
-   overscroll-behavior: contain
-  }
-  
-  .dlg-title {
-   font-size: 14px;
-   font-weight: 700;
-   letter-spacing: -.01em;
-   line-height: 1.25
-  }
-  
-  .dlg-sub {
-   font-size: 10.5px;
-   color: var(--muted);
-   margin-top: 2px;
-   font-family: var(--font-mono)
-  }
-  
-  .dlg-field {
-   margin-top: 10px
-  }
-  
-  .dlg-label {
-   display: block;
-   font-size: 9.5px;
-   font-weight: 600;
-   letter-spacing: .04em;
-   text-transform: uppercase;
-   color: var(--muted);
-   margin-bottom: 4px
-  }
-  
-  .dlg-input {
-   display: flex;
-   align-items: center;
-   gap: 6px;
-   height: 36px;
-   padding: 0 10px;
-   background: var(--panel);
-   border: 1px solid var(--border);
-   border-radius: 9px;
-   transition: border-color .12s, box-shadow .12s
-  }
-  
-  .dlg-input:focus-within {
-   border-color: var(--accent);
-   box-shadow: 0 0 0 2.5px var(--accent-dim)
-  }
-  
-  .dlg-input.invalid {
-   border-color: var(--sell);
-   box-shadow: 0 0 0 2.5px var(--sell-dim)
-  }
-  
-  .dlg-prefix {
-   color: var(--muted);
-   font-family: var(--font-mono);
-   font-size: 13px
-  }
-  
-  .dlg-input input {
-   flex: 1;
-   min-width: 0;
-   height: 100%;
-   padding: 0;
-   margin: 0;
-   border: 0;
-   border-radius: 0;
-   background: transparent;
-   box-shadow: none;
-   outline: none;
-   color: var(--text);
-   font-family: var(--font-mono);
-   font-size: 14px;
-   color-scheme: dark
-  }
-  
-  .dlg-input input:focus {
-   box-shadow: none;
-   border: 0
-  }
-  
-  .dlg-input input[type="date"] {
-   font-family: var(--font-ui);
-   font-size: 13px
-  }
-  
-  .dlg-file {
-   width: 100%;
-   padding: 6px 8px;
-   border-radius: 9px;
-   border: 1px solid var(--border);
-   background: var(--panel);
-   color: var(--text);
-   font-size: 11.5px
-  }
-  
-  .dlg-hint {
-   margin-top: 4px;
-   font-size: 10px;
-   color: var(--muted);
-   font-family: var(--font-mono)
-  }
-  
-  .dlg-hint:empty {
-   display: none
-  }
-  
-  .dlg-err {
-   font-size: 10.5px;
-   color: var(--sell);
-   margin-top: 4px
-  }
-  
-  .dlg-err:empty {
-   display: none
-  }
-  
-  .dlg-chips {
-   display: flex;
-   flex-wrap: wrap;
-   gap: 5px;
-   margin-top: 6px
-  }
-  
-  .dlg-chip {
-   background: transparent;
-   color: var(--muted);
-   border: 1px solid var(--border);
-   padding: 3px 9px;
-   border-radius: 999px;
-   font-size: 10.5px;
-   font-weight: 600;
-   min-height: 26px
-  }
-  
-  .dlg-chip.on {
-   color: var(--accent);
-   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-   background: var(--accent-dim)
-  }
-  
-  .fx-card { border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; background: var(--panel-2); }
-  .fx-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .fx-big { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--text); }
-  .fx-pill { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); white-space: nowrap; }
-  .fx-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--border); font-size: 12px; }
-  .fx-k { color: var(--muted); flex: none; }
-  .fx-v { text-align: right; color: var(--text); word-break: break-word; }
-  .fx-sub { color: var(--muted); font-size: 11px; }
-  .fx-bad { color: var(--sell); }
-  .dlg-note {
-   margin: 9px 0 0;
-   font-size: 10px;
-   line-height: 1.35;
-   color: var(--muted-2)
-  }
-  
-  .dlg-msg {
-   margin: 10px 0 0;
-   font-size: 12px;
-   line-height: 1.45;
-   color: var(--muted)
-  }
-  
-  .dlg-actions {
-   flex: none;
-   display: flex;
-   gap: 8px;
-   margin-top: 12px
-  }
-  
-  .dlg-btn {
-   flex: 1 1 0;
-   min-height: 36px;
-   padding: 6px 12px;
-   border-radius: 9px;
-   font-size: 12.5px
-  }
-  
-  .dlg-cancel {
-   background: transparent;
-   color: var(--text);
-   border: 1px solid var(--border)
-  }
-  
-  .dlg-ok.danger {
-   background: var(--sell-dim);
-   color: var(--sell);
-   border: 1px solid color-mix(in srgb, var(--sell) 45%, transparent)
-  }
-  
-  .dlg button:focus-visible {
-   outline: 2px solid var(--ring, var(--accent));
-   outline-offset: 2px
-  }
-  
-  @media (max-height:540px) {
-   .dlg-overlay {
-    align-items: flex-start;
-    padding-top: 8px
-   }
-  }
-  
-  /* short screens: sit at the top so the keyboard can't cover it */
-  @media (prefers-reduced-motion:reduce) {
-   
-   .cp-overlay,
-   .cp-sheet,
-   .dlg-overlay,
-   .dlg {
-    transition: none !important
-   }
-   
-   .coin-popup .detail-box.cp-fresh {
-    animation: none
-   }
-  }
-  /* PATCH_VHURDLE_SIGINFO_V5 */
+  .detail-box { padding: 0 12px 4px; touch-action: pan-y; white-space: normal; transition: opacity 0.1s ease; }
+  .detail-box.swipe-out { opacity: 0.3; }
+  .coin-popup .detail-box.cp-fresh { animation: cpFresh .18s ease-out; }
+  @keyframes cpFresh {
+   from { opacity: 0; transform: translateY(6px); }
+   to { opacity: 1; transform: none; }
+  }
+  .detail-reason { font-size: 10.5px; color: var(--muted); line-height: 1.38; padding-top: 6px; overflow-wrap: anywhere; }
+
+  .dx { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
+  .dx > :not(.chart-container) { touch-action: pan-y; }
+  .dx .buy { color: var(--buy); }
+  .dx .sell { color: var(--sell); }
+  .dx .muted { color: var(--muted); }
+
+  /* Verdict bar */
   .dx-verdict {
    display: grid;
    grid-template-columns: 1fr auto;
    align-items: stretch;
    gap: 0;
-   padding: 7px 10px;
+   padding: 8px 10px;
    border-radius: 9px;
    background: linear-gradient(135deg, color-mix(in srgb, var(--vc) 24%, var(--panel)) 0%, color-mix(in srgb, var(--vc) 12%, var(--bg)) 100%);
    border: 1px solid color-mix(in srgb, var(--vc) 52%, transparent);
    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--vc) 18%, transparent);
   }
-  .dx-verdict.has-h {
-   grid-template-columns: auto minmax(0, 1fr) auto;
-  }
+  .dx-verdict.has-h { grid-template-columns: auto minmax(0, 1fr) auto; }
   .dx-verdict.act {
    background: linear-gradient(135deg, color-mix(in srgb, var(--vc) 30%, var(--panel)) 0%, color-mix(in srgb, var(--vc) 15%, var(--bg)) 100%);
    border: 1px solid color-mix(in srgb, var(--vc) 68%, transparent);
    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--vc) 24%, transparent), 0 0 14px color-mix(in srgb, var(--vc) 15%, transparent);
   }
-  .dx-vsig {
-   display: flex;
-   align-items: center;
-   gap: 6px;
-   padding-right: 9px;
-   min-width: 0;
-  }
+  .dx-vsig { display: flex; align-items: center; gap: 6px; padding-right: 9px; min-width: 0; }
   .dx-vd {
-   width: 7px;
-   height: 7px;
+   width: 7.5px;
+   height: 7.5px;
    border-radius: 50%;
    background: var(--vc);
    box-shadow: 0 0 8px color-mix(in srgb, var(--vc) 75%, transparent);
    flex-shrink: 0;
   }
-  .dx-verdict.act .dx-vd {
-   background: var(--vc);
-   box-shadow: 0 0 9px var(--vc);
-  }
+  .dx-verdict.act .dx-vd { box-shadow: 0 0 9px var(--vc); }
   .dx-vname {
-   font-size: 11.5px;
+   font-size: 12.5px;
    font-weight: 800;
    letter-spacing: 0.025em;
    line-height: 1.15;
@@ -2643,31 +921,21 @@
    gap: 3px;
    min-width: 0;
    max-width: 100%;
-   font-family: var(--font-mono);
-   font-size: 9.5px;
+   font-size: 11px;
    line-height: 1.15;
    color: var(--muted);
    white-space: nowrap;
   }
-  .dx-hlbl {
-   font-family: var(--font-ui);
-   font-size: 9.5px;
-   line-height: 1.15;
-   color: var(--muted);
-   flex-shrink: 0;
-  }
-  .dx-vhwrap b {
-   font-weight: 700;
-   line-height: 1.15;
-   flex-shrink: 0;
-  }
+  .dx-hlbl { font-size: 11px; line-height: 1.15; color: var(--muted); flex-shrink: 0; }
+  .dx-vhwrap b { font-weight: 700; line-height: 1.15; flex-shrink: 0; }
   .dx-vhwrap b.buy { color: var(--buy); }
   .dx-vhwrap b.sell { color: var(--sell); }
   .dx-hpx {
    min-width: 0;
    overflow: hidden;
    text-overflow: ellipsis;
-   color: color-mix(in srgb, var(--text) 78%, transparent);
+   color: var(--text);
+   font-weight: 700;
    line-height: 1.15;
   }
   .dx-vmeta {
@@ -2682,81 +950,413 @@
    display: inline-flex;
    align-items: baseline;
    gap: 3px;
-   font-size: 9.5px;
+   font-size: 11px;
    line-height: 1.15;
+   color: var(--muted);
+   white-space: nowrap;
   }
-  .dx-vbar {
-   width: 42px;
-   height: 5px;
-   background: rgba(255, 255, 255, 0.1);
-  }
-  .dx-verdict.has-h .dx-vbar {
-   width: 28px;
-  }
-  .dx-vbar i {
-   box-shadow: 0 0 6px color-mix(in srgb, var(--vc) 50%, transparent);
-  }
+  .dx-vs b { color: var(--text); font-weight: 700; }
+  .dx-vbar { width: 42px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); overflow: hidden; flex-shrink: 0; }
+  .dx-verdict.has-h .dx-vbar { width: 28px; }
+  .dx-vbar i { display: block; height: 100%; border-radius: 3px; background: var(--vc); box-shadow: 0 0 6px color-mix(in srgb, var(--vc) 50%, transparent); }
+
   @media (max-width: 390px) {
-   .dx-verdict { padding: 7px 8px; }
+   .dx-verdict { padding: 8px; }
    .dx-vsig { padding-right: 7px; gap: 5px; }
-   .dx-vname { font-size: 11px; }
    .dx-vhurdle { padding: 0 7px; }
-   .dx-vhwrap, .dx-hlbl { font-size: 9px; }
    .dx-vmeta { padding-left: 7px; gap: 5px; }
-   .dx-vs { font-size: 9px; }
    .dx-verdict.has-h .dx-vbar { width: 22px; }
   }
-  .sig-th-wrap {
-   display: inline-flex;
-   align-items: center;
-   justify-content: center;
-   gap: 3px;
-   vertical-align: middle;
+
+  /* Gate rows */
+  .dx h3 { margin: 0; font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .dx-question-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; margin-bottom: 2px; }
+  .dx-question-row h3 { min-width: 0; flex: 1 1 auto; }
+  .dx-gate { display: grid; grid-template-columns: 14px minmax(0, 1fr) fit-content(64%); gap: 5px; align-items: center; padding: 2.5px 0; border-top: 1px solid var(--border); }
+  .dx-question-row + .dx-gate { border-top: 0; }
+  .dx-ic { width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; font-weight: 700; color: #06101f; }
+  .dx-ic.ok { background: var(--buy); }
+  .dx-ic.no { background: var(--sell); }
+  .dx-ic.na { background: var(--muted); }
+  .dx-l { font-weight: 400; font-size: 10.5px; }
+  .dx-v { font-size: 10.5px; text-align: right; white-space: normal; min-width: 0; }
+  .dx-v b { white-space: nowrap; }
+  .dx-val { font-weight: 400; }
+  .dx-val.na { color: var(--muted); }
+  .dx-val b { font-weight: 700; }
+  .dx-req { color: var(--muted); }
+  .dx-gs { display: block; font-weight: 400; font-size: 9.5px; line-height: 1.22; color: var(--muted); text-align: right; white-space: normal; overflow-wrap: anywhere; }
+  .dx-req b,
+  .dx-gs b { font-weight: 700; color: color-mix(in srgb, var(--text) 88%, transparent); }
+
+  /* Price position sliders */
+  .dx-blk { padding: 3px 0 2.5px; }
+  .dx-blk + .dx-blk { border-top: 1px solid var(--border); }
+  .dx-rng { display: grid; grid-template-columns: 52px auto 1fr auto; gap: 5px; align-items: center; font-size: 9.5px; margin-top: 0; color: var(--muted); }
+  .dx-rng b { font-size: 9.5px; font-weight: 400; color: var(--text); white-space: nowrap; }
+  .dx-rng > span { font-weight: 400; color: var(--muted); }
+  .dx-bar {
+   position: relative;
+   height: 5px;
+   border-radius: 3px;
+   margin: 0 5px;
+   background: linear-gradient(90deg, color-mix(in srgb, var(--sell) 50%, var(--track)) 0%, color-mix(in srgb, var(--sell) 22%, var(--track)) var(--mid, 50%), color-mix(in srgb, var(--buy) 22%, var(--track)) var(--mid, 50%), color-mix(in srgb, var(--buy) 50%, var(--track)) 100%);
   }
-  .sig-info-btn {
-   display: inline-flex;
-   align-items: center;
-   justify-content: center;
-   width: 14px;
-   height: 14px;
-   padding: 0;
+  .dx-bar .m {
+   position: absolute;
+   top: 50%;
+   width: 11px;
+   height: 11px;
    border-radius: 50%;
-   background: transparent;
+   background: var(--accent);
+   border: 2px solid var(--panel-2);
+   transform: translate(-50%, -50%);
+   box-shadow: 0 0 0 1.5px var(--accent);
+  }
+  .dx-met {
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: space-between;
+   column-gap: 6px;
+   font-size: 9.5px;
+   line-height: 1.24;
    color: var(--muted);
+   margin: 1.5px 0 0 57px;
+  }
+  .dx-met b { color: var(--text); font-weight: 700; }
+  .dx-met .dt { font-style: normal; margin: 0 .25em; }
+  .dx-met div:last-child { text-align: right; margin-left: auto; }
+
+  /* 6 Grid Tiles */
+  .dx-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .dx-cell {
+   background: var(--bg);
    border: 1px solid var(--border);
-   flex-shrink: 0;
-   vertical-align: middle;
+   border-radius: 8px;
+   padding: 6px 8px;
+   min-width: 0;
+   display: flex;
+   flex-direction: column;
+   justify-content: center;
   }
-  .sig-info-btn:hover, .sig-info-btn:focus-visible {
-   color: var(--accent);
-   border-color: rgba(76, 141, 255, 0.45);
-   background: var(--accent-dim);
-   filter: none;
+  .dx-cell .k,
+  .dx-split-row .k {
+   font-size: 9.5px;
+   font-weight: 400;
+   color: var(--muted);
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
   }
-  .sig-info-btn svg {
-   width: 9px;
-   height: 9px;
-   fill: none;
-   stroke: currentColor;
-   stroke-width: 2.4;
-   stroke-linecap: round;
-   stroke-linejoin: round;
+  .dx-cell .n,
+  .dx-split-row .n {
+   font-size: 11px;
+   font-weight: 700;
+   line-height: 1.2;
+   margin-top: 2px;
   }
-  .sig-pop-overlay {
+  .dx-cell .n.rsi { color: var(--rsi); }
+  .dx-cell .n.tgt { color: var(--target); }
+  .dx-cell .s {
+   font-size: 9.5px;
+   font-weight: 400;
+   color: var(--muted);
+   margin-top: 1px;
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
+  }
+  .dx-cell.dx-cell-split { justify-content: space-around; gap: 2px; }
+  .dx-split-row { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; width: 100%; }
+  .dx-split-row .n { margin-top: 0; }
+  .dx-cell.dca-pill-btn { width: 100%; text-align: left; color: var(--text); cursor: pointer; transition: border-color 0.12s ease; }
+  .dx-cell.dca-pill-btn:hover { border-color: color-mix(in srgb, var(--dca) 55%, transparent); filter: none; }
+  .dx-cell.dca-pill-btn .n.muted { font-weight: 400; color: var(--muted); }
+  .dca-pill-k { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; }
+  .dca-pill-chev { color: var(--accent); font-size: 13.5px; line-height: 1; font-weight: 700; }
+
+  /* Supply meta & Alert boxes */
+  .dx > .dx-liq {
+   display: block;
+   padding-left: 12px;
+   text-indent: -12px;
+   font-size: 9.5px;
+   line-height: 1.32;
+   color: var(--muted);
+  }
+  .dx > .dx-liq b { color: var(--text); font-weight: 700; }
+  .dx > .dx-liq b.trim { color: var(--trim); }
+  .dx > .dx-liq .dx-liq-sep { margin: 0 4px; }
+
+  .cp-guard-banner { display: none; }
+  .cp-guard-banner.is-active { display: flex; }
+  .dx-warning {
+   display: flex;
+   align-items: flex-start;
+   gap: 6px;
+   box-sizing: border-box;
+   width: 100%;
+   padding: 6px 8px;
+   margin: 5px 0 0;
+   border: 1px solid color-mix(in srgb, var(--trim) 38%, transparent);
+   border-radius: 8px;
+   background: color-mix(in srgb, var(--trim) 10%, var(--panel));
+   color: var(--trim);
+   font-size: 10px;
+   line-height: 1.35;
+   font-weight: 400;
+  }
+  .dx > .dx-warning { margin: 0; }
+  .dx-warning.is-danger { border-color: color-mix(in srgb, var(--sell) 42%, transparent); background: color-mix(in srgb, var(--sell) 10%, var(--panel)); color: var(--sell); }
+  .dx-warning.is-positive { border-color: color-mix(in srgb, var(--buy) 42%, transparent); background: color-mix(in srgb, var(--buy) 10%, var(--panel)); color: var(--buy); }
+  .dx-warning.is-warning { border-color: color-mix(in srgb, var(--trim) 42%, transparent); background: color-mix(in srgb, var(--trim) 10%, var(--panel)); color: var(--trim); }
+  .dx-warning.is-info { border-color: var(--border); background: var(--panel); color: var(--muted); }
+  .dx-warning b { color: var(--text); font-weight: 700; }
+  .dx-warning > span:first-child { flex: 0 0 auto; font-weight: 800; }
+
+  /* Action row & Charts */
+  .dx-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+  .dx-acts > * {
+   flex: 1 1 auto;
+   min-height: 34px;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   text-align: center;
+   padding: 6px;
+   border-radius: 8px;
+   border: 1px solid var(--border);
+   font-weight: 600;
+   font-size: 10.5px;
+   background: transparent;
+   color: var(--text);
+   margin: 0;
+   width: auto;
+   text-decoration: none;
+   white-space: nowrap;
+  }
+  .dx-acts .detail-remove-btn { flex: 0 0 auto; padding: 7px 10px; color: var(--sell); }
+
+  .chart-container { display: none; margin-top: 0; border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--border); min-height: 60px; max-width: 100%; }
+  .chart-container > div { max-width: 100%; overflow: hidden; }
+  .chart-loading { padding: 18px 10px; text-align: center; font-size: 10.5px; color: var(--muted); }
+
+  @media (min-width: 700px), (max-height: 520px) and (min-width: 560px) {
+   .cp-overlay { align-items: center; }
+   .cp-sheet {
+    max-height: calc(100dvh - 32px);
+    border-radius: 20px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+    transform: translateY(14px) scale(.98);
+    opacity: 0;
+    transition: transform .2s ease, opacity .2s ease;
+   }
+   .cp-overlay.open .cp-sheet { transform: none; opacity: 1; }
+   .cp-grab { display: none; }
+   .cp-header { padding-top: 10px; }
+  }
+
+  /* Unified In-App Dialogs */
+  .dlg-overlay {
    position: fixed;
    inset: 0;
-   z-index: 115;
+   z-index: 120;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   padding: 8px 12px;
    background: rgba(2, 5, 9, 0);
    visibility: hidden;
    pointer-events: none;
-   transition: background 0.14s ease, visibility 0s linear 0.16s;
+   overscroll-behavior: contain;
+   transition: background .18s ease, visibility 0s linear .2s;
   }
-  .sig-pop-overlay.open {
-   background: rgba(2, 5, 9, 0.22);
+  .dlg-overlay.open {
+   background: rgba(2, 5, 9, .74);
    visibility: visible;
    pointer-events: auto;
-   transition: background 0.14s ease, visibility 0s;
+   transition: background .18s ease, visibility 0s;
   }
+  .dlg {
+   width: 100%;
+   max-width: 350px;
+   max-height: calc(100dvh - 16px);
+   display: flex;
+   flex-direction: column;
+   background: var(--panel-2);
+   border: 1px solid var(--border);
+   border-radius: 14px;
+   box-shadow: 0 18px 48px rgba(0, 0, 0, .65);
+   padding: 11px 12px;
+   outline: none;
+   opacity: 0;
+   transform: translateY(8px) scale(.98);
+   transition: transform .18s ease, opacity .18s ease;
+   white-space: normal;
+  }
+  .dlg-overlay.open .dlg { opacity: 1; transform: none; }
+  .dlg [hidden] { display: none !important; }
+  .dlg-head { flex: none; padding-bottom: 7px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
+  .dlg-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .dlg-title { font-size: 13px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
+  .dlg-sub { font-size: 10.5px; color: var(--muted); margin-top: 0; }
+  .dlg-field { margin-top: 8px; }
+  .dlg-label,
+  .dca-mgr-bar .lbl {
+   display: block;
+   font-size: 9.5px;
+   font-weight: 600;
+   letter-spacing: .04em;
+   text-transform: uppercase;
+   color: var(--muted);
+   margin-bottom: 4px;
+  }
+  .dca-mgr-bar .lbl { margin-bottom: 0; }
+
+  .dlg-input {
+   display: flex;
+   align-items: center;
+   gap: 6px;
+   height: 32px;
+   padding: 0 9px;
+   background: var(--bg);
+   border: 1px solid var(--border);
+   border-radius: 8px;
+   transition: border-color .12s, box-shadow .12s;
+  }
+  .dlg-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2.5px var(--accent-dim); }
+  .dlg-input.invalid { border-color: var(--sell); box-shadow: 0 0 0 2.5px var(--sell-dim); }
+  .dlg-prefix { color: var(--muted); font-size: 12px; }
+  .dlg-input input {
+   flex: 1;
+   min-width: 0;
+   height: 100%;
+   padding: 0;
+   margin: 0;
+   border: 0;
+   border-radius: 0;
+   background: transparent;
+   box-shadow: none;
+   outline: none;
+   color: var(--text);
+   font-family: var(--font-ui);
+   font-size: 12.5px;
+   color-scheme: dark;
+  }
+  .dlg-input input[type="date"] { font-size: 12px; }
+  .dlg-file { width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 11px; }
+  .dlg-textarea {
+   width: 100%;
+   min-height: 68px;
+   padding: 8px;
+   border-radius: 8px;
+   border: 1px solid var(--border);
+   background: var(--bg);
+   color: var(--text);
+   font-family: var(--font-ui);
+   font-size: 11px;
+   resize: vertical;
+   outline: none;
+  }
+  .dlg-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+  .dlg-hint { margin-top: 4px; font-size: 10px; line-height: 1.35; color: var(--muted); }
+  .dlg-hint:empty,
+  .dlg-err:empty { display: none; }
+  .dlg-err { font-size: 10px; line-height: 1.35; color: var(--sell); margin-top: 4px; }
+  .dlg-note { margin: 7px 0 0; font-size: 10px; line-height: 1.35; color: var(--muted); }
+  .dlg-msg { margin: 8px 0 0; font-size: 11px; line-height: 1.38; color: var(--muted); }
+  .dlg-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .dlg-chip {
+   background: var(--bg);
+   color: var(--muted);
+   border: 1px solid var(--border);
+   padding: 2px 8px;
+   border-radius: 999px;
+   font-size: 10.5px;
+   font-weight: 600;
+   min-height: 24px;
+  }
+  .dlg-chip.on,
+  .dlg-chip[aria-pressed="true"] {
+   color: var(--accent);
+   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+   background: var(--accent-dim);
+  }
+  .dlg-actions { flex: none; display: flex; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .dlg-btn { flex: 1 1 0; min-height: 32px; padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; }
+  .dlg-cancel { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .dlg-ok.danger { background: var(--sell-dim); color: var(--sell); border: 1px solid color-mix(in srgb, var(--sell) 45%, transparent); }
+  .dlg button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+  /* DCA Manager inside Dialog */
+  .dca-mgr-bar { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 4px; }
+  .dca-clear-link { background: var(--bg); border: 1px solid var(--border); padding: 2px 8px; font-size: 10px; font-weight: 600; color: var(--muted); border-radius: 999px; width: auto; min-height: 22px; }
+  .dca-clear-link:hover { color: var(--sell); border-color: rgba(255, 92, 114, 0.4); filter: none; }
+  .dca-mgr-list { max-height: 210px; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--border); }
+  .dca-mgr-row { display: grid; grid-template-columns: 46px auto minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 5.5px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .dca-mgr-row:last-child { border-bottom: 0; }
+  .dca-mgr-date,
+  .dca-mgr-vp { font-size: 10px; color: var(--muted); }
+  .dca-mgr-vp { text-align: right; overflow: hidden; text-overflow: ellipsis; }
+  .dca-mgr-vp.buy { color: var(--buy); font-weight: 600; }
+  .dca-mgr-vp.sell { color: var(--sell); font-weight: 600; }
+  .dca-mgr-px { font-size: 12px; font-weight: 700; color: var(--text); }
+  .dca-hist-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .dca-edit-btn,
+  .dca-del-btn {
+   flex: none;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 24px;
+   height: 24px;
+   padding: 0;
+   border-radius: 50%;
+   background: var(--bg);
+   color: var(--muted);
+   border: 1px solid var(--border);
+   font-size: 10px;
+   line-height: 1;
+  }
+  .dca-edit-btn:hover { color: var(--accent); border-color: rgba(76, 141, 255, 0.45); filter: none; }
+  .dca-del-btn:hover { color: var(--sell); border-color: rgba(255, 92, 114, 0.45); filter: none; }
+  .dca-mgr-empty { margin-top: 8px; padding: 12px 10px; text-align: center; background: var(--bg); border: 1px dashed var(--border); border-radius: 8px; }
+  .dca-mgr-empty b { display: block; font-size: 11.5px; color: var(--text); margin-bottom: 3px; }
+  .dca-mgr-empty span { display: block; font-size: 10px; color: var(--muted); line-height: 1.4; }
+
+  /* FX Cards inside Dialog */
+  .fx-venue-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; margin-bottom: 6px; }
+  .fx-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .fx-venue-box { text-align: center; }
+  .fx-k-up { font-size: 9.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .fx-rate-val { font-size: 14px; font-weight: 700; margin-top: 2px; line-height: 1.2; }
+  .fx-rate-val.is-main { font-size: 15px; }
+  .fx-status-sub { font-size: 9.5px; margin-top: 2px; color: var(--muted); }
+  .fx-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .fx-pill { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 15%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); white-space: nowrap; }
+  .fx-note-line { font-size: 10px; color: var(--muted); margin-top: 5px; line-height: 1.38; }
+  .fx-note-lead { color: var(--text); margin-bottom: 1px; }
+
+  /* Activity Log inside Dialog */
+  .sl-log-list { display: flex; flex-direction: column; margin-top: 6px; }
+  .sl-log-row { display: flex; align-items: flex-start; gap: 6px; padding: 5px 0; border-top: 1px solid var(--border); font-size: 11px; line-height: 1.35; }
+  .sl-log-row:first-child { border-top: 0; }
+  .sl-log-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; background: var(--muted); }
+  .sl-log-row.ok .sl-log-dot { background: var(--buy); }
+  .sl-log-row.warn .sl-log-dot { background: var(--trim); }
+  .sl-log-row.error .sl-log-dot { background: var(--sell); }
+  .sl-log-t { font-size: 10px; color: var(--muted); white-space: nowrap; margin-top: 1px; }
+  .sl-log-m { flex: 1; min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+
+  /* Signal Info Popover */
+  .sig-th-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 3px; vertical-align: middle; }
+  .sig-info-btn { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; padding: 0; border-radius: 50%; background: transparent; color: var(--muted); border: 1px solid var(--border); flex-shrink: 0; vertical-align: middle; }
+  .sig-info-btn:hover,
+  .sig-info-btn:focus-visible { color: var(--accent); border-color: rgba(76, 141, 255, 0.45); background: var(--accent-dim); filter: none; }
+  .sig-info-btn svg { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .sig-pop-overlay { position: fixed; inset: 0; z-index: 115; background: rgba(2, 5, 9, 0); visibility: hidden; pointer-events: none; transition: background 0.14s ease, visibility 0s linear 0.16s; }
+  .sig-pop-overlay.open { background: rgba(2, 5, 9, 0.22); visibility: visible; pointer-events: auto; transition: background 0.14s ease, visibility 0s; }
   .sig-pop {
    position: fixed;
    top: 96px;
@@ -2766,7 +1366,7 @@
    display: flex;
    flex-direction: column;
    background: var(--panel-2);
-   border: 1px solid rgba(255, 255, 255, 0.12);
+   border: 1px solid var(--border);
    border-radius: 14px;
    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.35);
    overflow: hidden;
@@ -2776,68 +1376,60 @@
    opacity: 0;
    transition: transform 0.14s cubic-bezier(0.2, 0, 0, 1), opacity 0.14s ease;
   }
-  .sig-pop-overlay.open .sig-pop {
-   transform: scale(1) translateY(0);
-   opacity: 1;
+  .sig-pop-overlay.open .sig-pop { transform: scale(1) translateY(0); opacity: 1; }
+  .sig-pop-head { padding: 8px 12px 6px; border-bottom: 1px solid var(--border); font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); flex: none; }
+  .sig-pop-body { padding: 4px 12px 8px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .sig-guide-list { display: flex; flex-direction: column; }
+  .sig-guide-row { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 8px; padding: 6px 0; border-top: 1px solid var(--border); }
+  .sig-guide-row:first-child { border-top: 0; }
+  .sig-guide-badge { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 58px; padding-top: 1px; }
+  .sig-guide-cnt { font-size: 9.5px; color: var(--muted); }
+  .sig-guide-desc { font-size: 11px; line-height: 1.38; color: var(--text); }
+  .sig-guide-empty { margin: 8px 0 4px; font-size: 11px; line-height: 1.38; color: var(--muted); }
+
+  @media (max-height: 540px) { .dlg-overlay { align-items: flex-start; padding-top: 8px; } }
+  @media (prefers-reduced-motion: reduce) {
+   .cp-overlay, .cp-sheet, .dlg-overlay, .dlg, .log-toast { transition: none !important; }
+   .coin-popup .detail-box.cp-fresh { animation: none; }
   }
-  .sig-pop-head {
-   padding: 9px 12px 7px;
-   border-bottom: 1px solid var(--border);
-   font-size: 11px;
-   font-weight: 700;
-   letter-spacing: 0.03em;
-   text-transform: uppercase;
-   color: var(--muted);
-   flex: none;
+ 
+  /* Table Header Font & Alignment */
+  th,
+  th.numeric,
+  .table-scroll-wrapper th,
+  .table-scroll-wrapper th.numeric {
+   font-family: var(--font-ui) !important;
+   font-size: 9px !important;
+   font-weight: 600 !important;
+   letter-spacing: 0.04em !important;
+   text-transform: uppercase !important;
   }
-  .sig-pop-body {
-   padding: 4px 12px 8px;
-   overflow-y: auto;
-   overscroll-behavior: contain;
-   -webkit-overflow-scrolling: touch;
+  .sig-th-wrap,
+  .sig-th-wrap span {
+   font-family: inherit;
+   font-size: inherit;
+   letter-spacing: inherit;
+   text-transform: inherit;
   }
-  .sig-guide-list {
-   display: flex;
-   flex-direction: column;
+
+  /* Table Warning Indicator */
+  .coin-warn-svg {
+   display: inline-block;
+   width: 9.5px;
+   height: 9.5px;
+   vertical-align: -0.5px;
+   margin-left: 2px;
+   flex-shrink: 0;
   }
-  .sig-guide-row {
-   display: grid;
-   grid-template-columns: auto 1fr;
-   align-items: start;
-   gap: 8px;
-   padding: 7px 0;
-   border-top: 1px solid var(--border);
+  .coin-warn-svg.danger {
+   color: var(--sell);
+   filter: drop-shadow(0 0 3px rgba(255, 92, 114, 0.45));
   }
-  .sig-guide-row:first-child {
-   border-top: 0;
+  .coin-warn-svg.warn {
+   color: var(--trim);
+   filter: drop-shadow(0 0 3px rgba(232, 166, 59, 0.4));
   }
-  .sig-guide-badge {
-   display: flex;
-   flex-direction: column;
-   align-items: flex-start;
-   gap: 2px;
-   min-width: 58px;
-   padding-top: 1px;
-  }
-  .sig-guide-cnt {
-   font-family: var(--font-mono);
-   font-size: 8.5px;
-   color: var(--muted);
-  }
-  .sig-guide-desc {
-   font-size: 11.5px;
-   line-height: 1.38;
-   color: var(--text);
-  }
-  .sig-guide-empty {
-   margin: 8px 0 4px;
-   font-size: 11.5px;
-   line-height: 1.4;
-   color: var(--muted);
-  }
- .log-toast { pointer-events: auto; cursor: pointer; }
-.dlg-chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-</style>
+ </style>
 </head>
 
 <body>
@@ -2880,11 +1472,11 @@
   <div class="table-scroll-wrapper">
    <table aria-live="polite">
     <colgroup>
-     <col style="width:15%">
-     <col style="width:20%">
+     <col style="width:16%">
      <col style="width:20%">
      <col style="width:21%">
-     <col style="width:24%">
+     <col style="width:21%">
+     <col style="width:22%">
     </colgroup>
     <thead>
      <tr>
@@ -2949,9 +1541,13 @@
      </svg></button>
     <div class="cp-price">
       <span class="cp-price-l" id="cpPx"></span>
-      <span class="cp-target" id="cpTarget"></span>
+      <span class="cp-ta-footer"><span id="cpMetaText"></span><button type="button" id="cpTaRefreshBtn" class="cp-ta-btn" aria-label="Refresh TA for this coin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span>TA</span></button></span>
     </div>
-    <div class="cp-ta-footer"><span id="cpMetaText"></span><button type="button" id="cpTaRefreshBtn" class="cp-ta-btn" aria-label="Refresh TA for this coin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span>TA</span></button></div>
+   </div>
+      <div class="cp-subheader" id="cpSubheader" hidden>
+    <div id="cpTarget" class="cp-target"></div>
+    <div id="cpMarketLine" class="cp-market-line" hidden></div>
+    <div id="cpFillLine" class="cp-fill-line" hidden></div>
    </div>
    <div class="cp-body" id="coinPopupBody">
     <div id="cpPopupContent"></div>
@@ -3020,12 +1616,9 @@
    const cpRank = document.getElementById('cpRank');
    const cpCount = document.getElementById('cpCount');
    const cpPx = document.getElementById('cpPx');
-   const cpTarget = document.getElementById('cpTarget');
+   const getCpTarget = () => document.getElementById('cpTarget');
    const cpGuardBanner = document.getElementById('cpGuardBanner');
    const cpMetaText = document.getElementById('cpMetaText');
-   const mkLineBuf = () => ({ innerHTML: '', set textContent(v) { this.innerHTML = v; } }); // text buffer for the market line
-    const cpBidLine = mkLineBuf();
-   const cpLiqLine = mkLineBuf();
    const cpTaRefreshBtn = document.getElementById('cpTaRefreshBtn');
    const cpVenuePill = document.getElementById('cpVenuePill');
    const cpPrev = document.getElementById('cpPrev');
@@ -3054,7 +1647,14 @@
     const badSymbolUntil = {};
     let discoverTickerCache = null;
     const scanErrText = e => e?.message === 'FX_UNAVAILABLE' ? 'USDT/INR rate unavailable' : e?.message === 'TICKERS_INVALID' ? 'Binance returned an unexpected list' : describeFetchError(e);
-    const alertBox = (level, html) => `<div class="dx-warning${{ danger: ' is-danger', good: ' is-positive', info: ' is-info' }[level] || ''}"><span>${level === 'good' ? '↗' : level === 'info' ? 'i' : '⚠'}</span><span>${html}</span></div>`;
+    const boldNums = (s, { escape = false } = {}) => {
+     const t = escape ? escHtml(String(s)) : String(s);
+     return t.replace(/\b(?:EMA-\d+|#\d+|\d+-?days?|\d+[dh])\b|([+\-−]?[$₹]?\d[\d,]*(?:\.\d+)?(?:[KMBTLk]|Cr)?[×%]?)/g, (m, num) => num ? `<b>${num}</b>` : m);
+    };
+    const alertBox = (level, html) => {
+     const clean = String(html).replace(/<\/?b>/g, '').split(/(<[^>]+>)/g).map(p => p.startsWith('<') ? p : boldNums(p)).join('');
+     return `<div class="dx-warning${{ danger: ' is-danger', good: ' is-positive', info: ' is-info' }[level] || ''}"><span>${level === 'good' ? '↗' : level === 'info' ? 'i' : '⚠'}</span><span>${clean}</span></div>`;
+    };
     const targetGainClass = g => g == null ? 'gain-na' : g <= 0 ? 'gain-pos' : g <= TARGET_PROXIMITY_PCT ? 'gain-near' : 'gain-neg'; // gain = % still needed to reach the target
     const symOf = id => String((typeof portfolioMap !== 'undefined' && portfolioMap[id]?.symbol) || String(id).replace(/USDT$/, '')).toUpperCase();
 
@@ -3459,29 +2059,29 @@
      : '';
 
     return `
-     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
-      <div class="fx-card" style="padding:8px 10px;text-align:center">
-       <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;font-weight:700">CoinSwitch</div>
-       <div style="font-size:16px;font-weight:700;font-family:var(--font-mono);margin-top:2px">${csxR ? `₹${csxR.toFixed(2)}` : '—'}</div>
-       <div style="font-size:9px;margin-top:2px">${csxStatus}</div>
+     <div class="fx-venue-grid">
+      <div class="fx-card fx-venue-box">
+       <div class="fx-k-up">CoinSwitch</div>
+       <div class="fx-rate-val">${csxR ? `₹${csxR.toFixed(2)}` : '—'}</div>
+       <div class="fx-status-sub">${csxStatus}</div>
       </div>
-      <div class="fx-card" style="padding:8px 10px;text-align:center">
-       <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;font-weight:700">CoinDCX</div>
-       <div style="font-size:16px;font-weight:700;font-family:var(--font-mono);margin-top:2px">${dcxR ? `₹${dcxR.toFixed(2)}` : (c.lastAutoRate ? `₹${Number(c.lastAutoRate).toFixed(2)}` : '—')}</div>
-       <div style="font-size:9px;margin-top:2px">${dcxStatus}</div>
+      <div class="fx-card fx-venue-box">
+       <div class="fx-k-up">CoinDCX</div>
+       <div class="fx-rate-val">${dcxR ? `₹${dcxR.toFixed(2)}` : (c.lastAutoRate ? `₹${Number(c.lastAutoRate).toFixed(2)}` : '—')}</div>
+       <div class="fx-status-sub">${dcxStatus}</div>
       </div>
      </div>
-     <div class="fx-card" style="padding:10px 12px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+     <div class="fx-card">
+      <div class="fx-top-row">
        <div>
-        <div style="font-size:9.5px;color:var(--muted);text-transform:uppercase;font-weight:700">USDT → INR Conversion</div>
-        <div style="font-size:18px;font-weight:700;font-family:var(--font-mono);margin-top:2px">${eff > 0 ? `1 USDT = ₹${eff.toFixed(2)}` : 'Unavailable'}</div>
+        <div class="fx-k-up">USDT → INR Conversion</div>
+        <div class="fx-rate-val is-main">${eff > 0 ? `1 USDT = ₹${eff.toFixed(2)}` : 'Unavailable'}</div>
        </div>
        <span class="fx-pill" style="--c:${pill[1]}">${pill[0]}</span>
       </div>
-      <div style="font-size:10px;color:var(--muted);margin-top:5px;line-height:1.45">
-       <div style="color:var(--text)">Binance venue: ${modeLabel} · CSX/DCX use own rate</div>
-       <div style="margin-top:2px">${bankPart}${syncPart}</div>
+      <div class="fx-note-line">
+       <div class="fx-note-lead">Binance venue: ${modeLabel} · CSX/DCX use own rate</div>
+       <div>${bankPart}${syncPart}</div>
       </div>
       ${errorHtml}
       ${pegWarnHtml}
@@ -4102,9 +2702,9 @@ try { return await fetchWithTimeout(url, 10000, cgKey() ? { 'x-cg-demo-api-key':
      const h = netHealth[k];
      return `<div class="sl-log-row ${h.state === 'fail' ? 'error' : 'ok'}"><span class="sl-log-dot"></span><span class="sl-log-t">${t(h.at)}</span><span class="sl-log-m">${escHtml(NET_LABEL[k])}: ${h.state === 'fail' ? escHtml(h.reason) + ' since ' + t(h.since) : 'working'}</span></div>`;
     });
-    return `<div class="dlg-msg" style="margin:12px 0 6px">Data feeds</div>`
+    return `<div class="dlg-label" style="margin:8px 0 4px">Data feeds</div>`
      + (rows.length ? `<div class="sl-log-list">${rows.join('')}</div>` : '<p class="dlg-msg">No feed problems reported this session.</p>')
-     + `<p class="dlg-msg">CoinGecko calls this month on this device: <b>${cgUsage?.n ?? 0}</b> (Demo plan cap 10,000 a month, shared with your other devices and the bot).</p>`
+     + `<p class="dlg-note">CoinGecko calls this month on this device: <b>${cgUsage?.n ?? 0}</b> (Demo plan cap 10,000/month, shared across your devices and bot).</p>`
      + `<div class="dlg-chips"><button type="button" class="dlg-chip" id="dlgRetryNetBtn">Retry feeds now</button></div>`;
    }
    function netRetryAll() {
@@ -4594,7 +3194,7 @@ lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRank
      const binUsdt = md?.binUsdt || (fair > 0 && storedFx > 0 ? fair / storedFx : null);
      const vUsdt = pref ? getVenueUsdtRate(pref) : null;
      const venueFair = (pref && vUsdt > 0 && binUsdt > 0) ? (binUsdt * vUsdt) : fair;
-     const vName = pref ? VENUES[pref] : 'Binance', sz = `₹${INR_ORDER_SIZE}`;
+     const vName = pref ? VENUES[pref] : 'Binance', sz = `${formatINR(INR_ORDER_SIZE, 0)}`;
      const px = v => formatINR(v, pricePrecisionFor(v));
      if (!fill.available) {
       const st = fill.state;
@@ -4874,7 +3474,7 @@ lsSet(MCAP_CACHE_KEY, JSON.stringify({ at: at || Date.now(), ranks: [...mcapRank
     const subFill = x.depth && !x.usableBidFull;
     if (!wide && !shallow) return '';
     const evidence = [spread != null ? `${formatINR(INR_ORDER_SIZE, 0)} fill spread <b>${spread.toFixed(2)}%</b>` : '', bidDepth != null ? `bid depth <b>${formatINR(bidDepth, 0, true)}</b>` : ''].filter(Boolean).join(' · ');
-    return alertBox('warn', `<b>${VENUES[pref]} INR order book is thin</b>${evidence ? ` — ${evidence}` : ''}.${subFill ? ` Less than a complete ₹${INR_ORDER_SIZE} sell fill is available; sell-side signals are held back.` : ''}`);
+    return alertBox('warn', `<b>${VENUES[pref]} INR order book is thin</b>${evidence ? ` — ${evidence}` : ''}.${subFill ? ` Less than a complete ${formatINR(INR_ORDER_SIZE, 0)} sell fill is available; sell-side signals are held back.` : ''}`);
    }
    let dcaLogCache = loadJSON('binance_dca_log', {});
    const DCA_HISTORY_MAX = 50; // log entries kept per coin (the newest-dated one is the gap-check anchor)
@@ -6163,14 +4763,14 @@ const stale = ids.filter(id => {
      signal = 'TRIM';
      colorKey = 'trim';
      strength = execPx >= item.target ? 80 : 70;
-     const venueNote = ` (Using ${itemVenue ? VENUES[itemVenue] : 'Binance'} ₹${INR_ORDER_SIZE} sell fill.)`;
-     reason = `₹${INR_ORDER_SIZE} sell fill is at or within ${TARGET_PROXIMITY_PCT.toFixed(2)}% of your target (₹${item.target}) — worth considering a trim regardless of what the underlying discount signal says.${venueNote}`;
+     const venueNote = ` (Using ${itemVenue ? VENUES[itemVenue] : 'Binance'} ${formatINR(INR_ORDER_SIZE, 0)} sell fill.)`;
+     reason = `${formatINR(INR_ORDER_SIZE, 0)} sell fill is at or within ${TARGET_PROXIMITY_PCT.toFixed(2)}% of your target (₹${item.target}) — worth considering a trim regardless of what the underlying discount signal says.${venueNote}`;
     } else if (topNearTarget && signal !== 'EXIT') {
      const vName = itemVenue ? VENUES[itemVenue] : 'Venue';
      if (tInfo.state === 'thin') {
-      reason = `${reason} (${vName} top bid reached target zone, but total bid depth is only ${formatINR(tInfo.book?.totalBidInr, 0)} (< ₹${INR_ORDER_SIZE}) — too thin to trigger TRIM.)`;
+      reason = `${reason} (${vName} top bid reached target zone, but total bid depth is only ${formatINR(tInfo.book?.totalBidInr, 0)} (< ${formatINR(INR_ORDER_SIZE, 0)}) — too thin to trigger TRIM.)`;
      } else if (tInfo.state === 'no-depth') {
-      reason = `${reason} (${vName} top bid reached target zone, but order-book depth is unverified — TRIM held until ₹${INR_ORDER_SIZE} sell fill is verified.)`;
+      reason = `${reason} (${vName} top bid reached target zone, but order-book depth is unverified — TRIM held until ${formatINR(INR_ORDER_SIZE, 0)} sell fill is verified.)`;
      }
     }
     
@@ -6830,14 +5430,14 @@ const stale = ids.filter(id => {
    };
    
    function healthOf(id) {
-    if (!initialPriceFetchComplete) return { color: 'var(--muted-2)', shortLabel: 'Loading…', fresh: false, pending: true };
+    if (!initialPriceFetchComplete) return { color: 'var(--muted)', shortLabel: 'Loading…', fresh: false, pending: true };
     const entry = marketDataCache[id];
     if (!entry || entry.notFound) return { color: 'var(--sell)', shortLabel: 'No data', fresh: false };
     const stale = (Date.now() - entry.timestamp) >= STALE_PRICE_MS;
     return stale ? { color: 'var(--trim)', shortLabel: `Stale ${formatTime(entry.timestamp)}`, fresh: false } : { color: 'var(--buy)', shortLabel: '', fresh: true };
    }
    
-   const SIG_COLOR = { sell: 'var(--sell)', dca: 'var(--dca)', trim: 'var(--buy)', risk: 'var(--trim)', swing: 'var(--swing)', hold: 'var(--hold)', na: 'var(--muted-2)' };
+   const SIG_COLOR = { sell: 'var(--sell)', dca: 'var(--dca)', trim: 'var(--buy)', risk: 'var(--trim)', swing: 'var(--swing)', hold: 'var(--hold)', na: 'var(--muted)' };
    
    function signalCellHTML(id) {
     const ta = holdingSignalCache[id];
@@ -6846,7 +5446,7 @@ const stale = ids.filter(id => {
      if (health.pending) {
       return {
        html: '<div class="signal-wrap"><span class="sig-pill na">LOADING</span></div>',
-       color: 'var(--muted-2)'
+       color: 'var(--muted)'
       };
      }
      const label = health.shortLabel || 'Stale';
@@ -6919,33 +5519,6 @@ const stale = ids.filter(id => {
     dcaLogCache[id] = { price: top.price, dateStr: top.dateStr, timestamp: top.timestamp, history: sorted };
    }
    
-   async function logDcaLevel(id, symbol) {
-    const cur = pricesCache[id] ?? marketDataCache[id]?.current_price ?? null;
-    const lastPrice = dcaLogCache[id]?.price ?? null;
-    const entry = await dcaEntryDialog(symbol, cur, { lastPrice, refLabel: 'last DCA' });
-    if (!entry) return;
-    setDcaHistory(id, dcaHistoryOf(id).concat({ price: entry.price, dateStr: entry.dateStr, timestamp: Date.now() }));
-    saveDcaLog();
-    recomputeHoldingSignals();
-    applyCurrentSort();
-   }
-   
-   async function editDcaEntry(id, symbol, ts, idx) {
-    const hist = dcaHistoryOf(id);
-    const matchIdx = hist.findIndex((h, i) => (Number.isFinite(ts) && h.timestamp != null) ? h.timestamp === ts : i === idx);
-    if (matchIdx === -1) return;
-    const entry = hist[matchIdx];
-    const cur = pricesCache[id] ?? marketDataCache[id]?.current_price ?? null;
-    const refEntry = hist[matchIdx + 1] || (matchIdx > 0 ? hist[0] : null);
-    const refLabel = hist[matchIdx + 1] ? 'prev DCA' : 'latest DCA';
-    const updated = await dcaEntryDialog(symbol, cur, { existing: entry, lastPrice: refEntry ? refEntry.price : null, refLabel });
-    if (!updated) return;
-    const next = dcaHistoryOf(id).map((h, i) => ((Number.isFinite(ts) && h.timestamp != null) ? h.timestamp === ts : i === matchIdx) ? { ...h, price: updated.price, dateStr: updated.dateStr } : h);
-    setDcaHistory(id, next);
-    saveDcaLog();
-    recomputeHoldingSignals();
-    applyCurrentSort();
-   }
    
    async function removeDcaEntry(id, symbol, ts, idx) {
     const hist = dcaHistoryOf(id);
@@ -6966,19 +5539,6 @@ const stale = ids.filter(id => {
     applyCurrentSort();
    }
    
-   async function clearDcaLevel(id, symbol) {
-    const ok = await confirmDialog({
-     title: `Clear ${symbol} DCA log?`,
-     message: 'This removes the anchor used to judge whether a future add is meaningfully cheaper.',
-     okLabel: 'Clear log',
-     danger: true
-    });
-    if (!ok) return;
-    delete dcaLogCache[id];
-    saveDcaLog();
-    recomputeHoldingSignals();
-    applyCurrentSort();
-   }
    
    async function openDcaManagerDialog(id, symbol) {
     const today = istDateStr(Date.now()), yest = istDateStr(Date.now() - 864e5);
@@ -7014,6 +5574,7 @@ const stale = ids.filter(id => {
     };
 
     const renderList = () => {
+     dlgBody.scrollTop = 0;
      const cur = curPx();
      const hist = dcaHistoryOf(id);
      const rowsHtml = hist.map((h, i) => {
@@ -7048,6 +5609,7 @@ const stale = ids.filter(id => {
     };
 
     const renderForm = (entry = null, idx = -1, ts = NaN) => {
+     dlgBody.scrollTop = 0;
      editTarget = entry ? { idx, ts } : null;
      const cur = curPx();
      const hist = dcaHistoryOf(id);
@@ -7117,6 +5679,7 @@ const stale = ids.filter(id => {
     };
 
     const renderConfirm = (titleText, msgText, okText, runFn) => {
+     dlgBody.scrollTop = 0;
      confirmAction = runFn;
      dlgTitle.textContent = titleText;
      dlgBody.innerHTML = `<p class="dlg-msg">${escHtml(msgText)}</p>`;
@@ -7260,15 +5823,53 @@ const stale = ids.filter(id => {
     return `<span class="px-main">${dotHtml}<span>${formatINR(cur, pricePrecisionFor(cur), compact)}</span>${staleTag}</span>${chgHtml}`;
    }
 
+   function coinWarningState(id, item) {
+    if (!id) return null;
+    const g = venueGuard(id);
+    if (g) return { level: g.danger ? 'danger' : 'warn', msg: g.msg };
+    const sig = holdingSignalCache[id];
+    if (sig?.signal === 'EXIT') return { level: 'danger', msg: sig.reason || 'Liquidity exit risk' };
+    if (sig?.signal === 'AT RISK') return { level: 'warn', msg: sig.reason || 'Liquidity risk' };
+    const pref = coinVenueOf(id);
+    if (pref) {
+     const base = String(id).replace(/USDT$/, '');
+     const raw = inrBooks[pref]?.get(base);
+     if (raw?.listed === false) return { level: 'warn', msg: `Not listed in INR on ${VENUES[pref]}` };
+     const x = venueView(base)[pref];
+     if (x) {
+      const wide = x.uiSpreadPct != null && x.uiSpreadPct >= INR_WIDE_SPREAD_PCT;
+      const shallow = x.depth && x.totalBidInr != null && x.totalBidInr < INR_THIN_BID_DEPTH;
+      if (wide || shallow) {
+       return { level: 'warn', msg: `${VENUES[pref]} order book is thin / wide spread (${x.uiSpreadPct != null ? x.uiSpreadPct.toFixed(2) + '%' : 'thin'})` };
+      }
+     }
+    } else {
+     const md = marketDataCache[id];
+     if (md?.deadBook) return { level: 'danger', msg: 'Binance order book has no active bid or ask' };
+     if (md?.spreadPct != null && md.spreadPct >= SPREAD_RISK_PCT && (md.spreadTicks == null || md.spreadTicks > SPREAD_MIN_TICKS)) {
+      return { level: 'warn', msg: `Wide Binance spread (${md.spreadPct.toFixed(2)}%)` };
+     }
+    }
+    return null;
+   }
+
    function coinCellHTML(id, item) {
     const pref = coinVenueOf(id);
+    const warn = coinWarningState(id, item);
+    const warnIcon = warn
+     ? `<svg class="coin-warn-svg ${warn.level}" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" fill="currentColor"/></svg>`
+     : '';
     const nameHtml = `<div class="coin-name">${escHtml(item.symbol)}</div>`;
-    if (!pref) return nameHtml;
+    if (!pref) {
+     return warn
+      ? `${nameHtml}<span class="coin-venue-sub thin" title="${escHtml(warn.msg)}">Binance ${warnIcon}</span>`
+      : nameHtml;
+    }
     const info = targetBidInfo(id);
     const tag = pref === 'csx' ? 'CSX' : 'DCX';
     let sub = tag;
     let isWarn = false;
-    let title = `To target uses ${VENUES[pref]} ₹${INR_ORDER_SIZE} sell fill (${formatINR(info.price, pricePrecisionFor(info.price))})`;
+    let title = `To target uses ${VENUES[pref]} ${formatINR(INR_ORDER_SIZE, 0)} sell fill (${formatINR(info.price, pricePrecisionFor(info.price))})`;
     if (info.state === 'unlisted') {
      sub = `${tag} · unlisted`;
      isWarn = true;
@@ -7280,13 +5881,14 @@ const stale = ids.filter(id => {
     } else if (info.state === 'no-depth') {
      sub = `${tag} · no depth`;
      isWarn = true;
-     title = `${VENUES[pref]} order-book depth unverified — To target unavailable until ₹${INR_ORDER_SIZE} sell fill is verified`;
+     title = `${VENUES[pref]} order-book depth unverified — To target unavailable until ${formatINR(INR_ORDER_SIZE, 0)} sell fill is verified`;
     } else if (info.state === 'thin') {
      sub = `${tag} · thin`;
      isWarn = true;
-     title = `${VENUES[pref]} total bids only ${formatINR(info.book?.totalBidInr, 0)} (< ₹${INR_ORDER_SIZE}) — To target unavailable and TRIM held`;
+     title = `${VENUES[pref]} total bids only ${formatINR(info.book?.totalBidInr, 0)} (< ${formatINR(INR_ORDER_SIZE, 0)}) — To target unavailable and TRIM held`;
     }
-    return `${nameHtml}<span class="coin-venue-sub${isWarn ? ' thin' : ''}">${sub}</span>`;
+    const subTitle = warn ? warn.msg : title;
+    return `${nameHtml}<span class="coin-venue-sub${isWarn || warn ? ' thin' : ''}" title="${escHtml(subTitle)}">${sub} ${warnIcon}</span>`;
    }
 
    function gainCellHTML(id, item, bidPx, gain) {
@@ -7376,8 +5978,8 @@ const stale = ids.filter(id => {
    // ===== Back-button integration ======================================================================
    // Each overlay owns one history entry. Back closes only the topmost overlay in the stack.
    const NAV_HISTORY_KEY = '__portfolioTrackerOverlayStack';
-   const navHist = { stack: [], handlingPop: false, pendingBack: false, backTimer: null, syncQueued: false };
-   
+   const navHist = { stack: [], handlingPop: false, pendingBack: false, backTimer: null, syncQueued: false, resyncOpen: false, skipCount: 0 };
+
    function currentOverlayStack() {
     const stack = [];
     if (coinPopupOpen) stack.push('popup');
@@ -7385,14 +5987,16 @@ const stale = ids.filter(id => {
     if (sigInfoOpen) stack.push('siginfo');
     return stack;
    }
-   
-   function navHistoryState(stack) {
+
+   function navHistoryState(stack, isOverlay = stack.length > 0) {
     const current = history.state;
     const next = current && typeof current === 'object' && !Array.isArray(current) ? { ...current } : {};
     next[NAV_HISTORY_KEY] = stack.slice();
+    if (isOverlay) next.__ptOverlay = true;
+    else delete next.__ptOverlay;
     return next;
    }
-   
+
    function clearPendingBack() {
     navHist.pendingBack = false;
     if (navHist.backTimer) {
@@ -7400,37 +6004,51 @@ const stale = ids.filter(id => {
      navHist.backTimer = null;
     }
    }
-   
+
    function flushNavHistory() {
     navHist.syncQueued = false;
-    if (navHist.handlingPop || navHist.pendingBack) return;
-    
+    if (navHist.handlingPop) return;
     const desired = currentOverlayStack();
+    if (navHist.pendingBack) {
+     if (desired.length > 0) navHist.resyncOpen = true;
+     return;
+    }
+
     const current = navHist.stack;
     if (desired.length === current.length && desired.every((layer, index) => layer === current[index])) return;
-    
-    const isPrefix = desired.length <= current.length && desired.every((layer, index) => layer === current[index]);
-    
+
+    const isPrefix = desired.length <= current.length && desired.every((layer, index) => desired[index] === current[index]);
+
     try {
-     if (desired.length > current.length && current.every((layer, index) => desired[index] === layer)) {
+     if (desired.length > current.length && current.every((layer, index) => desired[index] === current[index])) {
+      navHist.skipCount = 0;
       for (let length = current.length + 1; length <= desired.length; length++) {
        const nextStack = desired.slice(0, length);
-       history.pushState(navHistoryState(nextStack), '');
+       history.pushState(navHistoryState(nextStack, true), '');
        navHist.stack = nextStack;
       }
      } else if (isPrefix && desired.length < current.length) {
-      const delta = desired.length - current.length; // batches multi-layer closes (e.g. removeCoin -> -2)
+      const delta = desired.length - current.length;
       navHist.pendingBack = true;
       if (navHist.backTimer) clearTimeout(navHist.backTimer);
       navHist.backTimer = setTimeout(() => {
        if (!navHist.pendingBack) return;
        clearPendingBack();
+       if (currentOverlayStack().length === 0 && history.state?.__ptOverlay && navHist.skipCount < 10) {
+        navHist.skipCount++;
+        navHist.pendingBack = true;
+        navHist.backTimer = setTimeout(() => {
+         clearPendingBack();
+         navHist.stack = currentOverlayStack();
+        }, 500);
+        history.back();
+        return;
+       }
        navHist.stack = currentOverlayStack();
-       try { history.replaceState(navHistoryState(navHist.stack), ''); } catch (e) {}
-      }, 450);
+      }, 600);
       history.go(delta);
      } else {
-      history.replaceState(navHistoryState(desired), '');
+      history.replaceState(navHistoryState(desired, desired.length > 0), '');
       navHist.stack = desired;
      }
     } catch (e) {
@@ -7438,7 +6056,7 @@ const stale = ids.filter(id => {
      navHist.stack = desired;
     }
    }
-   
+
    function syncNavHistory({ immediate = false } = {}) {
     if (navHist.handlingPop) return;
     if (immediate) {
@@ -7450,23 +6068,41 @@ const stale = ids.filter(id => {
      queueMicrotask(flushNavHistory);
     }
    }
-   
+
    window.addEventListener('popstate', (event) => {
     const stateStack = Array.isArray(event.state?.[NAV_HISTORY_KEY]) ?
      event.state[NAV_HISTORY_KEY].filter(layer => layer === 'popup' || layer === 'dialog' || layer === 'siginfo') : [];
     const currentlyOpen = currentOverlayStack();
-    const targetIsPrefix = stateStack.length <= currentlyOpen.length &&
-     stateStack.every((layer, index) => layer === currentlyOpen[index]);
-    
+
     clearPendingBack();
-    
-    if (!targetIsPrefix) {
-     // Landed on an overlay entry whose overlay(s) already closed — keep backing out cleanly.
+
+    if (navHist.resyncOpen && currentlyOpen.length > 0) {
+     navHist.resyncOpen = false;
      navHist.stack = stateStack;
      syncNavHistory({ immediate: true });
      return;
     }
-    
+    navHist.resyncOpen = false;
+
+    if (currentlyOpen.length === 0 && (event.state?.__ptOverlay || stateStack.length > 0)) {
+     navHist.stack = stateStack;
+     if (navHist.skipCount < 10) {
+      navHist.skipCount++;
+      history.back();
+     }
+     return;
+    }
+    navHist.skipCount = 0;
+
+    const targetIsPrefix = stateStack.length <= currentlyOpen.length &&
+     stateStack.every((layer, index) => layer === currentlyOpen[index]);
+
+    if (!targetIsPrefix) {
+     navHist.stack = stateStack;
+     syncNavHistory({ immediate: true });
+     return;
+    }
+
     navHist.stack = stateStack;
     navHist.handlingPop = true;
     try {
@@ -7476,7 +6112,7 @@ const stale = ids.filter(id => {
     } finally {
      navHist.handlingPop = false;
     }
-    
+
     const actualStack = currentOverlayStack();
     if (actualStack.length !== stateStack.length || actualStack.some((layer, index) => layer !== stateStack[index])) {
      syncNavHistory({ immediate: true });
@@ -7484,9 +6120,10 @@ const stale = ids.filter(id => {
    });
    try {
     const currentState = history.state;
-    if ((currentState && typeof currentState === 'object' && Object.prototype.hasOwnProperty.call(currentState, NAV_HISTORY_KEY))) {
+    if (currentState && typeof currentState === 'object' && (Object.prototype.hasOwnProperty.call(currentState, NAV_HISTORY_KEY) || currentState.__ptOverlay)) {
      const cleanedState = { ...currentState };
      delete cleanedState[NAV_HISTORY_KEY];
+     delete cleanedState.__ptOverlay;
      history.replaceState(cleanedState, '');
     }
    } catch (e) { console.warn('Non-critical UI step failed', e); }
@@ -7542,6 +6179,7 @@ const stale = ids.filter(id => {
     popupOverlay.setAttribute('aria-hidden', 'true');
     appRoot.inert = false;
     unlockPageScroll();
+    popupContent?.querySelectorAll('iframe').forEach(el => el.remove());
     syncNavHistory();
     clearTimeout(popupCloseTimer);
     // Wait for the slide-out, then drop the content (this also tears down any TradingView iframe).
@@ -7557,90 +6195,76 @@ const stale = ids.filter(id => {
       const bc = venueExecCheck('buy', id, curPx);
       if (sc && !sc.ok) {
        if (sc.thin) {
-        guardMsg = `Thin sell depth: ${VENUES[pref]} bids ${formatINR(sc.book?.totalBidInr, 0)}; a complete ₹${INR_ORDER_SIZE} sell fill is unavailable — avoid market selling.`;
+        guardMsg = `Thin sell depth: ${VENUES[pref]} bids ${formatINR(sc.book?.totalBidInr, 0)}; a complete ${formatINR(INR_ORDER_SIZE, 0)} sell fill is unavailable — avoid market selling.`;
         isDanger = true;
        } else if (sc.overDisc) {
         const under = (1 - (sc.fillBid / sc.venueFair)) * 100;
-        guardMsg = `Weak sell fill: ${VENUES[pref]} ₹${INR_ORDER_SIZE} fill ${formatINR(sc.fillBid, pricePrecisionFor(sc.fillBid))} vs fair ${formatINR(sc.venueFair, pricePrecisionFor(sc.venueFair))} (−${under.toFixed(1)}%) — avoid market selling.`;
+        guardMsg = `Weak sell fill: ${VENUES[pref]} ${formatINR(INR_ORDER_SIZE, 0)} fill ${formatINR(sc.fillBid, pricePrecisionFor(sc.fillBid))} vs fair ${formatINR(sc.venueFair, pricePrecisionFor(sc.venueFair))} (−${under.toFixed(1)}%) — avoid market selling.`;
         isDanger = true;
        } else if (sc.state === 'no-depth') {
-        guardMsg = `Unverified sell depth: ${VENUES[pref]} order-book depth is unavailable — a complete ₹${INR_ORDER_SIZE} sell fill is unverified.`;
+        guardMsg = `Unverified sell depth: ${VENUES[pref]} order-book depth is unavailable — a complete ${formatINR(INR_ORDER_SIZE, 0)} sell fill is unverified.`;
         isDanger = true;
        }
       } else if (bc && bc.over != null && bc.over > INR_GUARD_PCT) {
-       guardMsg = `Ask Premium: ${VENUES[pref]} ₹${INR_ORDER_SIZE} ask fill is +${bc.over.toFixed(1)}% above fair value — use limit orders`;
+       guardMsg = `Ask Premium: ${VENUES[pref]} ${formatINR(INR_ORDER_SIZE, 0)} ask fill is +${bc.over.toFixed(1)}% above fair value — use limit orders`;
       } else if (bc && (bc.state === 'thin' || bc.state === 'no-depth')) {
        guardMsg = bc.msg;
       }
      }
      return guardMsg ? { msg: guardMsg, danger: isDanger } : null;
     }
-    function updateCpBidAndFillLines(id) {
-    const fmtP = p => {
-     if (p == null || !isFinite(p)) return '—';
-     const decimals = Math.abs(p) >= 1000 ? 0 : pricePrecisionFor(p);
-     return formatINR(p, decimals);
-    };
-    const pref = coinVenueOf(id);
-    const curPx = pricesCache[id] ?? marketDataCache[id]?.current_price ?? null;
+   const fmtFillPx = p => (p == null || !isFinite(p)) ? '—' : formatINR(p, Math.abs(p) >= 1000 ? 0 : pricePrecisionFor(p));
 
-    if (cpLiqLine) cpLiqLine.textContent = '';
-    if (cpBidLine) {
-     if (pref) {
-      const base = String(id).replace(/USDT$/, '');
-      const x = venueView(base)[pref];
-      const gone = inrBooks[pref]?.get(base)?.listed === false;
-      if (gone) {
-       cpBidLine.innerHTML = `<span style="color:var(--trim)">Not listed in INR</span>`;
-      } else if (!x) {
-       cpBidLine.innerHTML = `<span>${venueErr[pref] ? 'Offline' : 'Connecting…'}</span>`;
-      } else {
-       const wide = x.uiSpreadPct >= INR_WIDE_SPREAD_PCT;
-       const sprText = x.uiSpreadPct != null ? `<b class="${wide ? 'trim' : ''}">${x.uiSpreadPct.toFixed(2)}%</b>` : '—';
-       let depthStr = '';
-       if (x.totalBidInr > 0 && x.totalAskInr > 0) {
-        depthStr = `Depth <b>${formatINR(x.totalBidInr, 0, true)}</b> / <b>${formatINR(x.totalAskInr, 0, true)}</b>`;
-       } else if (x.totalBidInr > 0) {
-        depthStr = `Depth <b>${formatINR(x.totalBidInr, 0, true)}</b>`;
-       }
-       cpBidLine.innerHTML = `<span>Bid/Ask <b>${fmtP(x.bestBid)}</b> / <b>${fmtP(x.bestAsk)}</b> (Spread ${sprText})</span>`;
-       if (cpLiqLine) cpLiqLine.innerHTML = depthStr;
-      }
+   function updateCpBidAndFillLines(id) {
+    const pref = coinVenueOf(id);
+    let bidHtml = '', depthHtml = '';
+    if (pref) {
+     const base = String(id).replace(/USDT$/, '');
+     const x = venueView(base)[pref];
+     const gone = inrBooks[pref]?.get(base)?.listed === false;
+     if (gone) {
+      bidHtml = '<span style="color:var(--trim)">Not listed in INR</span>';
+     } else if (!x) {
+      bidHtml = `<span>${venueErr[pref] ? 'Offline' : 'Connecting…'}</span>`;
      } else {
-      const md = marketDataCache[id];
-      if (md?.deadBook) {
-       cpBidLine.innerHTML = '<span style="color:var(--sell)">No active order book</span>';
-      } else if (md?.bidInr != null) {
-       const askVal = md.askInr ?? (md.spreadPct != null && md.bidInr ? md.bidInr * (1 + md.spreadPct / 100) : null);
-       const warn = md.spreadPct >= SPREAD_RISK_PCT && (md.spreadTicks == null || md.spreadTicks > SPREAD_MIN_TICKS);
-       const sprText = md.spreadPct != null ? `<b class="${warn ? 'trim' : ''}">${md.spreadPct.toFixed(2)}%</b>` : '—';
-       const pxText = askVal != null ? `Bid/Ask <b>${fmtP(md.bidInr)}</b> / <b>${fmtP(askVal)}</b>` : `Bid <b>${fmtP(md.bidInr)}</b>`;
-       let depthStr = '';
-       if (md.bidDepthInr > 0 && md.askDepthInr > 0) {
-        depthStr = `Depth <b>${formatINR(md.bidDepthInr, 0, true)}</b> / <b>${formatINR(md.askDepthInr, 0, true)}</b>`;
-       } else if (md.bidDepthInr > 0) {
-        depthStr = `Depth <b>${formatINR(md.bidDepthInr, 0, true)}</b>`;
-       }
-       cpBidLine.innerHTML = `<span>${pxText} (Spread ${sprText})</span>`;
-       if (cpLiqLine) cpLiqLine.innerHTML = depthStr;
-      } else {
-       cpBidLine.textContent = '';
-       if (cpLiqLine) cpLiqLine.textContent = '';
-      }
+      const wide = x.uiSpreadPct >= INR_WIDE_SPREAD_PCT;
+      const sprText = x.uiSpreadPct != null ? `<b class="${wide ? 'trim' : ''}">${x.uiSpreadPct.toFixed(2)}%</b>` : '—';
+      bidHtml = `<span>Bid/Ask <b>${fmtFillPx(x.bestBid)}</b> / <b>${fmtFillPx(x.bestAsk)}</b> (Spread ${sprText})</span>`;
+      if (x.totalBidInr > 0 && x.totalAskInr > 0) depthHtml = `Depth <b>${formatINR(x.totalBidInr, 0, true)}</b> / <b>${formatINR(x.totalAskInr, 0, true)}</b>`;
+      else if (x.totalBidInr > 0) depthHtml = `Depth <b>${formatINR(x.totalBidInr, 0, true)}</b>`;
+     }
+    } else {
+     const md = marketDataCache[id];
+     if (md?.deadBook) {
+      bidHtml = '<span style="color:var(--sell)">No active order book</span>';
+     } else if (md?.bidInr != null) {
+      const askVal = md.askInr ?? (md.spreadPct != null && md.bidInr ? md.bidInr * (1 + md.spreadPct / 100) : null);
+      const warn = md.spreadPct >= SPREAD_RISK_PCT && (md.spreadTicks == null || md.spreadTicks > SPREAD_MIN_TICKS);
+      const sprText = md.spreadPct != null ? `<b class="${warn ? 'trim' : ''}">${md.spreadPct.toFixed(2)}%</b>` : '—';
+      const pxText = askVal != null ? `Bid/Ask <b>${fmtFillPx(md.bidInr)}</b> / <b>${fmtFillPx(askVal)}</b>` : `Bid <b>${fmtFillPx(md.bidInr)}</b>`;
+      bidHtml = `<span>${pxText} (Spread ${sprText})</span>`;
+      if (md.bidDepthInr > 0 && md.askDepthInr > 0) depthHtml = `Depth <b>${formatINR(md.bidDepthInr, 0, true)}</b> / <b>${formatINR(md.askDepthInr, 0, true)}</b>`;
+      else if (md.bidDepthInr > 0) depthHtml = `Depth <b>${formatINR(md.bidDepthInr, 0, true)}</b>`;
      }
     }
 
     const curItem = portfolioMap[id];
-    if (curItem && cpTarget && typeof renderUnifiedTarget === 'function') {
-     cpTarget.innerHTML = renderUnifiedTarget(curItem);
+    const _cpTgt = getCpTarget();
+    if (_cpTgt) _cpTgt.innerHTML = curItem ? renderUnifiedTarget(curItem) : '';
+    syncCpMarketLine(bidHtml, depthHtml);
+    syncCpFillLine(id);
+    const _subEl = document.getElementById('cpSubheader');
+    const _mktEl = document.getElementById('cpMarketLine');
+    const _fillEl = document.getElementById('cpFillLine');
+    if (_subEl) {
+     _subEl.hidden = !(_cpTgt && _cpTgt.innerHTML.trim()) && (!_mktEl || _mktEl.hidden) && (!_fillEl || _fillEl.hidden);
     }
-    syncCpMarketLine();
 
     if (cpGuardBanner) {
-      const g = venueGuard(id);
-      cpGuardBanner.innerHTML = g ? alertBox(g.danger ? 'danger' : 'warn', escHtml(g.msg)) : '';
-      cpGuardBanner.className = 'cp-guard-banner' + (g ? ' is-active' : '');
-     }
+     const g = venueGuard(id);
+     cpGuardBanner.innerHTML = g ? alertBox(g.danger ? 'danger' : 'warn', escHtml(g.msg)) : '';
+     cpGuardBanner.className = 'cp-guard-banner' + (g ? ' is-active' : '');
+    }
    }
 
    function formatCpMeta(id) {
@@ -7666,27 +6290,94 @@ const stale = ids.filter(id => {
       const stateTag = tInfo.state === 'thin' ? 'thin' : tInfo.state === 'no-depth' ? 'no depth' : tInfo.state === 'offline' ? 'offline' : tInfo.state === 'unlisted' ? 'unlisted' : '';
       pctStr = stateTag ? ` <span class="muted">(${stateTag})</span>` : '';
      }
-     return `Target <b>${formatINR(tNum, Number.isInteger(tNum) ? 0 : pricePrecisionFor(tNum))}</b>${pctStr}`;
+     const basePart = `Target <b>${formatINR(tNum, Number.isInteger(tNum) ? 0 : pricePrecisionFor(tNum))}</b>${pctStr}`;
+     const realPart = typeof renderTargetRealismHTML === 'function' ? renderTargetRealismHTML(item) : '';
+     return realPart ? `${basePart} · ${realPart}` : basePart;
     }
 
-   function renderUnifiedFill(item, side) {
-     if (side === 'buy') {
-      const buyInfo = entryAskFillInfo(item.id);
-      const buyFill = buyInfo.available && buyInfo.price > 0 ? formatINR(buyInfo.price, pricePrecisionFor(buyInfo.price)) : '—';
-      return `${formatINR(INR_ORDER_SIZE, 0)} buy fill <b>${buyFill}</b>`;
+   function renderTargetRealismHTML(item) {
+    if (!item) return '';
+    const cmp = pricesCache[item.id] ?? marketDataCache[item.id]?.current_price ?? null;
+    const tgt = (item.target != null && item.target !== '' && !isNaN(Number(item.target))) ? Number(item.target) : null;
+    if (!(cmp > 0) || !(tgt > 0)) return '';
+    const fxNow = fxForCoin(item.id) || 0;
+    const _evTgt = evalTargetRealism(item, cmp, tgt, fxNow);
+    const sup = _evTgt?.sup ?? cgSupplyOf(item.symbol, cmp, tgt, fxNow);
+    if (_evTgt?.hasMcap) {
+     const { isNo, maxMult, maxPx, maxMcap } = _evTgt;
+     const maxPxStr = formatINR(maxPx, pricePrecisionFor(maxPx), maxPx >= 1e5);
+     const maxMcapStr = fmtUsd(maxMcap);
+     return `Realistic: <b class="${isNo ? 'sell' : 'buy'}">${isNo ? 'No' : 'Yes'}</b> · Mcap <b>${fmtUsd(sup.curMcap)}</b> → <b>${fmtUsd(sup.impliedMcap)}</b> (<b>${sup.mult.toFixed(1)}×</b>) · Max <b>${maxPxStr}</b> (<b>${maxMult.toFixed(1)}×</b>, <b>${maxMcapStr}</b>)`;
+    }
+    if (sup?.tgtVsAth != null) {
+     const athTxt = sup.tgtVsAth > 1
+      ? `<b>+${((sup.tgtVsAth - 1) * 100).toFixed(0)}%</b> above ATH`
+      : `<b>${(sup.tgtVsAth * 100) < 1 ? '<1' : (sup.tgtVsAth * 100).toFixed(0)}%</b> of ATH`;
+     return `vs ATH: <span class="${sup.tgtVsAth > 1 ? 'trim' : ''}">${athTxt}</span>`;
+    }
+    return '';
+   }
+   function syncCpFillLine(id) {
+    const line = document.getElementById('cpFillLine');
+    if (!line) return;
+    if (!id) { line.innerHTML = ''; line.hidden = true; return; }
+    const pref = coinVenueOf(id);
+    const md = marketDataCache[id];
+    if (pref) {
+     const base = String(id).replace(/USDT$/, '');
+     const raw = inrBooks[pref]?.get(base);
+     if (raw?.listed === false || !venueView(base)[pref]) {
+      line.innerHTML = '';
+      line.hidden = true;
+      return;
      }
-     const sellInfo = exitBidFillInfo(item.id);
-     const sellFill = sellInfo.available && sellInfo.price > 0 ? formatINR(sellInfo.price, pricePrecisionFor(sellInfo.price)) : '—';
-     const v = sellInfo.book;
-     const isWeak = sellInfo.available && v && v.bestBid && sellInfo.price < v.bestBid * 0.95;
-     return `${formatINR(INR_ORDER_SIZE, 0)} sell fill <b class="${isWeak ? 'trim' : ''}">${sellFill}</b>`;
+    } else if (!md || md.deadBook || md.bidInr == null) {
+     line.innerHTML = '';
+     line.hidden = true;
+     return;
     }
-
-   function syncCpMarketLine() {
+    const sigObj = holdingSignalCache[id];
+    let activeSide = null;
+    if (sigObj && sigObj.signal !== 'NA') {
+     if (sigObj.signal === 'TRIM' || sigObj.signal === 'SWING TRIM') activeSide = 'sell';
+     else if (sigObj.signal === 'ACCUMULATE') activeSide = 'buy';
+     else if (sigObj.signal === 'WAIT') activeSide = sigObj.lean === 'swing' ? 'sell' : 'buy';
+    }
+    const fb = exitBidFillInfo(id, md);
+    const fa = entryAskFillInfo(id, md);
+    const fmtSide = (info, isBid) => {
+     const active = (isBid && activeSide === 'sell') || (!isBid && activeSide === 'buy');
+     if (info.available && info.price > 0) {
+      const ref = isBid ? info.book?.bestBid : info.book?.bestAsk;
+      const slipped = ref > 0 && (isBid ? info.price < ref * 0.95 : info.price > ref * 1.05);
+      const cls = [slipped ? 'trim' : '', active ? 'fill-active' : ''].filter(Boolean).join(' ');
+      return `<b${cls ? ` class="${cls}"` : ''}>${fmtFillPx(info.price)}</b>`;
+     }
+     if (info.state === 'thin' || info.state === 'no-depth') {
+      const lbl = info.state === 'thin' ? 'thin' : 'no depth';
+      return `<b class="trim${active ? ' fill-active' : ''}">${lbl}</b>`;
+     }
+     return `<b${active ? ' class="fill-active"' : ''}>—</b>`;
+    };
+    let sprPart = '';
+    if (fb.available && fa.available && fb.price > 0 && fa.price > 0) {
+     const mid = (fa.price + fb.price) / 2;
+     const spr = mid > 0 ? (fa.price - fb.price) / mid * 100 : null;
+     if (spr != null && isFinite(spr)) {
+      const warn = pref
+       ? spr >= INR_WIDE_SPREAD_PCT
+       : (spr >= SPREAD_RISK_PCT && (md?.spreadTicks == null || md.spreadTicks > SPREAD_MIN_TICKS));
+      sprPart = ` (Spread <b${warn ? ' class="trim"' : ''}>${spr.toFixed(2)}%</b>)`;
+     }
+    }
+    line.innerHTML = (fb.state === 'no-depth' && fa.state === 'no-depth')
+     ? `<span>₹1k fill (Bid/Ask) <b class="trim${activeSide ? ' fill-active' : ''}">no depth</b></span>`
+     : `<span>₹1k fill (Bid/Ask) ${fmtSide(fb, true)} / ${fmtSide(fa, false)}${sprPart}</span>`;
+    line.hidden = false;
+   }
+   function syncCpMarketLine(bid = '', depth = '') {
     const line = document.getElementById('cpMarketLine');
     if (!line) return;
-    const bid = cpBidLine?.innerHTML?.trim() || '';
-    const depth = cpLiqLine?.innerHTML?.trim() || '';
     line.innerHTML = [bid, depth].filter(Boolean).join('<span class="cp-market-sep">·</span>');
     line.hidden = !bid && !depth;
    }
@@ -7704,7 +6395,6 @@ const stale = ids.filter(id => {
     cpCount.textContent = (rows.length > 1 && idx >= 0) ? `${idx + 1}/${rows.length}` : '';
     cpPrev.disabled = cpNext.disabled = rows.length < 2;
     cpPx.innerHTML = priceCellHTML(item.id, pricesCache[item.id] ?? null, { compact: false });
-    cpTarget.innerHTML = renderUnifiedTarget(item);
     const pref = coinVenueOf(item.id);
     if (cpVenuePill) cpVenuePill.textContent = pref ? VENUES[pref] : 'Binance';
     if (cpMetaText) cpMetaText.textContent = formatCpMeta(item.id);
@@ -7719,9 +6409,9 @@ const stale = ids.filter(id => {
     if (!sameCoin || html !== popupLastHtml) {
      const keep = sameCoin ? popupBody.scrollTop : 0;
      popupContent.innerHTML = html;
-     syncCpMarketLine();
-     const marketLine = popupContent.querySelector('#cpMarketLine');
-     if (cpGuardBanner && marketLine) marketLine.insertAdjacentElement('afterend', cpGuardBanner);
+     const _guardAnchor = popupContent.querySelector('.dx-grid') || popupContent.querySelector('.detail-reason');
+     if (cpGuardBanner && _guardAnchor) _guardAnchor.insertAdjacentElement('afterend', cpGuardBanner);
+     else if (cpGuardBanner) popupBody.appendChild(cpGuardBanner);
      popupBody.scrollTop = keep;
      popupLastHtml = html;
      lastPopupBodyRefreshAt = Date.now();
@@ -7800,9 +6490,6 @@ const stale = ids.filter(id => {
      if (c && c.style.display === 'block') c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
     else if (btn.classList.contains('dca-pill-btn')) openDcaManagerDialog(id, symbol);
-    else if (btn.classList.contains('dca-log-btn')) logDcaLevel(id, symbol);
-    else if (btn.classList.contains('dca-log-clear-btn')) clearDcaLevel(id, symbol);
-    else if (btn.classList.contains('dca-edit-btn')) editDcaEntry(id, symbol, btn.dataset.ts !== '' ? Number(btn.dataset.ts) : NaN, Number(btn.dataset.idx));
     else if (btn.classList.contains('dca-del-btn')) removeDcaEntry(id, symbol, btn.dataset.ts !== '' ? Number(btn.dataset.ts) : NaN, Number(btn.dataset.idx));
     else if (btn.classList.contains('venue-set-btn')) {
      handleVenueBtnClick(btn);
@@ -8018,74 +6705,6 @@ const stale = ids.filter(id => {
     }
    });
    
-   function dcaEntryDialog(symbol, cur, opts = {}) {
-    const today = istDateStr(Date.now()),
-     yest = istDateStr(Date.now() - 864e5);
-    const edit = opts.existing || null;
-    const initPrice = edit && edit.price > 0 ? Number(edit.price) : ((cur != null && cur > 0) ? Number(cur.toFixed(pricePrecisionFor(cur))) : null);
-    const initDate = (edit && edit.dateStr) ? edit.dateStr : today;
-    dlgCtx = {
-     cur: (cur != null && cur > 0) ? Number(cur.toFixed(pricePrecisionFor(cur))) : null,
-     lastPrice: (opts.lastPrice > 0) ? Number(opts.lastPrice) : null,
-     refLabel: opts.refLabel || 'last DCA',
-     today,
-     yest
-    };
-    const bodyHtml = `
-    <div class="dlg-field">
-      <label class="dlg-label" for="dlgPrice">Price paid per coin</label>
-      <div class="dlg-input" id="dlgPriceWrap"><span class="dlg-prefix">₹</span><input id="dlgPrice" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" value="${initPrice != null ? initPrice : ''}" aria-describedby="dlgPriceHint dlgPriceErr"></div>
-      <div class="dlg-hint" id="dlgPriceHint"></div>
-      <div class="dlg-err" id="dlgPriceErr" role="alert"></div>
-      ${dlgCtx.cur != null ? `<div class="dlg-chips"><button type="button" class="dlg-chip" data-act="cur">Use current ${formatINR(dlgCtx.cur, pricePrecisionFor(dlgCtx.cur))}</button></div>` : ''}
-    </div>
-    <div class="dlg-field">
-      <label class="dlg-label" for="dlgDate">Date of this DCA</label>
-      <div class="dlg-input" id="dlgDateWrap"><input id="dlgDate" type="date" value="${initDate}" max="${today}" min="2009-01-03" enterkeyhint="done" aria-describedby="dlgDateErr"></div>
-      <div class="dlg-chips"><button type="button" class="dlg-chip${initDate === today ? ' on' : ''}" data-act="today">Today</button><button type="button" class="dlg-chip${initDate === yest ? ' on' : ''}" data-act="yest">Yesterday</button></div>
-      <div class="dlg-err" id="dlgDateErr" role="alert"></div>
-    </div>
-    <p class="dlg-note">Missed an earlier buy? Set its date — the newest-dated entry is used for the next-add gap check.</p>`;
-    return openDialog({
-     title: edit ? 'Edit DCA entry' : 'Log DCA entry',
-     sub: `${symbol}${dlgCtx.cur != null ? ' · now ' + formatINR(dlgCtx.cur, pricePrecisionFor(dlgCtx.cur)) : ''}`,
-     bodyHtml,
-     okLabel: edit ? 'Save changes' : 'Save entry',
-     onReady: () => {
-      const i = dlgEl('dlgPrice');
-      dlgPriceHint();
-      i.focus({ preventScroll: true });
-      i.select();
-     },
-     validate: () => {
-      const priceEl = dlgEl('dlgPrice'),
-       dateEl = dlgEl('dlgDate');
-      const raw = priceEl.value.replace(/[₹,\s]/g, '');
-      const price = /^(\d+\.?\d*|\.\d+)$/.test(raw) ? Number(raw) : NaN;
-      const d = dateEl.value;
-      let firstBad = null;
-      if (!(price > 0) || !isFinite(price)) {
-       dlgSetError('dlgPrice', raw ? 'Enter a valid price, e.g. 299.50' : 'Enter the price you paid');
-       firstBad = priceEl;
-      }
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) {
-       dlgSetError('dlgDate', 'Pick the date of this buy');
-       firstBad = firstBad || dateEl;
-      }
-      else if (d > today) {
-       dlgSetError('dlgDate', 'The date can\u2019t be in the future');
-       firstBad = firstBad || dateEl;
-      }
-      else if (d < '2009-01-03') {
-       dlgSetError('dlgDate', 'That date is too far back');
-       firstBad = firstBad || dateEl;
-      }
-      if (firstBad) { firstBad.focus({ preventScroll: true }); return { ok: false }; }
-      return { ok: true, value: { price, dateStr: d } };
-     }
-    });
-   }
-   
    // drag the handle/header down to dismiss (Android bottom-sheet gesture; narrow screens only)
    const DRAG_CLOSE_PX = 90;
    let dragState = null;
@@ -8282,7 +6901,6 @@ else if (expandedRowId) {
     if (cpTaRefreshBtn) cpTaRefreshBtn.classList.toggle('spinning', taFetchInFlight);
       const popHealth = healthOf(item.id);
       popupSheet.classList.toggle('cp-unhealthy', !popHealth.fresh && !popHealth.pending);
-      cpTarget.innerHTML = renderUnifiedTarget(item);
      }
     }   }
    
@@ -8303,20 +6921,19 @@ else if (expandedRowId) {
     
     const ta = holdingSignalCache[item.id];
     
-    const removeBtnHtml = `<button type="button" class="detail-remove-btn" data-id="${escHtml(item.id)}" data-symbol="${escHtml(item.symbol)}">Remove ${escHtml(item.symbol)} from portfolio</button>`;
-    const chartHtml = `<div class="chart-toggle-row">
+        const actsHtml = `<div class="dx-acts">
       <button type="button" class="chart-toggle-btn" data-id="${escHtml(item.id)}" data-symbol="${escHtml(item.symbol)}">📈 View chart</button>
-      <a class="chart-external-link" href="https://www.tradingview.com/chart/?symbol=BINANCE%3A${encodeURIComponent(item.symbol)}USDT" target="_blank" rel="noopener">Open in TradingView ↗</a>
+      <a class="chart-external-link" href="https://www.tradingview.com/chart/?symbol=BINANCE%3A${encodeURIComponent(item.symbol)}USDT" target="_blank" rel="noopener">TradingView ↗</a>
+      <button type="button" class="detail-remove-btn" data-id="${escHtml(item.id)}" data-symbol="${escHtml(item.symbol)}" aria-label="Remove ${escHtml(item.symbol)} from portfolio">Remove</button>
     </div>
     <div class="chart-container" id="chart-container-${escHtml(item.id)}"></div>`;
-    
+
     if (!ta || ta.signal === 'NA') {
      const pendingReason = !initialPriceFetchComplete ? 'Loading market prices…' : (ta ? ta.reason : 'No market data yet for this coin.');
-     presentCoinPopup(item, `<div class="detail-box">
+     presentCoinPopup(item, `<div class="detail-box"><div class="dx">
       <div class="detail-reason">${pendingReason}</div>
-      ${chartHtml}
-      ${removeBtnHtml}
-    </div>`, SIG_COLOR.na);
+      ${actsHtml}
+    </div></div>`, SIG_COLOR.na);
      return false;
     }
     
@@ -8362,7 +6979,8 @@ else if (expandedRowId) {
     const athModerate = ta.athTiers?.moderate ?? DCA_MODERATE_PCT;
     const buyZone = ta.yearTiers?.moderate ?? DCA_YEAR_MODERATE_PCT;
     
-    const gate = (st, l, v, req, sub) => `<div class="dx-gate"><span class="dx-ic ${st}">${st === 'ok' ? '✓' : st === 'no' ? '✕' : '–'}</span><span class="dx-l">${l}</span><span class="dx-v"><b class="${st === 'ok' ? 'buy' : st === 'no' ? 'sell' : 'na'}">${v}</b>${req ? ` <span class="dx-req">${req}</span>` : ''}${sub ? `<span class="dx-gs">${sub}</span>` : ''}</span></div>`;
+    const boldGateNums = s => escHtml(String(s)).replace(/\b(?:EMA-\d+|#\d+|\d+-?days?|\d+[dh])\b|([+\-−]?₹?\d[\d,]*(?:\.\d+)?%?)/g, (m, num) => num ? `<b>${num}</b>` : m);
+    const gate = (st, l, v, req, sub) => `<div class="dx-gate"><span class="dx-ic ${st}">${st === 'ok' ? '✓' : st === 'no' ? '✕' : '–'}</span><span class="dx-l">${l}</span><span class="dx-v"><span class="dx-val ${st === 'ok' ? 'buy' : st === 'no' ? 'sell' : 'na'}">${boldGateNums(v)}</span>${req ? ` <span class="dx-req">${boldGateNums(req)}</span>` : ''}${sub ? `<span class="dx-gs">${boldGateNums(sub)}</span>` : ''}</span></div>`;
     // distance wording: signed "% away" from the current price to the level (+ = level is above, − = below)
     // One helper for every gate: price vs the level, as % of the level (same basis as the gate test and the range bars)
     const awayTxt = (lvl, d = 2) => (lvl == null || !(lvl > 0) || cmp == null) ? '—' : `${Math.abs((cmp - lvl) / lvl * 100).toFixed(d)}% ${cmp >= lvl ? 'above' : 'below'}`;
@@ -8374,7 +6992,7 @@ else if (expandedRowId) {
      const bBid = tInfo.price;
      const isOk = nearTarget && tInfo.available;
      const st = !tInfo.available ? 'na' : isOk ? 'ok' : 'no';
-     const lbl = `Your target (${tgtPref ? VENUES[tgtPref] : 'Binance'} ₹${INR_ORDER_SIZE} sell fill)`;
+     const lbl = `Your target (${tgtPref ? VENUES[tgtPref] : 'Binance'} ${formatINR(INR_ORDER_SIZE, 0)} sell fill)`;
      let subNote = `needs ≥${fmt(tgt * (1 - TARGET_PROXIMITY_PCT / 100))} (≤${TARGET_PROXIMITY_PCT.toFixed(2)}%)`;
      let valTxt = bBid == null ? '—' : awayBidTxt(tgt);
      if (!tInfo.available) {
@@ -8384,8 +7002,8 @@ else if (expandedRowId) {
       else if (tInfo.state === 'thin') {
        valTxt = 'thin book';
        subNote = tgtPref
-        ? `total bids ${formatINR(tInfo.book?.totalBidInr, 0)} (< ₹${INR_ORDER_SIZE} fill)`
-        : `top bid depth < ₹${INR_ORDER_SIZE}`;
+        ? `total bids ${formatINR(tInfo.book?.totalBidInr, 0)} (< ${formatINR(INR_ORDER_SIZE, 0)} fill)`
+        : `top bid depth < ${formatINR(INR_ORDER_SIZE, 0)}`;
       }
      }
      return gate(st, lbl, valTxt, `${DOT}target ${fmt(tgt)}`, subNote);
@@ -8428,7 +7046,7 @@ else if (expandedRowId) {
       head = 'Swing-trim reason';
       const sellCheck = venueExecCheck('sell', item.id, cmp);
       const sellEvidence = sellCheck && sellCheck.fillBid != null
-       ? `₹${INR_ORDER_SIZE} sell fill ${fmt(sellCheck.fillBid)} · ${sellCheck.diffPct >= 0 ? '+' : '−'}${Math.abs(sellCheck.diffPct).toFixed(1)}% vs fair value`
+       ? `${formatINR(INR_ORDER_SIZE, 0)} sell fill ${fmt(sellCheck.fillBid)} · ${sellCheck.diffPct >= 0 ? '+' : '−'}${Math.abs(sellCheck.diffPct).toFixed(1)}% vs fair value`
        : 'Sell-side liquidity data unavailable';
       gates = alertBox('good', `<b>Price and momentum conditions triggered a swing trim.</b> ${sHWd}-day high ${fmt(sHigh)} · current price ${fmt(cmp)} (${awayTxt(sHigh)}). RSI ${ta.rsi == null ? '—' : ta.rsi.toFixed(2)} · stretch ${stretchLabel}. ${sellEvidence}.`);
      } else {
@@ -8446,12 +7064,12 @@ else if (expandedRowId) {
          const val = sc.state === 'thin'
           ? (sc.pref ? `thin (${formatINR(sc.book?.totalBidInr, 0)})` : 'thin (< ₹1,000)')
           : sc.state === 'no-depth' ? 'no depth' : sc.state === 'unlisted' ? 'unlisted' : 'offline';
-         return gate(st, `${vLabel} ₹${INR_ORDER_SIZE} sell fill`, val, '', sc.msg || `needs a complete ₹${INR_ORDER_SIZE} sell fill`);
+         return gate(st, `${vLabel} ${formatINR(INR_ORDER_SIZE, 0)} sell fill`, val, '', sc.msg || `needs a complete ${formatINR(INR_ORDER_SIZE, 0)} sell fill`);
         }
-        return gate(sc.ok ? 'ok' : 'no', `${vLabel} ₹${INR_ORDER_SIZE} sell fill`,
+        return gate(sc.ok ? 'ok' : 'no', `${vLabel} ${formatINR(INR_ORDER_SIZE, 0)} sell fill`,
          `${sc.diffPct >= 0 ? '+' : '−'}${Math.abs(sc.diffPct).toFixed(1)}% vs fair`,
          `${DOT}fill ${fmt(sc.fillBid)}`,
-         `needs ≥${fmt(sc.venueFair * (1 - INR_GUARD_PCT / 100))} (≥−${INR_GUARD_PCT}% vs fair) & ≥₹${INR_ORDER_SIZE} depth`);
+         `needs ≥${fmt(sc.venueFair * (1 - INR_GUARD_PCT / 100))} (≥−${INR_GUARD_PCT}% vs fair) & ≥${formatINR(INR_ORDER_SIZE, 0)} depth`);
        })() + targetGate();
      }
     } else if (fam === 'hold') {
@@ -8462,14 +7080,11 @@ else if (expandedRowId) {
      head = 'Should I add?';
      const dcaGateState = !lastLog ? 'ok' : (dcaComparePx == null ? 'na' : (gapOk ? 'ok' : 'no'));
      const dcaGateVal = !lastLog ? 'no DCA logged' : (dcaComparePx == null ? 'ask fill unavailable' : `${Math.abs(gapPct).toFixed(2)}% ${gapPct >= 0 ? 'below' : 'above'}`);
-     gates = gate(gAbove != null && gAbove <= nearThr ? 'ok' : (entryAskPx == null ? 'na' : 'no'), `Close to ${gWd}-day low`, entryAskPx == null ? 'ask fill unavailable' : `${Math.abs(gAbove).toFixed(2)}% ${gAbove >= 0 ? 'above' : 'below'} (fill)`, `${DOT}low ${fmt(gLow)}`, entryAskPx == null ? `needs a complete ₹${INR_ORDER_SIZE} ask-side fill` : `needs ≤${fmt(gLvl)} (≤${nearThr.toFixed(2)}%)`) +
+     gates = gate(gAbove != null && gAbove <= nearThr ? 'ok' : (entryAskPx == null ? 'na' : 'no'), `Close to ${gWd}-day low`, entryAskPx == null ? 'ask fill unavailable' : `${Math.abs(gAbove).toFixed(2)}% ${gAbove >= 0 ? 'above' : 'below'} (fill)`, `${DOT}low ${fmt(gLow)}`, entryAskPx == null ? `needs a complete ${formatINR(INR_ORDER_SIZE, 0)} ask-side fill` : `needs ≤${fmt(gLvl)} (≤${nearThr.toFixed(2)}%)`) +
       gate(ta.rsi != null && ta.rsi <= osThr ? 'ok' : 'no', 'Oversold now (RSI)', ta.rsi == null ? '—' : ta.rsi.toFixed(2), (ta.rsi == null ? '' : `current${DOT}`) + `needs ≤${osThr.toFixed(2)}`) +
       gate(closedRsi == null ? 'na' : closedRsi <= osThr ? 'ok' : 'no', 'Oversold at last close', closedRsi == null ? '—' : closedRsi.toFixed(2), (closedRsi == null ? '' : `last close${DOT}`) + `needs ≤${osThr.toFixed(2)}`) +
       gate(dcaGateState, 'Below last DCA price', dcaGateVal, lastLog ? `${DOT}last ${fmt(lastLog.price)}` : '', lastLog ? `needs ≥${dynGap.toFixed(2)}% below (≤${fmt(dcaGap.nextDcaPrice)})${dcaGap.stepCount > 1 ? ` · DCA #${dcaGap.stepCount + 1}` : ''}` : '');
     }
-    const signalFillHtml = fam === 'add'
-     ? renderUnifiedFill(item, 'buy')
-     : (fam === 'target' || (fam === 'swing' && ta.signal === 'SWING TRIM')) ? renderUnifiedFill(item, 'sell') : '';
     
     // ---- price-position sliders ----
     ensureDayCandle(item.id);
@@ -8500,15 +7115,15 @@ else if (expandedRowId) {
     };
     const dTxt = (live, d, r24) => live ? (r24 ? '≤24h⚡' : 'today⚡') : (d == null ? '—' : d + 'd');
     const D = '<i class="dt">·</i>';
-    const rsiTxtN = v => `${D}RSI ${v == null ? '—' : v.toFixed(2)}`;
-    const rsiTxt = v => v == null ? '' : `${D}RSI ${v.toFixed(2)}`;
+    const rsiTxtN = v => `${D}RSI ${v == null ? '—' : `<b>${v.toFixed(2)}</b>`}`;
+    const rsiTxt = v => v == null ? '' : `${D}RSI <b>${v.toFixed(2)}</b>`;
     
     const todayOpenChg = (hasRange && cmp != null) ? (cmp - dayC.open) / dayC.open * 100 : null;
     const todayHtml = hasRange ?
      rng('UTC day', barLow, barHigh, {
       open: dayC.open,
-      l: `<b>${sgn((cmp - barLow) / barLow * 100)}</b><i class="dt">|</i>Open ${fmt(dayC.open)} <b class="${todayOpenChg == null ? '' : todayOpenChg >= 0 ? 'buy' : 'sell'}">${sgn(todayOpenChg)}</b>`,
-      r: `<b>${sgn(-(barHigh - cmp) / barHigh * 100)}</b>${D}${new Date(dayC.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+      l: `<b>${sgn((cmp - barLow) / barLow * 100)}</b><i class="dt">|</i>Open <b>${fmt(dayC.open)}</b> <b class="${todayOpenChg == null ? '' : todayOpenChg >= 0 ? 'buy' : 'sell'}">${sgn(todayOpenChg)}</b>`,
+      r: `<b>${sgn(-(barHigh - cmp) / barHigh * 100)}</b>${D}<b>${new Date(dayC.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</b>`
      }) :
      `<div class="dx-blk"><div class="dx-rng"><b>UTC day</b><span style="grid-column:2/-1;font-family:var(--font-ui)">${dayC ? 'Range unavailable' : candleMsg}</span></div></div>`;
     const d90Html = rng(`${wd} days`, ta.effectiveLow, ta.effectiveHigh, {
@@ -8552,8 +7167,7 @@ else if (expandedRowId) {
     ].join('');
     venueOnPopup(item.id, item.symbol);
     const fxNow = fxForCoin(item.id) || 0;
-    const _evTgt = evalTargetRealism(item, cmp, tgt, fxNow);
-    const sup = _evTgt?.sup ?? cgSupplyOf(item.symbol, cmp, tgt, fxNow);
+    const sup = cgSupplyOf(item.symbol, cmp, tgt, fxNow);
     const _cgVolUsd = mcapMarketOf(item.symbol)?.vol;
     const _parts = [];
 
@@ -8566,22 +7180,7 @@ else if (expandedRowId) {
      const lowCirc = sup.circPct < 0.5;
      _parts.push(`<span>Supply <b class="${lowCirc ? 'trim' : ''}">${(sup.circPct * 100).toFixed(0)}%</b> circulating</span>`);
     }
-
-    let _tgtLine = '';
-    if (_evTgt?.hasMcap) {
-     const { isNo, maxMult, maxPx, maxMcap } = _evTgt;
-     const maxPxStr = formatINR(maxPx, pricePrecisionFor(maxPx), maxPx >= 1e5);
-     const maxMcapStr = fmtUsd(maxMcap);
-     _tgtLine = `<div class="dx-liq"><span>Target realistic: <b class="${isNo ? 'sell' : 'buy'}">${isNo ? 'No' : 'Yes'}</b> · Needs Mcap ${fmtUsd(sup.curMcap)} → <b>${fmtUsd(sup.impliedMcap)}</b> (${sup.mult.toFixed(1)}×) · Max realistic: <b>${maxPxStr}</b> (${maxMult.toFixed(1)}×, ${maxMcapStr})</span></div>`;
-    } else if (sup?.tgtVsAth != null) {
-     const athTxt = sup.tgtVsAth > 1
-      ? `+${((sup.tgtVsAth - 1) * 100).toFixed(0)}% above ATH`
-      : `${(sup.tgtVsAth * 100) < 1 ? '<1' : (sup.tgtVsAth * 100).toFixed(0)}% of ATH`;
-     _tgtLine = `<div class="dx-liq"><span>Target vs ATH: <b class="${sup.tgtVsAth > 1 ? 'trim' : ''}">${athTxt}</b></span></div>`;
-    }
-
-    const supplyLine = _tgtLine;
-    const supplyMetaLine = _parts.length ? `<div class="dx-liq">${_parts.join('')}</div>` : '';
+    const supplyMetaLine = _parts.length ? `<div class="dx-liq">${_parts.join('<span class="dx-liq-sep">·</span>')}</div>` : '';
 
     const dcaHist = dcaHistoryOf(item.id);
     const fmtDcaDate = (ds) => {
@@ -8606,12 +7205,6 @@ else if (expandedRowId) {
       <div class="n${latestDca ? '' : ' muted'}">${dcaValTxt}</div>
       <div class="s">${escHtml(dcaSubTxt)}</div>
     </button>`;
-    const actsHtml = `<div class="dx-acts">
-      <button type="button" class="chart-toggle-btn" data-id="${escHtml(item.id)}" data-symbol="${escHtml(item.symbol)}">📈 View chart</button>
-      <a class="chart-external-link" href="https://www.tradingview.com/chart/?symbol=BINANCE%3A${encodeURIComponent(item.symbol)}USDT" target="_blank" rel="noopener">TradingView ↗</a>
-      <button type="button" class="detail-remove-btn" data-id="${escHtml(item.id)}" data-symbol="${escHtml(item.symbol)}" aria-label="Remove ${escHtml(item.symbol)} from portfolio">Remove</button>
-    </div>
-    <div class="chart-container" id="chart-container-${escHtml(item.id)}"></div>`;
     
     let verdictHurdleHtml = '';
     if (cmp != null && cmp > 0 && !ta.taStale) {
@@ -8681,11 +7274,9 @@ else if (expandedRowId) {
     }
     presentCoinPopup(item, `<div class="detail-box"><div class="dx">
       <div class="dx-verdict${verdictHurdleHtml ? ' has-h' : ''}${(ta.colorKey && ta.colorKey !== 'hold' && ta.colorKey !== 'na') ? ' act' : ''}" style="--vc:${vc}"><div class="dx-vsig"><span class="dx-vd"></span><span class="dx-vname">${ta.signal}</span></div>${verdictHurdleHtml}<div class="dx-vmeta"><span class="dx-vs">${verdictHurdleHtml ? 'Str' : 'Strength'} <b>${ta.strength}%</b></span><span class="dx-vbar"><i style="width:${Math.max(0, Math.min(100, ta.strength))}%"></i></span></div></div>
-      <div><div class="dx-question-row"><h3>${head}</h3>${signalFillHtml ? `<span class="dx-question-fill">${signalFillHtml}</span>` : ''}</div>${gates}</div>
+      <div><div class="dx-question-row"><h3>${head}</h3></div>${gates}</div>
       <div>${todayHtml}${d90Html}${d180Html}${yrHtml}${allHtml}</div>
       <div class="dx-grid">${dcaPillHtml}${momentum}</div>
-      ${supplyLine}
-      <div id="cpMarketLine" class="cp-market-line" hidden></div>
       ${venueMetricsHTML(item.id, item.symbol)}
       ${supplyMetaLine}
       ${ta.taStale ? alertBox('info', 'TA history for this coin hasn\'t loaded yet.') : ''}
@@ -8794,13 +7385,13 @@ else if (expandedRowId) {
           <span><span class="dc-symbol">${escHtml(c.symbol)}</span><span class="dc-name">${escHtml(c.name)}</span></span>
           <button class="dc-add">+ Add</button>
         </div>
-        <div class="dc-reason"><strong>ADD ${c.sig.strength}%</strong>${c.mcapRank ? ` · mcap #${c.mcapRank}` : c.rank ? ` · vol #${c.rank}` : ''} — ${escHtml(c.sig.reason)} <span class="muted">· Analytical signal; INR order-book execution is not verified until you assign a venue.</span></div>
+        <div class="dc-reason">ADD <b>${c.sig.strength}%</b>${c.mcapRank ? ` · mcap #${c.mcapRank}` : c.rank ? ` · vol #${c.rank}` : ''} — ${boldNums(escHtml(c.sig.reason))} <span class="muted">· Analytical signal; INR order-book execution is not verified until you assign a venue.</span></div>
       </div>
     `).join('') + (discoverFailedCount ? `<div class="discover-empty">${discoverFailedCount} coin(s) skipped due to ${escHtml(discoverLastErr || 'fetch error')}.</div>` : '') :
      `<div class="discover-empty">Checked ${discoverCheckedCount} candidate(s) — none triggered ACCUMULATE yet${failNote}.</div>`;
     
     const moreHtml = discoverQueue.length ?
-     `<div style="margin-top:10px"><button type="button" id="discoverMoreBtn" style="width:100%;background:var(--panel-2);color:var(--dca);border:1px solid rgba(34,193,217,0.35)">Check next ${Math.min(DISCOVER_MAX_TA_FETCHES, discoverQueue.length)} (${discoverQueue.length} remaining)</button></div>` :
+     `<div style="margin-top:10px"><button type="button" id="discoverMoreBtn" class="discover-more-btn">Check next ${Math.min(DISCOVER_MAX_TA_FETCHES, discoverQueue.length)} (${discoverQueue.length} remaining)</button></div>` :
      '';
     
     discoverResults.innerHTML = cardsHtml + moreHtml;

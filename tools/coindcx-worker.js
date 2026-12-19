@@ -60,7 +60,7 @@ function jsonReply(body, status = 200, headers = {}) {
   );
 }
 
-function rawReply({ status, body, contentType, cacheStatus, retryAfter }) {
+function rawReply({ status, body, contentType, cacheStatus = '', retryAfter = null }) {
   const headers = {
     'Content-Type': contentType || 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -512,7 +512,11 @@ async function handle(req, env, ctx) {
         const extra = pairs.length > 1 ? checkThrottle(req, pairs.length - 1) : { ok: true }; // one batch = one upstream request per pair
         if (!extra.ok) return jsonReply({ error: 'Too many requests', retryAfter: extra.retryAfter }, 429, { 'Retry-After': String(extra.retryAfter) });
         const results = await Promise.all(pairs.map((p) => getOrderBook(p).catch((e) => ({ status: 502, body: '', error: e?.message }))));
-        const parts = pairs.map((p, i) => `${JSON.stringify(p)}:` + (results[i].status === 200 ? `{"s":200,"b":${results[i].body}}` : JSON.stringify({ s: results[i].status, ...(results[i].error ? { e: results[i].error } : {}), ...(results[i].retryAfter ? { ra: results[i].retryAfter } : {}) })));
+        const parts = pairs.map((p, i) => {
+          const r = /** @type {any} */ (results[i]);
+          const detail = r.status === 200 ? `{"s":200,"b":${r.body}}` : JSON.stringify({ s: r.status, ...(r.error ? { e: r.error } : {}), ...(r.retryAfter ? { ra: r.retryAfter } : {}) });
+          return `${JSON.stringify(p)}:${detail}`;
+        });
         return rawReply({ status: 200, body: `{${parts.join(',')}}`, contentType: 'application/json; charset=utf-8', cacheStatus: 'BATCH' });
       }
 
