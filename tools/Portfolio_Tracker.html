@@ -995,24 +995,8 @@
   .dx-rng { display: grid; grid-template-columns: 52px auto 1fr auto; gap: 5px; align-items: center; font-size: 9.5px; margin-top: 0; color: var(--muted); }
   .dx-rng b { font-size: 9.5px; font-weight: 400; color: var(--text); white-space: nowrap; }
   .dx-rng > span { font-weight: 400; color: var(--muted); }
-  .dx-bar {
-   position: relative;
-   height: 5px;
-   border-radius: 3px;
-   margin: 0 5px;
-   background: linear-gradient(90deg, color-mix(in srgb, var(--sell) 50%, var(--track)) 0%, color-mix(in srgb, var(--sell) 22%, var(--track)) var(--mid, 50%), color-mix(in srgb, var(--buy) 22%, var(--track)) var(--mid, 50%), color-mix(in srgb, var(--buy) 50%, var(--track)) 100%);
-  }
-  .dx-bar .m {
-   position: absolute;
-   top: 50%;
-   width: 11px;
-   height: 11px;
-   border-radius: 50%;
-   background: var(--accent);
-   border: 2px solid var(--panel-2);
-   transform: translate(-50%, -50%);
-   box-shadow: 0 0 0 1.5px var(--accent);
-  }
+  .dx-bar { position: relative; height: 2px; border-radius: 2px; margin: 0 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--sell) 60%, var(--track)) 0%, color-mix(in srgb, var(--sell) 24%, var(--track)) var(--mid, 50%), color-mix(in srgb, var(--buy) 24%, var(--track)) var(--mid, 50%), color-mix(in srgb, var(--buy) 60%, var(--track)) 100%); }
+  .dx-bar .m { position: absolute; top: 50%; width: 3px; height: 11px; border-radius: 2px; background: var(--accent); transform: translate(-50%, -50%); box-shadow: 0 0 0 1.5px var(--panel-2); }
   .dx-met {
    display: flex;
    flex-wrap: wrap;
@@ -2094,7 +2078,10 @@
     const c = getFxCache();
     if (c.manual && !force) return false;
     if (!force && !bypassThrottle && now - lastAutoCalibrateAt < 60000) return false;
-    if (autoCalibrateInFlight) return autoCalibrateInFlight;
+    if (autoCalibrateInFlight) {
+     if (!force) return autoCalibrateInFlight;
+     try { await autoCalibrateInFlight; } catch (e) { /* run our own forced sync below */ }
+    }
     lastAutoCalibrateAt = now;
     autoCalibrateInFlight = (async () => {
      try {
@@ -2283,58 +2270,93 @@
     return any;
    }
 
+   // One place that changes the USDT/INR mode. mode 'auto' resumes auto-sync and pulls a fresh rate;
+   // mode 'manual' pins `rate`. Returns { ok, message } so every caller reports the same way.
+   async function applyFxMode(mode, rate = null) {
+    if (mode === 'manual') {
+     if (!(rate > 0)) return { ok: false, message: 'Enter a valid INR rate' };
+     setActiveUsdtInr(rate, { manual: true });
+     const b = fxRateForDate(null);
+     const parity = b > 0 && Math.abs(rate - b) < 0.01;
+     return { ok: true, message: parity ? `Manual: bank forex ₹${b.toFixed(2)} — auto-sync paused.` : `Manual USDT/INR ₹${rate.toFixed(2)} — auto-sync paused.` };
+    }
+    const c = getFxCache();
+    const startedAt = Date.now();
+    if (c.manual) { // leave manual first so the sync is not blocked, and the choice is saved even if the sync fails
+     c.manual = false;
+     c.manualRate = null;
+     saveFxCache();
+    }
+    await autoCalibrateUsdtRate({ force: true, silent: true });
+    const synced = !c.lastAutoErr && c.lastAutoAt >= startedAt;
+    updateFxBadge();
+    syncAllCoinFx();
+    recomputeHoldingSignals();
+    updatePricesInTable();
+    const eff = getActiveUsdtInr();
+    return synced
+     ? { ok: true, message: `Auto: ₹${eff.toFixed(2)} — synced just now.` }
+     : { ok: false, message: `Auto is on, but sync failed (${c.lastAutoErr || 'no rate'}). Showing last rate ₹${eff > 0 ? eff.toFixed(2) : '—'}; it retries automatically.` };
+   }
+
    async function openFxCalibrationDialog() {
     ensureUsdInrRate().catch(() => {});
     const bankNow = () => fxRateForDate(null);
-    if (!getFxCache().manual && typeof getCsxUsdtRate === 'function' && getCsxUsdtRate() > 0 && typeof getDcxUsdtRate === 'function' && getDcxUsdtRate() > 0 && getFxCache().autoSource !== 'CSX & DCX live average') {
-     await autoCalibrateUsdtRate({ bypassThrottle: true, silent: true });
-    }
-    const syncLabel = () => getFxCache().manual ? '⟳ Resume Auto' : '⟳ Sync now';
     const effInit = getActiveUsdtInr();
     const bankInit = bankNow();
-    const initVal = (getFxCache().manual && effInit > 0) ? effInit.toFixed(2) : '';
-    const phVal = effInit > 0 ? ('e.g. ' + effInit.toFixed(2)) : 'e.g. 100.50';
+    let mode = getFxCache().manual ? 'manual' : 'auto';
+    const initVal = (mode === 'manual' && effInit > 0) ? effInit.toFixed(2) : (effInit > 0 ? effInit.toFixed(2) : '');
     const bodyHtml = `
      <div id="fxCard">${fxCardHTML()}</div>
-     <div class="dlg-chips" style="margin-top:8px"><button type="button" class="dlg-chip" id="dlgFxSync">${syncLabel()}</button></div>
-     <div class="dlg-field" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">
-      <label class="dlg-label" for="dlgFxRate">Override manually (optional)</label>
-      <div class="dlg-input" id="dlgFxRateWrap"><span class="dlg-prefix">₹</span><input id="dlgFxRate" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="${phVal}" value="${initVal}" aria-describedby="dlgFxHint dlgFxErr"></div>
-      <div class="dlg-chips" style="margin-top:6px"${bankInit > 0 ? '' : ' hidden'}><button type="button" class="dlg-chip" id="dlgFxReset">Use bank (₹${bankInit > 0 ? bankInit.toFixed(2) : '—'})</button></div>
-      <div class="dlg-hint" id="dlgFxHint"></div>
-      <div class="dlg-err" id="dlgFxErr" role="alert"></div>
+     <div class="dlg-chips" style="margin-top:10px" role="group" aria-label="Rate mode">
+      <button type="button" class="dlg-chip" id="dlgFxModeAuto" aria-pressed="${mode === 'auto'}">Auto</button>
+      <button type="button" class="dlg-chip" id="dlgFxModeManual" aria-pressed="${mode === 'manual'}">Manual</button>
      </div>
+     <div id="dlgFxAutoPane">
+      <p class="dlg-note">Follows the live CoinSwitch &amp; CoinDCX rate and keeps updating by itself.</p>
+      <div class="dlg-chips"><button type="button" class="dlg-chip" id="dlgFxSync">⟳ Sync now</button></div>
+     </div>
+     <div class="dlg-field" id="dlgFxManualPane">
+      <label class="dlg-label" for="dlgFxRate">Your rate</label>
+      <div class="dlg-input" id="dlgFxRateWrap"><span class="dlg-prefix">₹</span><input id="dlgFxRate" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="e.g. ${effInit > 0 ? effInit.toFixed(2) : '100.50'}" value="${initVal}" aria-describedby="dlgFxHint dlgFxErr"></div>
+      <div class="dlg-chips"${bankInit > 0 ? '' : ' hidden'}><button type="button" class="dlg-chip" id="dlgFxReset">Use bank (₹${bankInit > 0 ? bankInit.toFixed(2) : '—'})</button></div>
+      <div class="dlg-hint" id="dlgFxHint"></div>
+     </div>
+     <div class="dlg-err" id="dlgFxErr" role="alert"></div>
+     <div class="dlg-hint" id="dlgFxStatus" aria-live="polite"></div>
      <p class="dlg-note">Applies to Binance INR prices &amp; charts only. Targets and DCA logs stay in INR.</p>`;
-    const entered = await openDialog({
+    let timer = null, tick = 0;
+    const autoRefresh = () => { if (!getFxCache().manual) autoCalibrateUsdtRate({ bypassThrottle: true, silent: true }); };
+    autoRefresh();
+    const result = await openDialog({
      title: 'USDT / INR rate',
      bodyHtml,
-     okLabel: 'Apply manual',
+     okLabel: 'Save',
      onReady: () => {
-      const inp = dlgEl('dlgFxRate'), hint = dlgEl('dlgFxHint');
+      const inp = dlgEl('dlgFxRate'), hint = dlgEl('dlgFxHint'), status = dlgEl('dlgFxStatus');
+      const autoBtn = dlgEl('dlgFxModeAuto'), manBtn = dlgEl('dlgFxModeManual');
+      const autoPane = dlgEl('dlgFxAutoPane'), manPane = dlgEl('dlgFxManualPane');
       const syncBtn = dlgEl('dlgFxSync'), resetBtn = dlgEl('dlgFxReset');
+      const parse = () => { const raw = inp.value.replace(/[₹,\s]/g, ''); return /^(\d+\.?\d*|\.\d+)$/.test(raw) ? Number(raw) : NaN; };
       const updateHint = () => {
-       const raw = inp.value.replace(/[₹,\s]/g, '');
-       const v = /^(\d+\.?\d*|\.\d+)$/.test(raw) ? Number(raw) : NaN;
-       const b = bankNow();
+       const v = parse(), b = bankNow();
        if (!(v > 0) || !(b > 0)) { hint.textContent = ''; return; }
        const m = v / b;
        hint.textContent = Math.abs(m - 1) < 0.0005 ? 'Matches bank forex (no premium)' : `${m >= 1 ? '+' : ''}${((m - 1) * 100).toFixed(2)}% vs bank forex`;
       };
+      const showMode = (m) => {
+       mode = m;
+       autoBtn.setAttribute('aria-pressed', String(m === 'auto'));
+       manBtn.setAttribute('aria-pressed', String(m === 'manual'));
+       autoPane.hidden = m !== 'auto';
+       manPane.hidden = m !== 'manual';
+       dlgSetError('dlgFxRate', '');
+       status.textContent = '';
+       if (m === 'manual') { inp.focus({ preventScroll: true }); inp.select(); }
+      };
+      autoBtn.addEventListener('click', () => showMode('auto'));
+      manBtn.addEventListener('click', () => showMode('manual'));
       inp.addEventListener('input', () => { dlgSetError('dlgFxRate', ''); updateHint(); });
-      updateHint();
-      if (syncBtn) syncBtn.addEventListener('click', async () => {
-       syncBtn.textContent = 'Syncing…';
-       syncBtn.disabled = true;
-       await autoCalibrateUsdtRate({ force: true });
-       const card = dlgEl('fxCard');
-       if (card) card.innerHTML = fxCardHTML();
-       inp.value = '';
-       const effNow = getActiveUsdtInr();
-       inp.placeholder = effNow > 0 ? ('e.g. ' + effNow.toFixed(2)) : 'e.g. 100.50';
-       updateHint();
-       syncBtn.textContent = syncLabel();
-       syncBtn.disabled = false;
-      });
       if (resetBtn) resetBtn.addEventListener('click', () => {
        const b = bankNow();
        if (!(b > 0)) return;
@@ -2342,29 +2364,44 @@
        dlgSetError('dlgFxRate', '');
        updateHint();
       });
+      // "Sync now" only refreshes the rates shown here — nothing changes until Save
+      syncBtn.addEventListener('click', async () => {
+       syncBtn.textContent = 'Syncing…';
+       syncBtn.disabled = true;
+       const startedAt = Date.now();
+       await autoCalibrateUsdtRate({ force: true, silent: true });
+       const c = getFxCache();
+       const ok = !c.lastAutoErr && c.lastAutoAt >= startedAt;
+       status.textContent = ok ? `Synced ✓ ₹${getActiveUsdtInr().toFixed(2)}` : `Sync failed: ${c.lastAutoErr || 'no rate'}`;
+       dlgEl('fxCard') && (dlgEl('fxCard').innerHTML = fxCardHTML());
+       syncBtn.textContent = '⟳ Sync now';
+       syncBtn.disabled = false;
+      });
+      showMode(mode);
+      updateHint();
+      // keep the rates and "synced x ago" live while the dialog is open
+      timer = setInterval(() => {
+       const card = dlgEl('fxCard');
+       if (!card || !dlgOpen) { clearInterval(timer); return; }
+       card.innerHTML = fxCardHTML();
+       if (mode === 'auto' && ++tick % 15 === 0) autoRefresh();
+      }, 1000);
      },
      validate: () => {
-      const inp = dlgEl('dlgFxRate');
-      const raw = (inp?.value || '').replace(/[₹,\s]/g, '');
-      if (!raw) {
-       dlgSetError('dlgFxRate', 'Enter a custom rate to override, or tap Cancel');
-       inp?.focus({ preventScroll: true });
-       return { ok: false };
-      }
-      const v = /^(\d+\.?\d*|\.\d+)$/.test(raw) ? Number(raw) : NaN;
+      if (mode === 'auto') return { ok: true, value: { mode: 'auto' } };
+      const v = (() => { const raw = (dlgEl('dlgFxRate')?.value || '').replace(/[₹,\s]/g, ''); return /^(\d+\.?\d*|\.\d+)$/.test(raw) ? Number(raw) : NaN; })();
       if (!(v > 0) || !isFinite(v)) {
        dlgSetError('dlgFxRate', 'Enter a valid positive INR rate, e.g. 100.65');
-       inp?.focus({ preventScroll: true });
+       dlgEl('dlgFxRate')?.focus({ preventScroll: true });
        return { ok: false };
       }
-      return { ok: true, value: v };
+      return { ok: true, value: { mode: 'manual', rate: v } };
      }
     });
-    if (!(entered > 0)) return;
-    setActiveUsdtInr(entered, { manual: true });
-    const b = bankNow();
-    const isParity = b > 0 && Math.abs(entered - b) < 0.01;
-    setActivityStatus(isParity ? `Manual: bank forex ₹${b.toFixed(2)} — auto-sync paused.` : `Manual USDT/INR ₹${entered.toFixed(2)} — auto-sync paused.`, 'ok');
+    clearInterval(timer);
+    if (!result) return;
+    const r = await applyFxMode(result.mode, result.rate);
+    setActivityStatus(r.message, r.ok ? 'ok' : 'warn');
    }
 
 
@@ -8052,6 +8089,11 @@ buildPortfolioMap();
    const fxRateBadgeEl = document.getElementById('fxRateBadge');
    if (fxRateBadgeEl) fxRateBadgeEl.addEventListener('click', openFxCalibrationDialog);
    autoCalibrateUsdtRate();
+   // Keep the active rate (and its "Synced" time / pill) tracking the live venues. Auto-sync was only triggered by
+   // price refreshes and the first CoinSwitch book, so with the venue cards live the active rate could sit stale.
+   const fxKeepAlive = () => { if (!getFxCache().manual && !document.hidden) autoCalibrateUsdtRate({ bypassThrottle: true, silent: true }); };
+   setInterval(fxKeepAlive, 30000);
+   document.addEventListener('visibilitychange', fxKeepAlive);
    
    const startIds = saved.map(s => s.id).filter(Boolean);
    const startTaIds = [...new Set([...startIds, MACRO_COIN_ID])];
